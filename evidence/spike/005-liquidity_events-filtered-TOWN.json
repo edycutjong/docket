@@ -1,0 +1,79 @@
+{
+  "call_id": "c_01M9KBN77MRPB58YPE5P0PJ29R",
+  "path": "/onchain/networks/solana/pools/Gz3BB2mXZnLnQMxKRWj6eUYi9EyY8NyYEf8Fx5dGSe4B/liquidity_events",
+  "params": {
+    "volume_in_usd_greater_than": "1000",
+    "per_page": "50"
+  },
+  "status": 200,
+  "fetched_at": "2026-12-11T20:10:35.636Z",
+  "latency_ms": 327,
+  "headers": {
+    "cache-control": "max-age=0, private, must-revalidate",
+    "cf-cache-status": "BYPASS",
+    "date": "Fri, 11 Dec 2026 20:10:35 GMT",
+    "etag": "W/\"916fd30b439773e1d8fab8c5f294aedf\""
+  },
+  "body_sha256": "682fc52db225eed064c63b72c0ebd899a94b14fe3157f55c32c98f9ee88d5956",
+  "body": {
+    "data": [
+      {
+        "id": "solana_480329724_3ubzW1CfG5VSUPpLV15hjXa9hsn8LqyYi5PcvCm4UrmHz8gC1qxCofMrjdUgiZEfCiAFGqsm89h2G2doWa7fcusE_20_1797019463",
+        "type": "liquidity_event",
+        "attributes": {
+          "block_number": 480329724,
+          "tx_hash": "3ubzW1CfG5VSUPpLV15hjXa9hsn8LqyYi5PcvCm4UrmHz8gC1qxCofMrjdUgiZEfCiAFGqsm89h2G2doWa7fcusE",
+          "tx_from_address": "4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL",
+          "block_timestamp": "2026-12-11T20:04:23Z",
+          "kind": "remove",
+          "base_token_address": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+          "base_token_amount": "2242226537.022659",
+          "quote_token_address": "So11111111111111111111111111111111111111112",
+          "quote_token_amount": "120.348615267",
+          "base_token_price_in_usd": "0.0000030306188975101152312372894051336027180728052205593079183026819",
+          "quote_token_price_in_usd": "56.158236906654153942323414966269996644250770339",
+          "volume_in_usd": "13553.9001631514953560388953250253313936934126945557160557781547125704007691721"
+        }
+      },
+      {
+        "id": "solana_480206862_4P2ZNY58KaaJQBh3WspqhaxKD59Fmvi7MwC5stY5GopNaQhQmrr7f7ibnWAjkT2YcmQEEQ82nNdYvynS8AsJ6FYv_20_1796993063",
+        "type": "liquidity_event",
+        "attributes": {
+          "block_number": 480206862,
+          "tx_hash": "4P2ZNY58KaaJQBh3WspqhaxKD59Fmvi7MwC5stY5GopNaQhQmrr7f7ibnWAjkT2YcmQEEQ82nNdYvynS8AsJ6FYv",
+          "tx_from_address": "4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL",
+          "block_timestamp": "2026-12-11T12:44:23Z",
+          "kind": "remove",
+          "base_token_address": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+          "base_token_amount": "3028309186.476877",
+          "quote_token_address": "So11111111111111111111111111111111111111112",
+          "quote_token_amount": "126.933417872",
+          "base_token_price_in_usd": "0.000002399614566264894788932752556081183359839469625635365688644019",
+          "quote_token_price_in_usd": "57.268208104184705321385441578685064308598730163",
+          "volume_in_usd": "14536.024225092841706595890247991986607207091208318375431190014905162027848663"
+        }
+      },
+      {
+        "id": "solana_480082349_3Kt6HvBBxYiYtDbCHfvJXSrptaiCmoZxMFJHJNJAup8VJ4xmq9TYA5hPwwT77HJ9fypPJJv8Wi5iSW5L9LaBHsGT_20_1796966363",
+        "type": "liquidity_event",
+        "attributes": {
+          "block_number": 480082349,
+          "tx_hash": "3Kt6HvBBxYiYtDbCHfvJXSrptaiCmoZxMFJHJNJAup8VJ4xmq9TYA5hPwwT77HJ9fypPJJv8Wi5iSW5L9LaBHsGT",
+          "tx_from_address": "4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL",
+          "block_timestamp": "2026-12-11T05:19:23Z",
+          "kind": "remove",
+          "base_token_address": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+          "base_token_amount": "3834387084.698362",
+          "quote_token_address": "So11111111111111111111111111111111111111112",
+          "quote_token_amount": "122.628071094",
+          "base_token_price_in_usd": "0.000001862049179024835419266203365081870500859288945616349993376905",
+          "quote_token_price_in_usd": "57.916449794835047806431840592973333414085114637",
+          "volume_in_usd": "14241.99984607913099203220955255725421224936885988958158334441548996970212961"
+        }
+      }
+    ],
+    "meta": {
+      "next_cursor": null
+    }
+  }
+}

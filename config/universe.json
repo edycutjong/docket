@@ -9,7 +9,19 @@
     "holder_count_min": 300,
     "sort": "h24_tx_count_desc",
     "include": "base_token,quote_token,dex",
-    "pages": [1, 2, 3]
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "dexes": "pumpswap,meteora-damm-v2,meteora-dlmm-pro"
   },
   "size": 50,
   "rule": "first 50 distinct base mints in megafilter order; one pool per base mint (highest reserve_in_usd among the returned pools for that mint); pools whose base token is SOL/wSOL, USDC, USDT or a liquid-staking SOL token are skipped",
@@ -32,5 +44,573 @@
     "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo": "PYUSD",
     "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB": "USD1"
   },
-  "skip_symbols_regex": "^(W?SOL|USDC|USDT|USDS|PYUSD|USD1|[a-zA-Z]*SOL)$"
+  "skip_symbols_regex": "^(W?SOL|USDC|USDT|USDS|PYUSD|USD1|[a-zA-Z]*SOL)$",
+  "amendments": [
+    {
+      "at": "2026-12-12T03:40+07:00 (before H2, before the kill test, the ONE allowed spike change)",
+      "change": "added dexes=pumpswap,meteora-damm-v2,meteora-dlmm-pro; pages 1-3 -> 1..10, stop at 50 distinct base mints",
+      "reason": "spike (m): liquidity_events returns HTTP 400 \"Liquidity events are not tracked for this network or DEX\" on 37 of 40 Solana DEXes (evidence/spike/coverage.json); only these 3 return rows. build-plan P1a-0 (m) pre-specifies that only covered DEXes enter the dexes filter. Pages 1-3 yielded 60 rows -> 38 distinct non-SOL base mints, short of the pre-registered 50."
+    }
+  ],
+  "picked_at": "2026-12-11T20:17:10.547Z",
+  "pools": [
+    {
+      "pool": "Gz3BB2mXZnLnQMxKRWj6eUYi9EyY8NyYEf8Fx5dGSe4B",
+      "base_mint": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "TOWN",
+      "name": "townsquare",
+      "dex": "pumpswap",
+      "reserve_in_usd": 45117.2885,
+      "megafilter_rank": 1,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq",
+      "base_mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "Punch",
+      "name": "パンチ",
+      "dex": "pumpswap",
+      "reserve_in_usd": 410363.0278,
+      "megafilter_rank": 2,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "1EZ9JtLTgvYYSqkYsmT2ai5EWrd4Ua7Ea7ADy2nN3PH",
+      "base_mint": "HrXVHg2C2ckdaKtVL9N1Ls8BjTi5v9gkV4XhXErcETCH",
+      "quote_mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "symbol": "MOONCAT",
+      "name": "MOONCAT",
+      "dex": "pumpswap",
+      "reserve_in_usd": 49178.0757,
+      "megafilter_rank": 3,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+      "base_mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "FUNNY",
+      "name": "Funny Money",
+      "dex": "pumpswap",
+      "reserve_in_usd": 44439.7848,
+      "megafilter_rank": 4,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "BRYMedvYCpZtps3xdzrU3dWsi37eTZeqw6bZkAWvGNWU",
+      "base_mint": "rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "NBR",
+      "name": "National Bitcoin Reserve",
+      "dex": "pumpswap",
+      "reserve_in_usd": 611019.2737,
+      "megafilter_rank": 5,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "4xhLMdWLPbwpjRhrCxz2XhjGzWMTFtqNzQNLPKYVRahX",
+      "base_mint": "ACb7gZZvc73phDQfaLxUffHcdBymyiJsGCqioFQrpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "Chadmas",
+      "name": "Chadmas",
+      "dex": "pumpswap",
+      "reserve_in_usd": 39382.1683,
+      "megafilter_rank": 6,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "H5kb9njWZ1YzqgTm1rUcB8eue1BgPpAeBgHFjpvEbZLH",
+      "base_mint": "8hC8vETj3Di9JsiFXh3vzCpyUfRYTeL9cEA79UrdQ2oJ",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "TENEO",
+      "name": "Teneo Protocol",
+      "dex": "pumpswap",
+      "reserve_in_usd": 49840.0205,
+      "megafilter_rank": 7,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "8LRRZjca6D91B2zovK24AHcSzoJSF6Ny5eReBeMeBZJF",
+      "base_mint": "H48h6c9er45UCrRhTwwjFCgXjTTVVYnZCXqQf5TYpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "AU79",
+      "name": "UNITED GOLD RESERVE",
+      "dex": "pumpswap",
+      "reserve_in_usd": 1040421.1732,
+      "megafilter_rank": 8,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "BJ95wP5e4RmLJVcGd1KCG2L8k4tsSCQuik9DhBTGaGwv",
+      "base_mint": "4qsoLNAv7EwPSuGMaMqU76wyVT5Be4h7Sg2AMdF7pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "ABR",
+      "name": "ABR",
+      "dex": "pumpswap",
+      "reserve_in_usd": 117383.005,
+      "megafilter_rank": 9,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "2yubKXBmnARWPp2ADC4c9JB26BQbHF2kVzKqowFa6ArN",
+      "base_mint": "92mAPP4UCEWsmn18Eicm6Qbic7byY3sxYMHnbZsFpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UGR",
+      "name": "UNITED GOLD RESERVE",
+      "dex": "pumpswap",
+      "reserve_in_usd": 1024602.2509,
+      "megafilter_rank": 10,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo",
+      "base_mint": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "TWO",
+      "name": "TwoStrangers",
+      "dex": "pumpswap",
+      "reserve_in_usd": 86238.8414,
+      "megafilter_rank": 11,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "FnMRwJWA9N4j4GjdXhvt2DHuS6XC4aCpfubrWbmSHmVT",
+      "base_mint": "DYxN4rtm6pdVpW523M2Pn9Ero3Rm6Wu3ciN49BcRpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "Punch",
+      "name": "パンチ",
+      "dex": "pumpswap",
+      "reserve_in_usd": 21214.1783,
+      "megafilter_rank": 12,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "GR2Fb1RPzX6xqwFEx1TF3hNAuckDhxvG21Vqf2yNz5JL",
+      "base_mint": "6SjiDj8z9BrMdUCiYAYbJ4pqGM2ofpgWpKd8fuTG1qu8",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "Poppy",
+      "name": "Justice For Poppy",
+      "dex": "pumpswap",
+      "reserve_in_usd": 50074.7795,
+      "megafilter_rank": 13,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG",
+      "base_mint": "A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+      "quote_mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "symbol": "QEPE",
+      "name": "Quantum Pepe",
+      "dex": "pumpswap",
+      "reserve_in_usd": 59168.5888,
+      "megafilter_rank": 14,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "6JDBfkTi94zsL2bMJ7yrn4Zz3ZmsYh8bmQwQaqAa1GKw",
+      "base_mint": "8pkZo1DLYZK3rGHQJot9qotawXeQ5bijxn1i6eHRpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UOF",
+      "name": "United Oil Fund",
+      "dex": "pumpswap",
+      "reserve_in_usd": 330909.7076,
+      "megafilter_rank": 15,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "6zvYs47nQUqLzLujx43BtFwdyReqQ1bbhE1C1eBoos9s",
+      "base_mint": "3ec7yetFxWQU8ZwK7L36VusD3qwsvweMF1S6Abezpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UOX",
+      "name": "UOX",
+      "dex": "pumpswap",
+      "reserve_in_usd": 237047.864,
+      "megafilter_rank": 16,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "AhmnZve8AngAptHaQUxbxzKh47LnBGrUfY8WZS5MoT1G",
+      "base_mint": "A3H3i6NApqJhuW17dXV6jdfKcJPmrRdz9dyAufWBXqnD",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "bob",
+      "name": "bob",
+      "dex": "pumpswap",
+      "reserve_in_usd": 22728.3615,
+      "megafilter_rank": 17,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "Fsu1pBLn6riJP2npHLR9Ka4tEk8jebFnjhYAfQPSt4ib",
+      "base_mint": "YMZtKPKNp7e8oWVPNCn66UCA6ozPjMuVBU97Mm9pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "GOTF",
+      "name": "GOTF",
+      "dex": "pumpswap",
+      "reserve_in_usd": 1279894.8432,
+      "megafilter_rank": 18,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "AvEnWyT5nZeiSrtXfLxSGimSh7C8BjfP1eQvPxPvRQjw",
+      "base_mint": "gF9dBuFerSNcD4F37EZnXqKouPxejU1pjMzM32Ppump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "NOAF",
+      "name": "National Oil Asset Fund",
+      "dex": "pumpswap",
+      "reserve_in_usd": 1503729.5279,
+      "megafilter_rank": 19,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "6WZsMoQwfnF8BocbDChFhjk6eX7tG8x6Fz9zfiY93jc8",
+      "base_mint": "5EvEufqrXMHktjVvsZEG1RJPq13tTJvrxvCqRATgpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "QLAUDIA",
+      "name": "Quantum Claudia",
+      "dex": "pumpswap",
+      "reserve_in_usd": 44362.3168,
+      "megafilter_rank": 20,
+      "call_id": "c_01M9KC17EKC7BGT0WSXVB5J7RB"
+    },
+    {
+      "pool": "HAUVBmNthCFmG9SRXMvZ1GAXNpU955hkPdSAsC2cx4C8",
+      "base_mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "JOB",
+      "name": "DogWifJob",
+      "dex": "pumpswap",
+      "reserve_in_usd": 183067.5368,
+      "megafilter_rank": 21,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "72tbpkkVbumdTR5bWyVaLpGpnRe53nesPErNmBAkrABa",
+      "base_mint": "jJV8dHyvKcyndfFD1LxCmf31RwM9y7pMyU3e3yrJWY8",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "PO",
+      "name": "PO",
+      "dex": "pumpswap",
+      "reserve_in_usd": 26948.3523,
+      "megafilter_rank": 22,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "ExKuwuau3NHkmeWJ95LD9hiGqB55DJB2XHz4VEHvjUp",
+      "base_mint": "9nD7XR5oMTmgYTNhoRDDtpEyzvA3TtedwFd5EUi7pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "USOV",
+      "name": "United States Oil Ventures",
+      "dex": "pumpswap",
+      "reserve_in_usd": 496240.5067,
+      "megafilter_rank": 23,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "4KJ4jENTDu6HVKi9aurdhD3pefnWfSiBsKkPv1qXMHXn",
+      "base_mint": "G7GLFbHv4sG87o2JY5AQvKbmfdsNyDtZbRF7R341pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "GOTF",
+      "name": "GOTF",
+      "dex": "pumpswap",
+      "reserve_in_usd": 771610.2414,
+      "megafilter_rank": 24,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "57LqFAKa9uJTPKq7dJmqANjcPYpg6wc3mbpJ9weH3i6i",
+      "base_mint": "dzrLQhJ8qt8MAocmEEfWsF6dxuVW4BmnJkdBZc8pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "USPR",
+      "name": "United States Power Reserve",
+      "dex": "pumpswap",
+      "reserve_in_usd": 319727.7811,
+      "megafilter_rank": 25,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "4QMjUQ79h8cgLKRwyA2eZKYbUDBPKzENJ4cLeEDHxEpc",
+      "base_mint": "BpNUUDiaN8nWyLjkdsHD5xTXEpcewYuno4NQxz56pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "CARDCUDDLE",
+      "name": "Cardboard Cuddle",
+      "dex": "pumpswap",
+      "reserve_in_usd": 48235.8942,
+      "megafilter_rank": 27,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "2LvDZRTRwkdaUuPUJET7eDACtA9dtawutkwq3unqgQW3",
+      "base_mint": "u7qboXgKrSiZZtFLRfz6xqZqi9cyZMa3cY2RS2mpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "NBR",
+      "name": "NBR",
+      "dex": "pumpswap",
+      "reserve_in_usd": 320311.2029,
+      "megafilter_rank": 28,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "6TmX3v2Mqabifgow8rzx5Q8VjpH3PUE2t7y21w1bEdCM",
+      "base_mint": "149iDSiZphseYwAuS5YiNZZSJkqrbTMmdeFwbMEKpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "KAI💥",
+      "name": "Kairium",
+      "dex": "pumpswap",
+      "reserve_in_usd": 96036.1738,
+      "megafilter_rank": 29,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "7cytmRjAPjt1WoqYa2rcHLgkrPEMEZDuHs7NBNqgfoip",
+      "base_mint": "5Bdd8N9foZVxyGzreu5Zx76JQzs53Umd6ApycLRkpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "ACR",
+      "name": "American Crypto Reserve",
+      "dex": "pumpswap",
+      "reserve_in_usd": 630889.8099,
+      "megafilter_rank": 30,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "GptmWiGNXcPyHVMARBXa4NoWV5MXiYatGf9ahDxY3RUS",
+      "base_mint": "QnQrUtfgwc71aJN7pYhAL3ewnJmDe7we4r1FFPupump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UOF",
+      "name": "UOF",
+      "dex": "pumpswap",
+      "reserve_in_usd": 111255.3569,
+      "megafilter_rank": 31,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "Eq4MgbWU7QUbWhjWjiSiBTQUx2Br9KgwP7qz9sSip5rv",
+      "base_mint": "N2RDoyetLZEHFku6jCYuDEwK2YEQVFv82y1rr5Wpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "WEC",
+      "name": "World Energy Crisis",
+      "dex": "pumpswap",
+      "reserve_in_usd": 126058.628,
+      "megafilter_rank": 32,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "8txmXEynnuWJVLRC9P4B8886ui46k3VCUwWgx99jFe3J",
+      "base_mint": "vAoGNnMNJM7HpA8Af57r4u24gSvCU2SMfW9D3kwpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "NBR",
+      "name": "NBR",
+      "dex": "pumpswap",
+      "reserve_in_usd": 159016.9759,
+      "megafilter_rank": 33,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "6qi4yJ9CbH1hX3HYQ12yN8MCEWoZ3nBf4nF3NV9tas1R",
+      "base_mint": "PwwFALHPJF5GP7DcPWcjuVGg19ea7XwKYxf2Chvpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UOF",
+      "name": "United Oil Fund",
+      "dex": "pumpswap",
+      "reserve_in_usd": 302614.7783,
+      "megafilter_rank": 34,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "UWdYiKFg6ALrcSu3LU7Wsm4geBYSSorJuhs7zmMSGUg",
+      "base_mint": "cXQW6HQssbe2JeRQC5WDryNbJCeNea4wuj3ZTA4pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "NBR",
+      "name": "NBR",
+      "dex": "pumpswap",
+      "reserve_in_usd": 774426.3326,
+      "megafilter_rank": 35,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "GSNcPVep3aoQyFPRNuKZH5BLmSjgkw8ddWLveFCo8nSK",
+      "base_mint": "gtHsoUB53Ws6UrJSDR8QnhZFUDBvs1hqxTALxwWpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SPCX8F",
+      "name": "SPCX8F",
+      "dex": "pumpswap",
+      "reserve_in_usd": 75360.4178,
+      "megafilter_rank": 36,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "bz32evY5wFmuWL3NFzcPhWfJH6ZHfKf4CbdcjWcL58N",
+      "base_mint": "6fggyifWkCQhTxWDorG4mVSb2WdgBM6hca3EtSVJpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UOF",
+      "name": "UOF",
+      "dex": "pumpswap",
+      "reserve_in_usd": 1636971.8799,
+      "megafilter_rank": 37,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "BHKyty1uDDxSwAkhkefn8ZwNQZjfQrmC672D2UW874dD",
+      "base_mint": "6d9fD5SxvN4DAG4SHQD8pebm8TM6XeSbYezPDjdapump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "PINO",
+      "name": "Pino",
+      "dex": "pumpswap",
+      "reserve_in_usd": 80593.8775,
+      "megafilter_rank": 38,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "HK8kyje9y4owPngYqFQTy59Aqx26kdbgbSx8virstvJc",
+      "base_mint": "HBtvqRoL4WrCDiS534mUSxVyY4y8n21HmtTkFNgm7QHu",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SATGLYPH",
+      "name": "SATGLYPH",
+      "dex": "pumpswap",
+      "reserve_in_usd": 28325.6926,
+      "megafilter_rank": 39,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "CZteCfBNqcGfiv5QWtJSnMPr5eqvp85ZMML93UkMTXaN",
+      "base_mint": "2uin5vkWvGf8zMqrFRmFkPjKfMphLKjJDiw1KDTWpump",
+      "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+      "symbol": "PUMPCHAN",
+      "name": "Pumpchan",
+      "dex": "pumpswap",
+      "reserve_in_usd": 26623.4709,
+      "megafilter_rank": 40,
+      "call_id": "c_01M9KC1845Q7397PVX3VFT7MZQ"
+    },
+    {
+      "pool": "HJruebbKuoKespLBYzeShuF5hXRS63dNx7ascBGn3igr",
+      "base_mint": "5k2PMfZgBUKQ2cYTbbPkyaZcyfLZdsfMPYjjMEu4aTJR",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "ETCHY",
+      "name": "Etchy",
+      "dex": "pumpswap",
+      "reserve_in_usd": 35230.1067,
+      "megafilter_rank": 41,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    },
+    {
+      "pool": "2dbSSW6eDHXfxsyZfGBrMYmr4LyEpmWD8kDpc49Pktn4",
+      "base_mint": "9ixaqrrbcCJgbro4V3DCYN6MqqP59B5E2DjzxvmZpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "MAVUNO",
+      "name": "Mavuno the Rhino",
+      "dex": "pumpswap",
+      "reserve_in_usd": 30937.9025,
+      "megafilter_rank": 42,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    },
+    {
+      "pool": "HggndGJnuGXtvW3T1KR1PPgqWgzxXyGZ2bQayDc71GwD",
+      "base_mint": "jk1gN3Yx4LRpchpd1ntT9cjFYnZuCXvARw4MaUrroZr",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "Quanticular",
+      "name": "Quanticular",
+      "dex": "pumpswap",
+      "reserve_in_usd": 31388.4045,
+      "megafilter_rank": 43,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    },
+    {
+      "pool": "629zSuHyjGnLHNtSjPM8rKcHp6zZUe88ATEJ9FCYY41C",
+      "base_mint": "WJWUf9GE2Y3GAM3pvX5qXaXrnWWxtuLJzzTv76opump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SITFU",
+      "name": "Master Sit",
+      "dex": "pumpswap",
+      "reserve_in_usd": 22654.9824,
+      "megafilter_rank": 44,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    },
+    {
+      "pool": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+      "base_mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "CLAUDIA",
+      "name": "Claudia",
+      "dex": "pumpswap",
+      "reserve_in_usd": 467993.6493,
+      "megafilter_rank": 45,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    },
+    {
+      "pool": "3kLCio4paV5Q1arqKmEuhWGmTDjhvmwVich9eEFeXBxF",
+      "base_mint": "133GD7eQN2pbCvaoBkm5o5U81JHViWddtnDNKZv4pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "ABR",
+      "name": "American Bitcoin Reserve",
+      "dex": "pumpswap",
+      "reserve_in_usd": 707825.85,
+      "megafilter_rank": 46,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    },
+    {
+      "pool": "6g4pb4XM4iYprb2XAZ2MJKqgLyjX5oDXXE2n2jbk13BL",
+      "base_mint": "oNpqBDzwbMhKpgCXcA7hHMZYK5GsQXK6CYFZG8Rpump",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "XDC NET",
+      "name": "XDC NETWORK",
+      "dex": "pumpswap",
+      "reserve_in_usd": 230972.0446,
+      "megafilter_rank": 47,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    },
+    {
+      "pool": "9WMNYfKv4shRKDBcZ7LFhg3KwAZae6v9msdbAtWLcpPW",
+      "base_mint": "TXNtQsRHDp2v39hNUbXQ8Dhn42wNg68zQ3NjJ8bpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UBF",
+      "name": "United Bitcoin Fund",
+      "dex": "pumpswap",
+      "reserve_in_usd": 217937.5683,
+      "megafilter_rank": 48,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    },
+    {
+      "pool": "6xZQX2sTDQARdaDTP5uS2Trrtm9Ni7iqAkELd53gKc2M",
+      "base_mint": "vnnsWdp2otPCqYc5MoZuNopN2K5Z7djQhi8CiPwpump",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "FODF",
+      "name": "Federal Oil Dividend Fund",
+      "dex": "pumpswap",
+      "reserve_in_usd": 358646.5427,
+      "megafilter_rank": 49,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    },
+    {
+      "pool": "6K3xJZPCmVTY9s4wqakb66kW9YBhn3io4syBXbZLoYvd",
+      "base_mint": "cJASFKWYo1MZ8DCh7r1YHRyu4HJ9n8VXamwWXfXpump",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "USOI",
+      "name": "USOI",
+      "dex": "pumpswap",
+      "reserve_in_usd": 365483.6588,
+      "megafilter_rank": 50,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    },
+    {
+      "pool": "87BrDzR8g2ruz3jhehs5dnyFgAUu6B9Z8e5rA6LoQJaQ",
+      "base_mint": "dTt85WhJRbgkJFGPdXiurYaWASFysnevqineCjVpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UOX",
+      "name": "UOX",
+      "dex": "pumpswap",
+      "reserve_in_usd": 220986.6294,
+      "megafilter_rank": 51,
+      "call_id": "c_01M9KC18WGJH25K4MJ3N3A0GF5"
+    }
+  ],
+  "skipped": [
+    {
+      "pool": "AdmoAEv4VKu2nUwYt8Ps59SoPnF53yFxQgZD6sFwMZF5",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    }
+  ]
 }

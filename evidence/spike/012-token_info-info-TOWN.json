@@ -1,0 +1,75 @@
+{
+  "call_id": "c_01M9KBNZJA6KFA29MTFZWC3HAG",
+  "path": "/onchain/networks/solana/tokens/Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH/info",
+  "params": {},
+  "status": 200,
+  "fetched_at": "2026-12-11T20:11:00.554Z",
+  "latency_ms": 341,
+  "headers": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "MISS",
+    "date": "Fri, 11 Dec 2026 20:11:00 GMT",
+    "etag": "W/\"d879ca22d5dc276506c50debe34bb679\""
+  },
+  "body_sha256": "94a46175a94b6f954e94ef3478f483efab09796098aecd18b5078d2b09248cdd",
+  "body": {
+    "data": {
+      "id": "solana_Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+      "type": "token",
+      "attributes": {
+        "address": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+        "name": "townsquare",
+        "symbol": "TOWN",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/8x8vtgdm45x55nipoy906gmh77wv",
+        "image": {
+          "thumb": "https://assets.geckoterminal.com/hr1m0t76dseix4uimn9ji7vl95f9",
+          "small": "https://assets.geckoterminal.com/955ayp7x1smm7ycwcfcljo78nrcb",
+          "large": "https://assets.geckoterminal.com/8x8vtgdm45x55nipoy906gmh77wv"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": null,
+        "websites": [],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": "TownSquarexyz",
+        "description": "townsquare",
+        "gt_score": 28.83116883116883,
+        "gt_score_details": {
+          "pool": 54.286,
+          "transaction": 100,
+          "creation": 0,
+          "info": 40,
+          "holders": 47.5
+        },
+        "gt_verified": false,
+        "categories": [],
+        "gt_category_ids": [],
+        "holders": {
+          "count": 3968,
+          "distribution_percentage": {
+            "top_10": "45.6439",
+            "11_20": "24.8348",
+            "21_40": "19.9747",
+            "rest": "9.5466"
+          },
+          "last_updated": "2026-12-11T20:09:51Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL",
+        "developer_holding_percentage": "0.12",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-10T23:57:35.000Z",
+          "migrated_destination_pool_address": "7dSaiJJGVZD2wCup916xWFjHLUBhvdz7opXoLJzin5Bh"
+        }
+      }
+    }
+  }
+}

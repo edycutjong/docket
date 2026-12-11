@@ -11,6 +11,7 @@ import { ulid } from './ids.js';
 
 export type Family =
   | 'key'
+  | 'dexes'
   | 'megafilter'
   | 'pools_multi'
   | 'pool'
@@ -24,7 +25,8 @@ export type Family =
 
 /** Credits per call by family. Calibrated in the P1a spike (docs/SPIKE.md, item b/k). */
 export const CREDITS: Record<Family, number> = {
-  key: 0,
+  key: 1, // measured ≈1.08/call (evidence/spike/credits.json) — /key is billed
+  dexes: 1,
   megafilter: 1,
   pools_multi: 1,
   pool: 1,
@@ -46,6 +48,8 @@ export interface CallResult<T = unknown> {
   ok: boolean;
   body: T;
   rawText: string;
+  /** selected response headers (cache-control, age, date, x-ratelimit-*) — not persisted */
+  headers: Record<string, string>;
   sha256: string;
   latencyMs: number;
   fetchedAt: string;
@@ -59,6 +63,8 @@ export interface CgOptions {
   db?: DB;
   /** Hard cap on Docket's own credits per UTC day (worker: 23_000). */
   dailyCap?: number;
+  /** Docket's own monthly sub-cap of the shared key (complexity.md: 160_000). */
+  monthlyCap?: number;
   /** Minimum spacing between calls in ms (shared 500 rpm key → Docket keeps ≤ 120 rpm). */
   minGapMs?: number;
   /** Called after each call (for evidence dumps). */
@@ -72,6 +78,7 @@ export class Cg {
   readonly client: Coingecko;
   private db?: DB;
   private dailyCap: number;
+  private monthlyCap: number;
   private minGapMs: number;
   private last = 0;
   private onCall?: (r: CallResult) => void;
@@ -83,24 +90,36 @@ export class Cg {
     this.client = new Coingecko({ proAPIKey: o.apiKey, environment: 'pro', maxRetries: 0, timeout: 20_000 });
     this.db = o.db;
     this.dailyCap = o.dailyCap ?? 23_000;
+    this.monthlyCap = o.monthlyCap ?? 160_000;
     this.minGapMs = o.minGapMs ?? 500;
     this.onCall = o.onCall;
   }
 
   /** Docket's own credits spent since 00:00 UTC (from the ledger, so restarts don't reset it). */
   creditsToday(now = new Date()): number {
+    return this.creditsSince(`${now.toISOString().slice(0, 10)}T00:00:00.000Z`);
+  }
+
+  /** Docket's own credits spent since the 1st of this UTC month. */
+  creditsThisMonth(now = new Date()): number {
+    return this.creditsSince(`${now.toISOString().slice(0, 7)}-01T00:00:00.000Z`);
+  }
+
+  private creditsSince(iso: string): number {
     if (!this.db) return Object.values(this.counts).reduce((a, c) => a + c.credits, 0);
-    const day = now.toISOString().slice(0, 10);
     const row = this.db
       .prepare(`SELECT COALESCE(SUM(credits),0) AS n FROM calls WHERE source='coingecko' AND fetched_at >= ?`)
-      .get(`${day}T00:00:00.000Z`) as { n: number };
+      .get(iso) as { n: number };
     return row.n;
   }
 
-  async call<T = unknown>(family: Family, run: (c: Coingecko) => RawPromise): Promise<CallResult<T>> {
+  async call<T = unknown>(family: Family, run: (c: Coingecko) => RawPromise, intendedPath?: string): Promise<CallResult<T>> {
     const credits = CREDITS[family];
     if (credits > 0 && this.creditsToday() + credits > this.dailyCap) {
       throw new CreditCapError(`daily credit cap ${this.dailyCap} reached (family ${family})`);
+    }
+    if (credits > 0 && this.creditsThisMonth() + credits > this.monthlyCap) {
+      throw new CreditCapError(`monthly sub-cap ${this.monthlyCap} reached (family ${family})`);
     }
     const wait = this.last + this.minGapMs - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -110,11 +129,15 @@ export class Cg {
     let status: number;
     let rawText: string;
     let url: URL | undefined;
+    const headers: Record<string, string> = {};
     try {
       const res = await run(this.client).asResponse();
       status = res.status;
       url = new URL(res.url);
       rawText = await res.text();
+      res.headers.forEach((v, k) => {
+        if (/^(cache-control|age|date|etag|expires|last-modified|x-ratelimit|cf-cache-status|x-cache)/i.test(k)) headers[k] = v;
+      });
     } catch (e) {
       if (e instanceof APIError && typeof e.status === 'number') {
         status = e.status;
@@ -125,7 +148,7 @@ export class Cg {
     }
     const latencyMs = Math.round(performance.now() - t0);
     const fetchedAt = new Date().toISOString();
-    const path = url ? url.pathname.replace(/^\/api\/v3/, '') : `(error before response: ${family})`;
+    const path = url ? url.pathname.replace(/^\/api\/v3/, '') : (intendedPath ?? `(no response url: ${family})`);
     const params: Record<string, string> = {};
     if (url) for (const [k, v] of url.searchParams) if (!/key/i.test(k)) params[k] = v;
     const sha256 = createHash('sha256').update(rawText).digest('hex');
@@ -147,7 +170,7 @@ export class Cg {
     const c = (this.counts[family] ??= { calls: 0, credits: 0 });
     c.calls++;
     c.credits += spent;
-    const r: CallResult<T> = { id, family, path, params, status, ok: status >= 200 && status < 300, body: body as T, rawText, sha256, latencyMs, fetchedAt, credits: spent };
+    const r: CallResult<T> = { id, family, path, params, status, ok: status >= 200 && status < 300, body: body as T, rawText, headers, sha256, latencyMs, fetchedAt, credits: spent };
     this.onCall?.(r);
     return r;
   }
@@ -165,16 +188,19 @@ export class Cg {
     );
   }
   liquidityEvents(pool: string, params: { cursor?: string; kind?: 'add' | 'remove'; per_page?: number; volume_in_usd_greater_than?: number } = {}) {
-    return this.call('liquidity_events', (c) => c.onchain.networks.pools.liquidityEvents.get(pool, { network: 'solana', ...params }));
+    return this.call('liquidity_events', (c) => c.onchain.networks.pools.liquidityEvents.get(pool, { network: 'solana', ...params }), `/onchain/networks/solana/pools/${pool}/liquidity_events`);
   }
   tokenInfo(mint: string) {
-    return this.call('token_info', (c) => c.onchain.networks.tokens.info.get(mint, { network: 'solana' }));
+    return this.call('token_info', (c) => c.onchain.networks.tokens.info.get(mint, { network: 'solana' }), `/onchain/networks/solana/tokens/${mint}/info`);
   }
   topHolders(mint: string, params: Record<string, unknown> = {}) {
     return this.call('top_holders', (c) => c.onchain.networks.tokens.topHolders.get(mint, { network: 'solana', ...params } as never));
   }
   tokenPools(mint: string, params: Record<string, unknown> = {}) {
     return this.call('token_pools', (c) => c.onchain.networks.tokens.pools.get(mint, { network: 'solana', ...params } as never));
+  }
+  dexes(page = 1) {
+    return this.call('dexes', (c) => c.onchain.networks.dexes.get('solana', { page }), '/onchain/networks/solana/dexes');
   }
   walletBalances(wallet: string, params: Record<string, unknown> = {}) {
     return this.call('wallet_balances', (c) => c.onchain.wallets.balances.get(wallet, params as never));

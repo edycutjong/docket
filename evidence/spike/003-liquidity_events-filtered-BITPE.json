@@ -1,0 +1,24 @@
+{
+  "call_id": "c_01M9KBN6JW8YEX4Z4EF9ZJ97N8",
+  "path": "/onchain/networks/solana/pools/BMjsP7h1TerxAipU2sakiEw2T1NnriVhHYfSEK3CZ5Ds/liquidity_events",
+  "params": {
+    "volume_in_usd_greater_than": "1000",
+    "per_page": "50"
+  },
+  "status": 200,
+  "fetched_at": "2026-12-11T20:10:34.972Z",
+  "latency_ms": 304,
+  "headers": {
+    "cache-control": "max-age=0, private, must-revalidate",
+    "cf-cache-status": "BYPASS",
+    "date": "Fri, 11 Dec 2026 20:10:34 GMT",
+    "etag": "W/\"8553ecf7e769aad2f149a03b6351a35f\""
+  },
+  "body_sha256": "c45ee966f365c7408bf3f70279fdae6ff373f33cce55a9f73bb2b0555b3eb521",
+  "body": {
+    "data": [],
+    "meta": {
+      "next_cursor": null
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "measured_at": "2026-12-11T20:22:29.417Z",
+  "out": [
+    {
+      "model": "claude-sonnet-5-5",
+      "tool_choice": "auto",
+      "ok": true,
+      "resolved_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tool_use": {
+        "name": "get_liquidity_events",
+        "input": {
+          "pool": "HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo"
+        }
+      },
+      "usage": {
+        "in": 456,
+        "out": 93
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "tool_choice": "auto",
+      "ok": true,
+      "resolved_model": "claude-haiku-5-5",
+      "stop_reason": "tool_use",
+      "tool_use": {
+        "name": "get_liquidity_events",
+        "input": {
+          "pool": "HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo"
+        }
+      },
+      "usage": {
+        "in": 456,
+        "out": 93
+      }
+    }
+  ]
+}

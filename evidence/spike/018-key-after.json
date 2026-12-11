@@ -1,0 +1,25 @@
+{
+  "call_id": "c_01M9KBPNNT5Y2VBC3F9VTCBZV9",
+  "path": "/key",
+  "params": {},
+  "status": 200,
+  "fetched_at": "2026-12-11T20:11:23.194Z",
+  "latency_ms": 359,
+  "headers": {
+    "cache-control": "max-age=0, private, must-revalidate",
+    "cf-cache-status": "BYPASS",
+    "date": "Fri, 11 Dec 2026 20:11:23 GMT",
+    "etag": "W/\"7ef48f5322bda6bf8537bc1eb0ee8b4b\""
+  },
+  "body_sha256": "73eb009b85ddbe3a6d23df3ec47318a0a938c936234eea2c7b80d7c1ff0f4a4b",
+  "body": {
+    "plan": "Other",
+    "rate_limit_request_per_minute": 500,
+    "monthly_call_credit": 500000,
+    "current_total_monthly_calls": 996,
+    "current_remaining_monthly_calls": 499004,
+    "api_key_rate_limit_request_per_minute": 500,
+    "api_key_monthly_call_credit": 500000,
+    "api_key_current_total_monthly_calls": 996
+  }
+}

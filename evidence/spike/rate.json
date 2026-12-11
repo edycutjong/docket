@@ -1,0 +1,76 @@
+{
+  "measured_at": "2026-12-11T20:17:24.431Z",
+  "pools": 50,
+  "calls_ok": 50,
+  "floor_usd": 1000,
+  "events_last_6h": 6,
+  "events_last_24h": 9,
+  "kinds_last_24h": {
+    "remove": 9
+  },
+  "pools_with_event_24h": 6,
+  "by_hour_last_24h": [
+    1,
+    0,
+    1,
+    1,
+    3,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "rows_total_seen": 9,
+  "sample": [
+    {
+      "symbol": "TOWN",
+      "kind": "remove",
+      "usd": "13553.9001631514953560388953250253313936934126945557160557781547125704007691721",
+      "at": "2026-12-11T20:04:23Z",
+      "tx": "3ubzW1CfG5VSUPpLV15hjXa9hsn8LqyYi5PcvCm4UrmHz8gC1qxCofMrjdUgiZEfCiAFGqsm89h2G2doWa7fcusE"
+    },
+    {
+      "symbol": "TENEO",
+      "kind": "remove",
+      "usd": "13637.354182579417541229727787061701933018303621980674907087666608733628630688",
+      "at": "2026-12-11T17:26:17Z",
+      "tx": "2P2ubsZD8jQMAxhKXLhWtk58MkobhpkLSUnxzGUT35Geh4WtKAtR7hhkrAjQF2T9CsU2ibh27fVGa6hwxJVanj4Z"
+    },
+    {
+      "symbol": "PO",
+      "kind": "remove",
+      "usd": "27375.5437909077296460152932871663474083497333305597223649371140843464646352",
+      "at": "2026-12-11T16:34:01Z",
+      "tx": "2w69Zct4og9kXVUVac1exzp8UbvZK61s9CnnAdS3mUpj79dkpm9USLGyYEnYVba8tkyWPhUPPkBdLaLx9roRj3WQ"
+    },
+    {
+      "symbol": "ETCHY",
+      "kind": "remove",
+      "usd": "35297.0157243854288429487822063319593939768272554709363730451210188182468099",
+      "at": "2026-12-11T15:19:50Z",
+      "tx": "581veRWnLxEMD6kGawsGvjE9Ha13Vsu1B2SwhP3bqfkUk4faUYxTFHMDcJiDGW74xc76aLpB6u2ha98zJMiZgsk8"
+    },
+    {
+      "symbol": "MAVUNO",
+      "kind": "remove",
+      "usd": "31237.3775094280561842201936085027913489340194265258794927063082839504905384",
+      "at": "2026-12-11T15:32:26Z",
+      "tx": "5XKoXw7nvkZDfEDQTPTSnHBvkH5o6DDrc9svDtF35sUBcYbtQnjjzzntKEszdBouS1Bf8earTVmBVrY3taSsYnV6"
+    }
+  ]
+}

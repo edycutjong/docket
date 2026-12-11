@@ -1,0 +1,514 @@
+{
+  "pools": [
+    {
+      "pool": "BMjsP7h1TerxAipU2sakiEw2T1NnriVhHYfSEK3CZ5Ds",
+      "base_mint": "4y9vKsAbgB4nZNQ8s2QxWm5BVN4hPexvhAFK56UPpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "BITPE",
+      "name": "Bitcoin Pepe",
+      "dex": "pumpswap",
+      "reserve_in_usd": 20241.794,
+      "megafilter_rank": 1,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "Gz3BB2mXZnLnQMxKRWj6eUYi9EyY8NyYEf8Fx5dGSe4B",
+      "base_mint": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "TOWN",
+      "name": "townsquare",
+      "dex": "pumpswap",
+      "reserve_in_usd": 44827.2583,
+      "megafilter_rank": 2,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq",
+      "base_mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "Punch",
+      "name": "パンチ",
+      "dex": "pumpswap",
+      "reserve_in_usd": 413328.7492,
+      "megafilter_rank": 4,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+      "base_mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "WBTC",
+      "name": "Wrapped BTC (Wormhole)",
+      "dex": "orca",
+      "reserve_in_usd": 1405534.6179,
+      "megafilter_rank": 5,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "1EZ9JtLTgvYYSqkYsmT2ai5EWrd4Ua7Ea7ADy2nN3PH",
+      "base_mint": "HrXVHg2C2ckdaKtVL9N1Ls8BjTi5v9gkV4XhXErcETCH",
+      "quote_mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "symbol": "MOONCAT",
+      "name": "MOONCAT",
+      "dex": "pumpswap",
+      "reserve_in_usd": 49955.1156,
+      "megafilter_rank": 9,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "4v8ufj8Hj7UvFgtofQJAtzUud5xomwZfEqfCTHZ4wM72",
+      "base_mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+      "quote_mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "symbol": "cbBTC",
+      "name": "Coinbase Wrapped BTC",
+      "dex": "orca",
+      "reserve_in_usd": 1381747.7997,
+      "megafilter_rank": 10,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+      "base_mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "FUNNY",
+      "name": "Funny Money",
+      "dex": "pumpswap",
+      "reserve_in_usd": 44217.2725,
+      "megafilter_rank": 11,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "BRYMedvYCpZtps3xdzrU3dWsi37eTZeqw6bZkAWvGNWU",
+      "base_mint": "rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "NBR",
+      "name": "National Bitcoin Reserve",
+      "dex": "pumpswap",
+      "reserve_in_usd": 610561.9033,
+      "megafilter_rank": 14,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "4xhLMdWLPbwpjRhrCxz2XhjGzWMTFtqNzQNLPKYVRahX",
+      "base_mint": "ACb7gZZvc73phDQfaLxUffHcdBymyiJsGCqioFQrpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "Chadmas",
+      "name": "Chadmas",
+      "dex": "pumpswap",
+      "reserve_in_usd": 38415.1758,
+      "megafilter_rank": 16,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "H5kb9njWZ1YzqgTm1rUcB8eue1BgPpAeBgHFjpvEbZLH",
+      "base_mint": "8hC8vETj3Di9JsiFXh3vzCpyUfRYTeL9cEA79UrdQ2oJ",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "TENEO",
+      "name": "Teneo Protocol",
+      "dex": "pumpswap",
+      "reserve_in_usd": 49288.0831,
+      "megafilter_rank": 18,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "BJ998BdwvxqyEj5NdF6xhPV3P9TChCjn3YsSpHxmSnDy",
+      "base_mint": "Cg9TukJvDYKt1h4CKmxH4nKK5kt8n6Yajc1yDuEWzVJA",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UOF",
+      "name": "UOF",
+      "dex": "pumpswap",
+      "reserve_in_usd": 158001.3079,
+      "megafilter_rank": 19,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "8LRRZjca6D91B2zovK24AHcSzoJSF6Ny5eReBeMeBZJF",
+      "base_mint": "H48h6c9er45UCrRhTwwjFCgXjTTVVYnZCXqQf5TYpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "AU79",
+      "name": "UNITED GOLD RESERVE",
+      "dex": "pumpswap",
+      "reserve_in_usd": 1040300.6707,
+      "megafilter_rank": 20,
+      "call_id": "c_01M9KBKHSA7M0F9N7WJ2S0P2KN"
+    },
+    {
+      "pool": "BJ95wP5e4RmLJVcGd1KCG2L8k4tsSCQuik9DhBTGaGwv",
+      "base_mint": "4qsoLNAv7EwPSuGMaMqU76wyVT5Be4h7Sg2AMdF7pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "ABR",
+      "name": "ABR",
+      "dex": "pumpswap",
+      "reserve_in_usd": 117258.6677,
+      "megafilter_rank": 21,
+      "call_id": "c_01M9KBKJ7SHDTM4ZXGWXHJ9SWK"
+    },
+    {
+      "pool": "FJs4LN9SpSUW5gdePMbBitncsLfh7ZvE7r4XaVUQ7LXt",
+      "base_mint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "ANT",
+      "name": "Anthropic - Backpack Securities",
+      "dex": "meteora",
+      "reserve_in_usd": 595732.3974,
+      "megafilter_rank": 22,
+      "call_id": "c_01M9KBKJ7SHDTM4ZXGWXHJ9SWK"
+    },
+    {
+      "pool": "8M5d7mEbAaGd6TZaQU96M15XHqevJAe8iUdHvdqazdjJ",
+      "base_mint": "7gMi7ypUFGjyEcydydprhKpMoP89xHxbQGMcoZfapump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "パンチ",
+      "name": "Justice for punch",
+      "dex": "pumpswap",
+      "reserve_in_usd": 22102.8626,
+      "megafilter_rank": 23,
+      "call_id": "c_01M9KBKJ7SHDTM4ZXGWXHJ9SWK"
+    },
+    {
+      "pool": "2yubKXBmnARWPp2ADC4c9JB26BQbHF2kVzKqowFa6ArN",
+      "base_mint": "92mAPP4UCEWsmn18Eicm6Qbic7byY3sxYMHnbZsFpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UGR",
+      "name": "UNITED GOLD RESERVE",
+      "dex": "pumpswap",
+      "reserve_in_usd": 1024114.4261,
+      "megafilter_rank": 26,
+      "call_id": "c_01M9KBKJ7SHDTM4ZXGWXHJ9SWK"
+    },
+    {
+      "pool": "5YPxToTobawvkbn5rkWKYDhZqHf5v6LAtRLNPGiq6U2A",
+      "base_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "PUMP",
+      "name": "Pump",
+      "dex": "pancakeswap-v3-solana",
+      "reserve_in_usd": 21915.8602,
+      "megafilter_rank": 31,
+      "call_id": "c_01M9KBKJ7SHDTM4ZXGWXHJ9SWK"
+    },
+    {
+      "pool": "HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo",
+      "base_mint": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "TWO",
+      "name": "TwoStrangers",
+      "dex": "pumpswap",
+      "reserve_in_usd": 88684.7561,
+      "megafilter_rank": 33,
+      "call_id": "c_01M9KBKJ7SHDTM4ZXGWXHJ9SWK"
+    },
+    {
+      "pool": "GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1",
+      "base_mint": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "BIRB",
+      "name": "Moonbirds",
+      "dex": "raydium-clmm",
+      "reserve_in_usd": 1503574.2034,
+      "megafilter_rank": 36,
+      "call_id": "c_01M9KBKJ7SHDTM4ZXGWXHJ9SWK"
+    },
+    {
+      "pool": "GeUkx21Vc6yg63YZ1BdXY95ZATm9LeBYCgSN1uJ3o18S",
+      "base_mint": "D4BPL1zvhhJbxUdgi2qVUtjx4jeQWyUr2PAUjKc9rN5x",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "MUSK",
+      "name": "TheMuskToken",
+      "dex": "meteora",
+      "reserve_in_usd": 105037.835,
+      "megafilter_rank": 37,
+      "call_id": "c_01M9KBKJ7SHDTM4ZXGWXHJ9SWK"
+    },
+    {
+      "pool": "58iQRQbAKgPU2ADzRLS4QJxBS2RsdUTEd567dPpMcLHe",
+      "base_mint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SPCX",
+      "name": "SpaceX - Backpack Securities",
+      "dex": "orca",
+      "reserve_in_usd": 99509.2957,
+      "megafilter_rank": 38,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "4pCZCVEiYyT4efNdXUdL2tJF8VGMgiMXrZWq6FiNXhRw",
+      "base_mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "SPYx",
+      "name": "SP500 xStock",
+      "dex": "raydium-clmm",
+      "reserve_in_usd": 287975.765,
+      "megafilter_rank": 39,
+      "call_id": "c_01M9KBKJ7SHDTM4ZXGWXHJ9SWK"
+    },
+    {
+      "pool": "6NUiVmsNjsi4AfsMsEiaezsaV9N4N1ZrD4jEnuWNRvyb",
+      "base_mint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "JLP",
+      "name": "Jupiter Perps LP",
+      "dex": "orca",
+      "reserve_in_usd": 408122.0579,
+      "megafilter_rank": 40,
+      "call_id": "c_01M9KBKJ7SHDTM4ZXGWXHJ9SWK"
+    },
+    {
+      "pool": "FnMRwJWA9N4j4GjdXhvt2DHuS6XC4aCpfubrWbmSHmVT",
+      "base_mint": "DYxN4rtm6pdVpW523M2Pn9Ero3Rm6Wu3ciN49BcRpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "Punch",
+      "name": "パンチ",
+      "dex": "pumpswap",
+      "reserve_in_usd": 21290.6574,
+      "megafilter_rank": 41,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "GR2Fb1RPzX6xqwFEx1TF3hNAuckDhxvG21Vqf2yNz5JL",
+      "base_mint": "6SjiDj8z9BrMdUCiYAYbJ4pqGM2ofpgWpKd8fuTG1qu8",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "Poppy",
+      "name": "Justice For Poppy",
+      "dex": "pumpswap",
+      "reserve_in_usd": 49189.2085,
+      "megafilter_rank": 43,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "3ndjN1nJVUKGrJBc1hhVpER6kWTZKHdyDrPyCJyX3CXK",
+      "base_mint": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "KMNO",
+      "name": "Kamino",
+      "dex": "orca",
+      "reserve_in_usd": 1153361.443,
+      "megafilter_rank": 44,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "6R4r93V5fcMzc13CL2enEepDSYcr4Qx3ptZBDwudTXCo",
+      "base_mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "NVDAx",
+      "name": "NVIDIA xStock",
+      "dex": "orca",
+      "reserve_in_usd": 123728.1354,
+      "megafilter_rank": 45,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "AhmnZve8AngAptHaQUxbxzKh47LnBGrUfY8WZS5MoT1G",
+      "base_mint": "A3H3i6NApqJhuW17dXV6jdfKcJPmrRdz9dyAufWBXqnD",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "bob",
+      "name": "bob",
+      "dex": "pumpswap",
+      "reserve_in_usd": 22585.6412,
+      "megafilter_rank": 46,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG",
+      "base_mint": "A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+      "quote_mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "symbol": "QEPE",
+      "name": "Quantum Pepe",
+      "dex": "pumpswap",
+      "reserve_in_usd": 55307.9123,
+      "megafilter_rank": 47,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "6JDBfkTi94zsL2bMJ7yrn4Zz3ZmsYh8bmQwQaqAa1GKw",
+      "base_mint": "8pkZo1DLYZK3rGHQJot9qotawXeQ5bijxn1i6eHRpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UOF",
+      "name": "United Oil Fund",
+      "dex": "pumpswap",
+      "reserve_in_usd": 329873.6395,
+      "megafilter_rank": 48,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "7Hvt1uyg9c6N7oUMujfpmenswfM25zmZPLPe2XGFpAct",
+      "base_mint": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "OPENAI",
+      "name": "OpenAI PreStocks",
+      "dex": "raydium-clmm",
+      "reserve_in_usd": 346050.4287,
+      "megafilter_rank": 49,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "6zvYs47nQUqLzLujx43BtFwdyReqQ1bbhE1C1eBoos9s",
+      "base_mint": "3ec7yetFxWQU8ZwK7L36VusD3qwsvweMF1S6Abezpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "UOX",
+      "name": "UOX",
+      "dex": "pumpswap",
+      "reserve_in_usd": 237636.7906,
+      "megafilter_rank": 50,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz",
+      "base_mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "STONK",
+      "name": "STONK",
+      "dex": "orca",
+      "reserve_in_usd": 38830.9348,
+      "megafilter_rank": 51,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "Fsu1pBLn6riJP2npHLR9Ka4tEk8jebFnjhYAfQPSt4ib",
+      "base_mint": "YMZtKPKNp7e8oWVPNCn66UCA6ozPjMuVBU97Mm9pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "GOTF",
+      "name": "GOTF",
+      "dex": "pumpswap",
+      "reserve_in_usd": 1279659.6109,
+      "megafilter_rank": 52,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "AvEnWyT5nZeiSrtXfLxSGimSh7C8BjfP1eQvPxPvRQjw",
+      "base_mint": "gF9dBuFerSNcD4F37EZnXqKouPxejU1pjMzM32Ppump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "NOAF",
+      "name": "National Oil Asset Fund",
+      "dex": "pumpswap",
+      "reserve_in_usd": 1504655.3691,
+      "megafilter_rank": 53,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "6WZsMoQwfnF8BocbDChFhjk6eX7tG8x6Fz9zfiY93jc8",
+      "base_mint": "5EvEufqrXMHktjVvsZEG1RJPq13tTJvrxvCqRATgpump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "QLAUDIA",
+      "name": "Quantum Claudia",
+      "dex": "pumpswap",
+      "reserve_in_usd": 44183.1616,
+      "megafilter_rank": 54,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "2AXXcN6oN9bBT5owwmTH53C7QHUXvhLeu718Kqt8rvY2",
+      "base_mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "RAY",
+      "name": "Raydium",
+      "dex": "raydium-clmm",
+      "reserve_in_usd": 1094867.9565,
+      "megafilter_rank": 57,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    },
+    {
+      "pool": "9p7abUFv31ycgu9kckvnoqMMvBy67dqTDM2m6HP9xokN",
+      "base_mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "TSLAx",
+      "name": "Tesla xStock",
+      "dex": "orca",
+      "reserve_in_usd": 66213.3635,
+      "megafilter_rank": 58,
+      "call_id": "c_01M9KBKJQ5FHGPMQ092HYG5BW7"
+    }
+  ],
+  "skipped": [
+    {
+      "pool": "DJNtGuBGEQiUCWE8F981M2C3ZghZt2XLD8f2sQdZ6rsZ",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    },
+    {
+      "pool": "83v8iPyZihDEjDdY8RdZddyZNyUtXngz69Lgo9Kt5d6d",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    },
+    {
+      "pool": "HTvjzsfX3yU6BUodCjZ5vZkUrAxMDTrBs3CJaq43ashR",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    },
+    {
+      "pool": "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    },
+    {
+      "pool": "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    },
+    {
+      "pool": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+      "base_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "symbol": "USDT",
+      "reason": "base is USDT"
+    },
+    {
+      "pool": "8sKQHfjNhvmAw94PhfvfMcytmqW6jmxvwieYyzXCCPu",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    },
+    {
+      "pool": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    },
+    {
+      "pool": "BwNJma5cJzn9jobrsc4d7UuWHekjai1B7oUdRzRnVqAM",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    },
+    {
+      "pool": "DyzGYEhdgSn5EEUt4XXviavZ7v7SV2YGrYV8HX3Aw5XT",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    },
+    {
+      "pool": "FpCMFDFGYotvufJ7HrFHsWEiiQCGbkLCtwHiDnh7o28Q",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    },
+    {
+      "pool": "FwewVm8u6tFPGewAyHmWAqad9hmF7mvqxK4mJ7iNqqGC",
+      "base_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "symbol": "USDT",
+      "reason": "base is USDT"
+    },
+    {
+      "pool": "ExcBWu8fGPdJiaF1b1z3iEef38sjQJks8xvj6M85pPY6",
+      "base_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "symbol": "USDT",
+      "reason": "base is USDT"
+    },
+    {
+      "pool": "HrWp3QR3hNeVy6tEZtcpsjwEiGgKJuL1NDP84EaaU2Nh",
+      "base_mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+      "symbol": "USD1",
+      "reason": "base is USD1"
+    },
+    {
+      "pool": "9GTj99g9tbz9U6UYDsX6YeRTgUnkYG6GTnHv3qLa5aXq",
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "reason": "base is wSOL"
+    }
+  ]
+}

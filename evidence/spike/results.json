@@ -1,0 +1,838 @@
+{
+  "started_at": "2026-12-11T20:09:39.562Z",
+  "key_call_cost": 0,
+  "key_plan": {
+    "plan": "Other",
+    "rpm": 500,
+    "monthly": 500000,
+    "used_before": 729
+  },
+  "universe": {
+    "megafilter_rows": 60,
+    "picked": 38,
+    "skipped": [
+      {
+        "pool": "DJNtGuBGEQiUCWE8F981M2C3ZghZt2XLD8f2sQdZ6rsZ",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      },
+      {
+        "pool": "83v8iPyZihDEjDdY8RdZddyZNyUtXngz69Lgo9Kt5d6d",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      },
+      {
+        "pool": "HTvjzsfX3yU6BUodCjZ5vZkUrAxMDTrBs3CJaq43ashR",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      },
+      {
+        "pool": "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      },
+      {
+        "pool": "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      },
+      {
+        "pool": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+        "base_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "symbol": "USDT",
+        "reason": "base is USDT"
+      },
+      {
+        "pool": "8sKQHfjNhvmAw94PhfvfMcytmqW6jmxvwieYyzXCCPu",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      },
+      {
+        "pool": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      },
+      {
+        "pool": "BwNJma5cJzn9jobrsc4d7UuWHekjai1B7oUdRzRnVqAM",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      },
+      {
+        "pool": "DyzGYEhdgSn5EEUt4XXviavZ7v7SV2YGrYV8HX3Aw5XT",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      },
+      {
+        "pool": "FpCMFDFGYotvufJ7HrFHsWEiiQCGbkLCtwHiDnh7o28Q",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      },
+      {
+        "pool": "FwewVm8u6tFPGewAyHmWAqad9hmF7mvqxK4mJ7iNqqGC",
+        "base_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "symbol": "USDT",
+        "reason": "base is USDT"
+      },
+      {
+        "pool": "ExcBWu8fGPdJiaF1b1z3iEef38sjQJks8xvj6M85pPY6",
+        "base_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "symbol": "USDT",
+        "reason": "base is USDT"
+      },
+      {
+        "pool": "HrWp3QR3hNeVy6tEZtcpsjwEiGgKJuL1NDP84EaaU2Nh",
+        "base_mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+        "symbol": "USD1",
+        "reason": "base is USD1"
+      },
+      {
+        "pool": "9GTj99g9tbz9U6UYDsX6YeRTgUnkYG6GTnHv3qLa5aXq",
+        "base_mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "reason": "base is wSOL"
+      }
+    ],
+    "dexes": [
+      [
+        "pumpswap",
+        23
+      ],
+      [
+        "orca",
+        8
+      ],
+      [
+        "meteora",
+        2
+      ],
+      [
+        "pancakeswap-v3-solana",
+        1
+      ],
+      [
+        "raydium-clmm",
+        4
+      ]
+    ],
+    "reserve_range": [
+      20241.794,
+      1504655.3691
+    ]
+  },
+  "pools_multi": {
+    "status": 200,
+    "requested": 38,
+    "returned": 38,
+    "has_base_token_price_usd": 38,
+    "has_reserve_in_usd": 38,
+    "attribute_keys": [
+      "base_token_price_usd",
+      "base_token_price_native_currency",
+      "quote_token_price_usd",
+      "quote_token_price_native_currency",
+      "base_token_price_quote_token",
+      "quote_token_price_base_token",
+      "address",
+      "name",
+      "pool_name",
+      "pool_fee_percentage",
+      "pool_created_at",
+      "fdv_usd",
+      "market_cap_usd",
+      "price_change_percentage",
+      "transactions",
+      "volume_usd",
+      "reserve_in_usd",
+      "locked_liquidity_percentage"
+    ],
+    "headers": {
+      "cache-control": "max-age=30, public, must-revalidate, s-maxage=10",
+      "cf-cache-status": "MISS",
+      "date": "Fri, 11 Dec 2026 20:09:42 GMT",
+      "etag": "W/\"c604c34bd2ac7525d7643e16aeb1ba7c\""
+    }
+  },
+  "cache": {
+    "first": {
+      "sha": "db961d318627e0a07ca5b0de0128c725f5939a72bd3a55196e79d1c371a80f96",
+      "headers": {
+        "cache-control": "max-age=30, public, must-revalidate, s-maxage=10",
+        "cf-cache-status": "MISS",
+        "date": "Fri, 11 Dec 2026 20:09:42 GMT",
+        "etag": "W/\"c604c34bd2ac7525d7643e16aeb1ba7c\""
+      },
+      "latency_ms": 401
+    },
+    "second_2s_later": {
+      "sha": "db961d318627e0a07ca5b0de0128c725f5939a72bd3a55196e79d1c371a80f96",
+      "headers": {
+        "age": "2",
+        "cache-control": "max-age=30, public, must-revalidate, s-maxage=10",
+        "cf-cache-status": "HIT",
+        "date": "Fri, 11 Dec 2026 20:09:44 GMT",
+        "etag": "W/\"c604c34bd2ac7525d7643e16aeb1ba7c\""
+      },
+      "latency_ms": 11
+    },
+    "identical_body": true
+  },
+  "credit_deltas": [
+    {
+      "label": "pools_multi x1",
+      "family": "pools_multi",
+      "deltas": [
+        4,
+        4,
+        5
+      ],
+      "min": 4,
+      "status": 200
+    },
+    {
+      "label": "pools_multi x38",
+      "family": "pools_multi",
+      "deltas": [
+        4,
+        5,
+        4
+      ],
+      "min": 4,
+      "status": 200
+    },
+    {
+      "label": "liquidity_events",
+      "family": "liquidity_events",
+      "deltas": [
+        5,
+        5,
+        10
+      ],
+      "min": 5,
+      "status": 200
+    },
+    {
+      "label": "token_info",
+      "family": "token_info",
+      "deltas": [
+        5,
+        3,
+        5
+      ],
+      "min": 3,
+      "status": 200
+    },
+    {
+      "label": "top_holders",
+      "family": "top_holders",
+      "deltas": [
+        4,
+        3,
+        4
+      ],
+      "min": 3,
+      "status": 200
+    },
+    {
+      "label": "token_pools",
+      "family": "token_pools",
+      "deltas": [
+        5,
+        3,
+        4
+      ],
+      "min": 3,
+      "status": 200
+    },
+    {
+      "label": "megafilter",
+      "family": "megafilter",
+      "deltas": [
+        6,
+        4,
+        4
+      ],
+      "min": 4,
+      "status": 200
+    }
+  ],
+  "liquidity_events": {
+    "statuses": {
+      "200": 23,
+      "400": 15
+    },
+    "filtered_rows": 5,
+    "unfiltered_rows": 44,
+    "pools_with_filtered_rows": 3,
+    "pools_with_any_rows": 7,
+    "fields_present_unfiltered": {
+      "block_timestamp": "44/44",
+      "tx_hash": "44/44",
+      "tx_from_address": "44/44",
+      "kind": "44/44",
+      "volume_in_usd": "44/44",
+      "block_number": "44/44",
+      "base_token_amount": "44/44",
+      "quote_token_amount": "44/44"
+    },
+    "attribute_keys": [
+      "block_number",
+      "tx_hash",
+      "tx_from_address",
+      "block_timestamp",
+      "kind",
+      "base_token_address",
+      "base_token_amount",
+      "quote_token_address",
+      "quote_token_amount",
+      "base_token_price_in_usd",
+      "quote_token_price_in_usd",
+      "volume_in_usd"
+    ],
+    "kinds_filtered": {
+      "remove": 5
+    },
+    "filtered_ge1000_last_6h": 3,
+    "filtered_ge1000_last_24h": 5,
+    "oldest_filtered_seen": "2026-12-11T05:19:23Z",
+    "newest_filtered_seen": "2026-12-11T20:04:23Z",
+    "per_dex": {
+      "pumpswap": {
+        "pools": 23,
+        "pools_with_any_rows": 7,
+        "pools_with_ge1000_rows": 3
+      },
+      "orca": {
+        "pools": 8,
+        "pools_with_any_rows": 0,
+        "pools_with_ge1000_rows": 0
+      },
+      "meteora": {
+        "pools": 2,
+        "pools_with_any_rows": 0,
+        "pools_with_ge1000_rows": 0
+      },
+      "pancakeswap-v3-solana": {
+        "pools": 1,
+        "pools_with_any_rows": 0,
+        "pools_with_ge1000_rows": 0
+      },
+      "raydium-clmm": {
+        "pools": 4,
+        "pools_with_any_rows": 0,
+        "pools_with_ge1000_rows": 0
+      }
+    }
+  },
+  "index_freshness_newest_unfiltered_s": 394,
+  "cursor": {
+    "pool": "HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo",
+    "p1_ids": [
+      "solana_480223924_tKn8yNL1KAccDmu9zhA1HNX3tNBEbRFra2rmwSCpPF1buiP15rKRbgArXn9XB4BeChjNPnST7ZWAjJ5krG5zCF1_10_1796996732",
+      "solana_480156780_tC6iZCuXuk1u2Wp55QyQkkKqUdECp5ficMmUry8NvF23yXHw66PHnRmxTHkcSTHVqLtjzh4UmRWuBYtNFfe6yrv_30_1796982334",
+      "solana_480134306_4pgVMjmPByP7N4JKw5qJurveNBeXdd5XrHNLgqyqZSbVfMw7Cqhh7qdEQuML4sRaTfroasUTgpCysramNw2zcu1M_10_1796977509",
+      "solana_480124385_5XsLouiLuNjbpzxyJnSGzcNhAE8NnWe8pbz2ggnrBEmWBUTTza9xqxMgdzdF9XZUny3QJDLDxTvbJ6FQFV59NsSA_30_1796975385",
+      "solana_480120544_4ShmCvFkdFobLg1rZygqcNEWFCdNbL2W1uo9FsDPQGbT2RYmC3Mvq3VnY7eiGGrxU1GoozoSm6aaNGCo6bokuQYu_10_1796974562"
+    ],
+    "p1_ts": [
+      "2026-12-11T13:45:32Z",
+      "2026-12-11T09:45:34Z",
+      "2026-12-11T08:25:09Z",
+      "2026-12-11T07:49:45Z",
+      "2026-12-11T07:36:02Z"
+    ],
+    "next_cursor_present": true,
+    "next_cursor_sample": "eyJibiI6NDgwMTIwNTQ0LCJ0…(279 chars)",
+    "p2_ids": [
+      "solana_480053272_5Aw9WWGJ667nUhm94gEmHENEqBKJV8VxTxy44tKdqfmeXWVYAmDQC8JJCNwHzoYhivRidwmutsWxudVaAJwpqfbG_30_1796960123",
+      "solana_480048388_45AoTYUsdfdu3t3GNi9u3exAGghWagFg2f8UFutGEQRvwZH5YhDpXYKLN8ycEUTEXxd3y2b84uREhqvum3sqdu6t_10_1796959075",
+      "solana_479980864_4WhPchVHHQJCRskvuAgDVYpK11sb8NjEfaad6nvSEqSxwsdULM82i49SqWJcysHz5AteL17gt3TevHfv1LsiEA6B_30_1796944589",
+      "solana_479975488_5VhJvH1GRCVN9s5Gw1iUYEwp67Hue8YUVitaUQCR49RugP1YRSc5eMidfoCBsin2uycum4r7Tor8PPKwuaqbg7We_10_1796943437",
+      "solana_479907680_3STiyMeMrh8h6GXnHy79t3aJUCmKbvrQHUVx6q9nP4uANZCcwwsmjRaGmsMxeAucRJhgraoYofwJEe9Yzz8ssUd4_30_1796928876"
+    ],
+    "p2_ts": [
+      "2026-12-11T03:35:23Z",
+      "2026-12-11T03:17:55Z",
+      "2026-12-10T23:16:29Z",
+      "2026-12-10T22:57:17Z",
+      "2026-12-10T18:54:36Z"
+    ],
+    "overlap_p1_p2": 0,
+    "p1_again_ids": [
+      "solana_480223924_tKn8yNL1KAccDmu9zhA1HNX3tNBEbRFra2rmwSCpPF1buiP15rKRbgArXn9XB4BeChjNPnST7ZWAjJ5krG5zCF1_10_1796996732",
+      "solana_480156780_tC6iZCuXuk1u2Wp55QyQkkKqUdECp5ficMmUry8NvF23yXHw66PHnRmxTHkcSTHVqLtjzh4UmRWuBYtNFfe6yrv_30_1796982334",
+      "solana_480134306_4pgVMjmPByP7N4JKw5qJurveNBeXdd5XrHNLgqyqZSbVfMw7Cqhh7qdEQuML4sRaTfroasUTgpCysramNw2zcu1M_10_1796977509",
+      "solana_480124385_5XsLouiLuNjbpzxyJnSGzcNhAE8NnWe8pbz2ggnrBEmWBUTTza9xqxMgdzdF9XZUny3QJDLDxTvbJ6FQFV59NsSA_30_1796975385",
+      "solana_480120544_4ShmCvFkdFobLg1rZygqcNEWFCdNbL2W1uo9FsDPQGbT2RYmC3Mvq3VnY7eiGGrxU1GoozoSm6aaNGCo6bokuQYu_10_1796974562"
+    ],
+    "ids_stable_on_refetch": 5,
+    "order_desc_by_time": true
+  },
+  "token_info": {
+    "ok": 38,
+    "of": 38,
+    "authorities": {
+      "mint_authority": {
+        "\"no\"": 27,
+        "\"yes\"": 6,
+        "null": 5
+      },
+      "freeze_authority": {
+        "\"no\"": 28,
+        "null": 5,
+        "\"yes\"": 5
+      }
+    },
+    "attribute_keys": [
+      "address",
+      "name",
+      "symbol",
+      "decimals",
+      "image_url",
+      "image",
+      "banner_image_url",
+      "coingecko_coin_id",
+      "websites",
+      "discord_url",
+      "farcaster_url",
+      "zora_url",
+      "telegram_handle",
+      "twitter_handle",
+      "description",
+      "gt_score",
+      "gt_score_details",
+      "gt_verified",
+      "categories",
+      "gt_category_ids",
+      "holders",
+      "mint_authority",
+      "freeze_authority",
+      "is_honeypot",
+      "is_nsfw",
+      "developer_address",
+      "developer_holding_percentage",
+      "launchpad_details"
+    ]
+  },
+  "top_holders": [
+    {
+      "mint": "4y9vKsAbgB4nZNQ8s2QxWm5BVN4hPexvhAFK56UPpump",
+      "status": 200,
+      "keys": [
+        "last_updated_at",
+        "holders"
+      ],
+      "last_updated_at": "2026-12-11T20:10:58.774Z",
+      "holders": 10,
+      "first_holder_keys": [
+        "rank",
+        "address",
+        "label",
+        "amount",
+        "percentage",
+        "value"
+      ]
+    },
+    {
+      "mint": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+      "status": 200,
+      "keys": [
+        "last_updated_at",
+        "holders"
+      ],
+      "last_updated_at": "2026-12-11T20:11:00.531Z",
+      "holders": 10,
+      "first_holder_keys": [
+        "rank",
+        "address",
+        "label",
+        "amount",
+        "percentage",
+        "value"
+      ]
+    },
+    {
+      "mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+      "status": 200,
+      "keys": [
+        "last_updated_at",
+        "holders"
+      ],
+      "last_updated_at": "2026-12-11T20:10:46.263Z",
+      "holders": 10,
+      "first_holder_keys": [
+        "rank",
+        "address",
+        "label",
+        "amount",
+        "percentage",
+        "value"
+      ]
+    }
+  ],
+  "token_pools": [
+    {
+      "mint": "4y9vKsAbgB4nZNQ8s2QxWm5BVN4hPexvhAFK56UPpump",
+      "status": 200,
+      "rows": 5,
+      "rows_with_reserve": 5,
+      "contains_universe_pool": true,
+      "highest_reserve_pool": "BMjsP7h1TerxAipU2sakiEw2T1NnriVhHYfSEK3CZ5Ds",
+      "highest_is_first_row": true
+    },
+    {
+      "mint": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+      "status": 200,
+      "rows": 3,
+      "rows_with_reserve": 3,
+      "contains_universe_pool": true,
+      "highest_reserve_pool": "Gz3BB2mXZnLnQMxKRWj6eUYi9EyY8NyYEf8Fx5dGSe4B",
+      "highest_is_first_row": true
+    },
+    {
+      "mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+      "status": 200,
+      "rows": 20,
+      "rows_with_reserve": 20,
+      "contains_universe_pool": true,
+      "highest_reserve_pool": "A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq",
+      "highest_is_first_row": true
+    },
+    {
+      "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "status": 200,
+      "rows": 20,
+      "rows_with_reserve": 20,
+      "contains_universe_pool": true,
+      "highest_reserve_pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+      "highest_is_first_row": false
+    },
+    {
+      "mint": "HrXVHg2C2ckdaKtVL9N1Ls8BjTi5v9gkV4XhXErcETCH",
+      "status": 200,
+      "rows": 20,
+      "rows_with_reserve": 20,
+      "contains_universe_pool": true,
+      "highest_reserve_pool": "1EZ9JtLTgvYYSqkYsmT2ai5EWrd4Ua7Ea7ADy2nN3PH",
+      "highest_is_first_row": true
+    },
+    {
+      "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+      "status": 200,
+      "rows": 20,
+      "rows_with_reserve": 20,
+      "contains_universe_pool": true,
+      "highest_reserve_pool": "CeaZcxBNLpJWtxzt58qQmfMBtJY8pQLvursXTJYGQpbN",
+      "highest_is_first_row": false
+    },
+    {
+      "mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+      "status": 200,
+      "rows": 3,
+      "rows_with_reserve": 3,
+      "contains_universe_pool": true,
+      "highest_reserve_pool": "DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+      "highest_is_first_row": true
+    },
+    {
+      "mint": "rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump",
+      "status": 200,
+      "rows": 2,
+      "rows_with_reserve": 2,
+      "contains_universe_pool": true,
+      "highest_reserve_pool": "BRYMedvYCpZtps3xdzrU3dWsi37eTZeqw6bZkAWvGNWU",
+      "highest_is_first_row": true
+    },
+    {
+      "mint": "ACb7gZZvc73phDQfaLxUffHcdBymyiJsGCqioFQrpump",
+      "status": 200,
+      "rows": 7,
+      "rows_with_reserve": 7,
+      "contains_universe_pool": true,
+      "highest_reserve_pool": "4xhLMdWLPbwpjRhrCxz2XhjGzWMTFtqNzQNLPKYVRahX",
+      "highest_is_first_row": true
+    },
+    {
+      "mint": "8hC8vETj3Di9JsiFXh3vzCpyUfRYTeL9cEA79UrdQ2oJ",
+      "status": 200,
+      "rows": 3,
+      "rows_with_reserve": 3,
+      "contains_universe_pool": true,
+      "highest_reserve_pool": "H5kb9njWZ1YzqgTm1rUcB8eue1BgPpAeBgHFjpvEbZLH",
+      "highest_is_first_row": true
+    }
+  ],
+  "wallet_balances": {
+    "wallet": "4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL",
+    "status": 200,
+    "rows": "object",
+    "first_row": {
+      "id": "4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL",
+      "type": "wallet_balance",
+      "attributes": {
+        "wallet_address": "4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL",
+        "total_value_usd": "401.3962716477",
+        "total_holdings": 4,
+        "networks": [
+          {
+            "network": "solana",
+            "value_usd": "401.3962716477",
+            "holdings": 4,
+            "last_updated_at": "2026-12-11T20:10:43Z"
+          }
+        ],
+        "balances": [
+          {
+            "network": "solana",
+            "address": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+            "token_type": "spl",
+            "name": "townsquare",
+            "symbol": "TOWN",
+            "decimals": 6,
+            "coingecko_coin_id": null,
+            "balance_raw": "120112366419086",
+            "balance": "120112366.419086",
+            "price_usd": "0.00000300029462",
+            "value_usd": "360.372486762652",
+            "h24_price_change_percentage": "125.189000363",
+            "total_reserve_in_usd": "29212.805"
+          },
+          {
+            "network": "solana",
+            "address": "11111111111111111111111111111111",
+            "token_type": "native",
+            "name": "Solana",
+            "symbol": "SOL",
+            "decimals": 9,
+            "coingecko_coin_id": "solana",
+            "balance_raw": "720095763",
+            "balance": "0.720095763",
+            "price_usd": "56.9699017727",
+            "value_usd": "41.0237848850475",
+            "h24_price_change_percentage": "-4.43786661345876",
+            "total_reserve_in_usd": "15654845000.0"
+          },
+          {
+            "network": "solana",
+            "address": "21HrR5GrMkd2LnLXVpA1jzX1MfHm7MjzXsB1SU8etDt8",
+            "token_type": "spl",
+            "name": null,
+            "symbol": null,
+            "decimals": 0,
+            "coingecko_coin_id": null,
+            "balance_raw": "1",
+            "balance": "1.0",
+            "price_usd": null,
+            "value_usd": null,
+            "h24_price_change_percentage": null,
+            "total_reserve_in_usd": null
+          },
+          {
+            "network": "solana",
+            "address": "CYtavJUzZvQ27Z7bA5f36i5JdZ93jX5Ds5iRjCLAxWNZ",
+            "token_type": "spl",
+            "name": null,
+            "symbol": null,
+            "decimals": 9,
+            "coingecko_coin_id": null,
+            "balance_raw": "37395471057834",
+            "balance": "37395.471057834",
+            "price_usd": null,
+            "value_usd": null,
+            "h24_price_change_percentage": null,
+            "total_reserve_in_usd": null
+          }
+        ]
+      }
+    },
+    "error": null
+  },
+  "rpc": [
+    {
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": 403,
+      "ok": false,
+      "err": "{\"code\":403,\"message\":\"Access forbidden\"}",
+      "latency_ms": 146,
+      "cors_allow_origin": "*",
+      "preflight": {
+        "status": 200,
+        "allow_origin": "https://docket.example",
+        "allow_headers": "authorization, content-type"
+      }
+    },
+    {
+      "url": "https://solana-rpc.publicnode.com",
+      "status": 200,
+      "ok": true,
+      "err": null,
+      "latency_ms": 416,
+      "cors_allow_origin": "*",
+      "preflight": {
+        "status": 204,
+        "allow_origin": "*",
+        "allow_headers": "content-type"
+      }
+    }
+  ],
+  "chain_check": [
+    {
+      "sig": "3ubzW1CfG5VSUPpLV15hjXa9hsn8LqyYi5PcvCm4UrmHz8gC1qxCofMrjdUgiZEfCiAFGqsm89h2G2doWa7fcusE",
+      "found": true,
+      "block_time_rpc": "2026-12-11T20:04:23.000Z",
+      "block_timestamp_cg": "2026-12-11T20:04:23Z",
+      "slot_rpc": 480329724,
+      "block_number_cg": 480329724,
+      "pool_in_keys": true,
+      "base_mint_in_keys_or_balances": true,
+      "quote_mint_in_keys_or_balances": true,
+      "pool_owned_vault_deltas": 2,
+      "base_amount_matches_a_delta": true,
+      "quote_amount_matches_a_delta": true,
+      "dex": "pumpswap"
+    },
+    {
+      "sig": "4P2ZNY58KaaJQBh3WspqhaxKD59Fmvi7MwC5stY5GopNaQhQmrr7f7ibnWAjkT2YcmQEEQ82nNdYvynS8AsJ6FYv",
+      "found": true,
+      "block_time_rpc": "2026-12-11T12:44:23.000Z",
+      "block_timestamp_cg": "2026-12-11T12:44:23Z",
+      "slot_rpc": 480206862,
+      "block_number_cg": 480206862,
+      "pool_in_keys": true,
+      "base_mint_in_keys_or_balances": true,
+      "quote_mint_in_keys_or_balances": true,
+      "pool_owned_vault_deltas": 2,
+      "base_amount_matches_a_delta": true,
+      "quote_amount_matches_a_delta": true,
+      "dex": "pumpswap"
+    },
+    {
+      "sig": "3Kt6HvBBxYiYtDbCHfvJXSrptaiCmoZxMFJHJNJAup8VJ4xmq9TYA5hPwwT77HJ9fypPJJv8Wi5iSW5L9LaBHsGT",
+      "found": true,
+      "block_time_rpc": "2026-12-11T05:19:23.000Z",
+      "block_timestamp_cg": "2026-12-11T05:19:23Z",
+      "slot_rpc": 480082349,
+      "block_number_cg": 480082349,
+      "pool_in_keys": true,
+      "base_mint_in_keys_or_balances": true,
+      "quote_mint_in_keys_or_balances": true,
+      "pool_owned_vault_deltas": 2,
+      "base_amount_matches_a_delta": true,
+      "quote_amount_matches_a_delta": true,
+      "dex": "pumpswap"
+    },
+    {
+      "sig": "5biRqMwmTrnNzzbEMeaV3SCWUCK3qxjnfqkyB6Pektnpj5exXCKpprhaSDCL5nqTggXzoMT73Mg7VHD2UvJd4hi6",
+      "found": true,
+      "block_time_rpc": "2026-12-11T08:43:52.000Z",
+      "block_timestamp_cg": "2026-12-11T08:43:52Z",
+      "slot_rpc": 480139542,
+      "block_number_cg": 480139542,
+      "pool_in_keys": true,
+      "base_mint_in_keys_or_balances": true,
+      "quote_mint_in_keys_or_balances": true,
+      "pool_owned_vault_deltas": 2,
+      "base_amount_matches_a_delta": true,
+      "quote_amount_matches_a_delta": true,
+      "dex": "pumpswap"
+    },
+    {
+      "sig": "2P2ubsZD8jQMAxhKXLhWtk58MkobhpkLSUnxzGUT35Geh4WtKAtR7hhkrAjQF2T9CsU2ibh27fVGa6hwxJVanj4Z",
+      "found": true,
+      "block_time_rpc": "2026-12-11T17:26:17.000Z",
+      "block_timestamp_cg": "2026-12-11T17:26:17Z",
+      "slot_rpc": 480285555,
+      "block_number_cg": 480285555,
+      "pool_in_keys": true,
+      "base_mint_in_keys_or_balances": true,
+      "quote_mint_in_keys_or_balances": true,
+      "pool_owned_vault_deltas": 2,
+      "base_amount_matches_a_delta": true,
+      "quote_amount_matches_a_delta": true,
+      "dex": "pumpswap"
+    }
+  ],
+  "models": [
+    {
+      "model": "claude-sonnet-5-5",
+      "ok": false,
+      "error": "BadRequestError: 400 tool_choice: type \"tool\" and \"any\" are not supported for this model. (request_id: req_011ChvYgpfsmwiEY8q123neo, path: /v1/messages, type: invalid_request_error)"
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "ok": true,
+      "stop_reason": "tool_use",
+      "tool_use": {
+        "name": "get_liquidity_events",
+        "input": {
+          "pool": "BMjsP7h1TerxAipU2sakiEw2T1NnriVhHYfSEK3CZ5Ds"
+        }
+      },
+      "usage": {
+        "input_tokens": 551,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 84,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "resolved_model": "claude-haiku-5-5"
+    }
+  ],
+  "key_used_after": 996,
+  "key_delta_whole_spike": 267,
+  "docket_local_count": {
+    "key": {
+      "calls": 45,
+      "credits": 0
+    },
+    "megafilter": {
+      "calls": 6,
+      "credits": 6
+    },
+    "pools_multi": {
+      "calls": 8,
+      "credits": 8
+    },
+    "liquidity_events": {
+      "calls": 82,
+      "credits": 52
+    },
+    "token_info": {
+      "calls": 41,
+      "credits": 41
+    },
+    "top_holders": {
+      "calls": 6,
+      "credits": 6
+    },
+    "token_pools": {
+      "calls": 13,
+      "credits": 13
+    },
+    "wallet_balances": {
+      "calls": 1,
+      "credits": 1
+    }
+  },
+  "docket_local_credits": 127,
+  "docket_local_calls": 202,
+  "finished_at": "2026-12-11T20:11:23.194Z"
+}

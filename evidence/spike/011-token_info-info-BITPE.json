@@ -1,0 +1,84 @@
+{
+  "call_id": "c_01M9KBNYZYNSG7KA52ZDVA9QWN",
+  "path": "/onchain/networks/solana/tokens/4y9vKsAbgB4nZNQ8s2QxWm5BVN4hPexvhAFK56UPpump/info",
+  "params": {},
+  "status": 200,
+  "fetched_at": "2026-12-11T20:10:59.966Z",
+  "latency_ms": 10,
+  "headers": {
+    "age": "52",
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "HIT",
+    "date": "Fri, 11 Dec 2026 20:10:59 GMT",
+    "etag": "W/\"c8dc9a1b9434786b8a984c639ef1313b\""
+  },
+  "body_sha256": "bfbdc21ed9213c95a330f7e07a256be62d3f7e2cdc8353b810516809af36533d",
+  "body": {
+    "data": {
+      "id": "solana_4y9vKsAbgB4nZNQ8s2QxWm5BVN4hPexvhAFK56UPpump",
+      "type": "token",
+      "attributes": {
+        "address": "4y9vKsAbgB4nZNQ8s2QxWm5BVN4hPexvhAFK56UPpump",
+        "name": "Bitcoin Pepe",
+        "symbol": "BITPE",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/pkqjkzgi4vl3wwyfsjvjijsldzn6",
+        "image": {
+          "thumb": "https://assets.geckoterminal.com/bo7bey0e0r55uzv2z5luuz00fxjy",
+          "small": "https://assets.geckoterminal.com/9ds5zpe7kuon65p8kpod24r116xc",
+          "large": "https://assets.geckoterminal.com/pkqjkzgi4vl3wwyfsjvjijsldzn6"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": null,
+        "websites": [
+          "https://thebitpe.space"
+        ],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": "thebitpe",
+        "description": "pepe stopped trading frog coins and bought the hoodie.",
+        "gt_score": 62.22487012987013,
+        "gt_score_details": {
+          "pool": 54.286,
+          "transaction": 100,
+          "creation": 0,
+          "info": 60,
+          "holders": 87.5
+        },
+        "gt_verified": false,
+        "categories": [
+          "Pump Fun",
+          "Pepe"
+        ],
+        "gt_category_ids": [
+          "pump-fun",
+          "pepe"
+        ],
+        "holders": {
+          "count": 10841,
+          "distribution_percentage": {
+            "top_10": "15.9028",
+            "11_20": "4.1342",
+            "21_40": "3.4154",
+            "rest": "76.5476"
+          },
+          "last_updated": "2026-12-11T20:09:57Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "EGGuvXireJ5CVbpBpkAFNFeo3x9yBG16P6ztQGcrYP9n",
+        "developer_holding_percentage": "0.0",
+        "launchpad_details": {
+          "graduation_percentage": null,
+          "completed": false,
+          "completed_at": null,
+          "migrated_destination_pool_address": null
+        }
+      }
+    }
+  }
+}

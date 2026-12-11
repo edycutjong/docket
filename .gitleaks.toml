@@ -1,0 +1,17 @@
+# Extends the default ruleset. Solana addresses / signatures (pure base58, 32–88 chars) in the
+# evidence files trip `generic-api-key`; they are public onchain identifiers, not secrets.
+# CoinGecko keys (CG-…) and Anthropic keys (sk-ant-…) contain '-' so they are still caught.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "public Solana base58 identifiers"
+regexTarget = "secret"
+regexes = ['''^[1-9A-HJ-NP-Za-km-z]{32,88}$''']
+
+# The default ruleset does not detect CoinGecko keys (verified 2026-12-12). A leaked key = disqualified.
+[[rules]]
+id = "coingecko-api-key"
+description = "CoinGecko API key"
+regex = '''CG-[A-Za-z0-9]{16,40}'''
+keywords = ["cg-"]

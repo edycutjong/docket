@@ -1,0 +1,46 @@
+{
+  "measured_at": "2026-12-11T20:16:42.144Z",
+  "method": "burst of N calls between two /key reads; background rate from 15 s idle windows before and after, subtracted",
+  "credits": [
+    {
+      "label": "key (the /key endpoint itself)",
+      "n": 20,
+      "raw_delta": 34,
+      "secs": 11,
+      "background_per_s": 1.136,
+      "est_credits_per_call": 1.08
+    },
+    {
+      "label": "liquidity_events (distinct pools)",
+      "n": 20,
+      "raw_delta": 30,
+      "secs": 10,
+      "background_per_s": 1.397,
+      "est_credits_per_call": 0.82
+    },
+    {
+      "label": "pools_multi x1 (distinct pools)",
+      "n": 20,
+      "raw_delta": 30,
+      "secs": 10,
+      "background_per_s": 1.23,
+      "est_credits_per_call": 0.9
+    },
+    {
+      "label": "pools_multi x38 (rotated order, distinct URLs)",
+      "n": 20,
+      "raw_delta": 32,
+      "secs": 12,
+      "background_per_s": 0.973,
+      "est_credits_per_call": 1.01
+    },
+    {
+      "label": "liquidity_events on an UNTRACKED dex (HTTP 400)",
+      "n": 10,
+      "raw_delta": 8,
+      "secs": 6,
+      "background_per_s": 1.429,
+      "est_credits_per_call": -0.11
+    }
+  ]
+}
