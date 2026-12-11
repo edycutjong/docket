@@ -21,7 +21,8 @@ export type Family =
   | 'token_pools'
   | 'wallet_balances'
   | 'wallet_trades'
-  | 'wallet_transfers';
+  | 'wallet_transfers'
+  | 'pool_trades';
 
 /** Credits per call by family. Calibrated in the P1a spike (docs/SPIKE.md, item b/k). */
 export const CREDITS: Record<Family, number> = {
@@ -37,6 +38,7 @@ export const CREDITS: Record<Family, number> = {
   wallet_balances: 1,
   wallet_trades: 1,
   wallet_transfers: 1,
+  pool_trades: 1,
 };
 
 export interface CallResult<T = unknown> {
@@ -198,6 +200,9 @@ export class Cg {
   }
   tokenPools(mint: string, params: Record<string, unknown> = {}) {
     return this.call('token_pools', (c) => c.onchain.networks.tokens.pools.get(mint, { network: 'solana', ...params } as never));
+  }
+  poolTrades(pool: string, params: { per_page?: number; trade_volume_in_usd_greater_than?: number; token?: string } = {}) {
+    return this.call('pool_trades', (c) => c.onchain.networks.pools.trades.get(pool, { network: 'solana', ...params } as never), `/onchain/networks/solana/pools/${pool}/trades`);
   }
   dexes(page = 1) {
     return this.call('dexes', (c) => c.onchain.networks.dexes.get('solana', { page }), '/onchain/networks/solana/dexes');

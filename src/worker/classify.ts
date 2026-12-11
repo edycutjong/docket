@@ -1,0 +1,65 @@
+// Classification verification (agents.md §4). The Investigator's closed-set label is checked by the
+// Clerk against STORED bodies before it is rendered; anything it cannot verify becomes `unknown`.
+import type { DB } from '../lib/db.js';
+import { LABELS, type Label } from './claims.js';
+import { loadBody } from './facts.js';
+
+export interface EventRef {
+  pool: string;
+  mint: string;
+  kind: string;
+  volume_in_usd: string;
+  block_timestamp: string;
+  tx_from_address: string | null;
+}
+
+export interface Verified {
+  label: Label;
+  proposed: Label;
+  evidence_call_id: string | null;
+  why: string;
+}
+
+/** Only labels from the closed set are accepted; free text is dropped. */
+export const asLabel = (x: unknown): Label => (typeof x === 'string' && (LABELS as readonly string[]).includes(x) ? (x as Label) : 'unknown');
+
+export function verifyLabel(db: DB, proposedRaw: unknown, ev: EventRef, cfg: { readd_window_s: number; readd_min_frac: number }): Verified {
+  const proposed = asLabel(proposedRaw);
+  const down = (why: string): Verified => ({ label: 'unknown', proposed, evidence_call_id: null, why });
+  if (proposed === 'unknown') return { label: 'unknown', proposed, evidence_call_id: null, why: 'proposed unknown' };
+
+  if (proposed === 'sender_in_top_holders') {
+    if (!ev.tx_from_address) return down('event row has no tx_from_address');
+    // the LAST top_holders body fetched BEFORE event_time — a list fetched after a removal can list the remover because of it
+    const row = db
+      .prepare(`SELECT id FROM calls WHERE source='coingecko' AND family='top_holders' AND status=200 AND path LIKE ? AND fetched_at < ? ORDER BY fetched_at DESC LIMIT 1`)
+      .get(`%/tokens/${ev.mint}/top_holders%`, ev.block_timestamp) as { id: string } | undefined;
+    if (!row) return down('no top-holder list stored before the event');
+    const b = loadBody(db, row.id).body as { data?: { attributes?: { holders?: { address?: string }[] } } };
+    const hit = (b.data?.attributes?.holders ?? []).some((h) => h.address === ev.tx_from_address);
+    return hit ? { label: proposed, proposed, evidence_call_id: row.id, why: 'sender found in pre-event top-holder list' } : down('sender absent from the pre-event top-holder list');
+  }
+
+  if (proposed === 'readd_within_window') {
+    if (ev.kind !== 'remove') return down('re-add only applies to a remove');
+    const t0 = Date.parse(ev.block_timestamp);
+    const need = Number(ev.volume_in_usd) * cfg.readd_min_frac;
+    const rows = db
+      .prepare(`SELECT id FROM calls WHERE source='coingecko' AND family='liquidity_events' AND status=200 AND path LIKE ? AND fetched_at >= ? ORDER BY fetched_at`)
+      .all(`%/pools/${ev.pool}/liquidity_events%`, ev.block_timestamp) as { id: string }[];
+    for (const r of rows) {
+      const b = loadBody(db, r.id).body as { data?: { attributes?: { kind?: string; block_timestamp?: string; volume_in_usd?: string } }[] };
+      for (const d of b.data ?? []) {
+        const a = d.attributes ?? {};
+        const t = Date.parse(a.block_timestamp ?? '');
+        if (a.kind === 'add' && t > t0 && t - t0 <= cfg.readd_window_s * 1000 && Number(a.volume_in_usd) >= need) {
+          return { label: proposed, proposed, evidence_call_id: r.id, why: 'stored add row inside the window' };
+        }
+      }
+    }
+    return down('no stored add row of the required size inside the window');
+  }
+
+  // sender_sold_within_window: verified only from a stored wallet_trades body (E8, wallet follow-ups) — not built yet
+  return down('wallet follow-up not available: label cannot be verified');
+}

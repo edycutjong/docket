@@ -42,10 +42,15 @@ CREATE TABLE IF NOT EXISTS filings (
   filing_hash TEXT NOT NULL, chain_check TEXT
 );
 CREATE TABLE IF NOT EXISTS anchors (id INTEGER PRIMARY KEY, hour_utc TEXT UNIQUE, first_seq INT, last_seq INT, n_filings INT, root_hex TEXT, memo_sig TEXT, slot INT, block_time TEXT, status TEXT);
+CREATE TABLE IF NOT EXISTS filing_keys (key TEXT PRIMARY KEY, no TEXT NOT NULL, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS events_seen (event_id TEXT PRIMARY KEY, pool TEXT NOT NULL, kind TEXT, volume_in_usd TEXT, block_timestamp TEXT, tx_hash TEXT, tx_from_address TEXT, call_id TEXT NOT NULL, row_index INTEGER NOT NULL, detected_at TEXT NOT NULL, via TEXT);
+CREATE TABLE IF NOT EXISTS checks (id INTEGER PRIMARY KEY, pool TEXT, at TEXT, via TEXT, result TEXT, n_rows INTEGER, call_ids TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS sanitised (id INTEGER PRIMARY KEY, mint TEXT, field TEXT, why TEXT, call_id TEXT, at TEXT);
+CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS seen_wallets (wallet TEXT PRIMARY KEY, first_seen_at TEXT, signed_at TEXT, nonce TEXT, signature TEXT, sig_verified INTEGER CHECK (sig_verified IN (0,1)));
 `;
 
-const APPEND_ONLY = ['calls', 'filings', 'drafts'] as const;
+const APPEND_ONLY = ['calls', 'filings', 'drafts', 'filing_keys', 'events_seen'] as const;
 
 export function appendOnlyTriggers(): string {
   return APPEND_ONLY.map(

@@ -1,0 +1,238 @@
+// Form builders: turn STORED calls into typed facts + a claim + the Clerk's template-mode text.
+// No value is typed here — every quantity is a pointer into a stored body (cg / chain) or a
+// derived expression over them. Template-mode text is Clerk-authored and passes the same gate.
+import type { DB } from '../lib/db.js';
+import { getTransaction } from '../lib/rpc.js';
+import { claimFor, type Label } from './claims.js';
+import type { FilingInput } from './clerk.js';
+import { clockFact, countFact, derivedFact, idFact, loadBody, sourcedFact, type Fact } from './facts.js';
+import { format } from './format.js';
+import { tokenLabel } from './sanitize.js';
+
+export interface PoolRef {
+  /** a stored pools/multi call and the index of this pool's row in its `data` */
+  call_id: string;
+  index: number;
+}
+export interface EventRowRef {
+  call_id: string;
+  index: number;
+}
+
+/** Find a pool's row index inside a stored pools/multi body. */
+export function poolIndex(db: DB, callId: string, pool: string): number {
+  const b = loadBody(db, callId).body as { data?: { attributes?: { address?: string } }[] };
+  return (b.data ?? []).findIndex((d) => d.attributes?.address === pool);
+}
+
+/** The stored universe snapshots that bracket a block time: last one BEFORE it, first one AFTER it. */
+export function snapshotsAround(db: DB, pool: string, eventTime: string): { before: PoolRef | null; after: PoolRef | null } {
+  const iso = new Date(eventTime).toISOString();
+  const b = db.prepare(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at < ? ORDER BY taken_at DESC LIMIT 1`).get(iso) as { call_id: string } | undefined;
+  const a = db.prepare(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at > ? ORDER BY taken_at ASC LIMIT 1`).get(iso) as { call_id: string } | undefined;
+  const ref = (r?: { call_id: string }) => {
+    if (!r) return null;
+    const index = poolIndex(db, r.call_id, pool);
+    return index >= 0 ? { call_id: r.call_id, index } : null;
+  };
+  return { before: ref(b), after: ref(a) };
+}
+
+/** Latest stored token-info call for a mint (for the sanitised token label), if any. */
+export function latestCall(db: DB, family: string, pathLike: string, before?: string): string | null {
+  const r = (before
+    ? db.prepare(`SELECT id FROM calls WHERE family=? AND status=200 AND path LIKE ? AND fetched_at <= ? ORDER BY fetched_at DESC LIMIT 1`).get(family, pathLike, before)
+    : db.prepare(`SELECT id FROM calls WHERE family=? AND status=200 AND path LIKE ? ORDER BY fetched_at DESC LIMIT 1`).get(family, pathLike)) as { id: string } | undefined;
+  return r?.id ?? null;
+}
+
+function tokenFact(db: DB, mint: string, tokenInfoCall: string | null): { fact: Fact; sanitised: { field: string; why: string }[] } {
+  if (!tokenInfoCall) return tokenLabel('token', mint, null);
+  const b = loadBody(db, tokenInfoCall);
+  const a = (b.body as { data?: { attributes?: { name?: string; symbol?: string } } }).data?.attributes ?? {};
+  return tokenLabel('token', mint, { call_id: tokenInfoCall, body_sha256: b.sha256, name: a.name ?? null, symbol: a.symbol ?? null, namePointer: '/data/attributes/name', symbolPointer: '/data/attributes/symbol' });
+}
+
+export interface ChainResult {
+  facts: Fact[];
+  line: string;
+  check: string;
+}
+
+/** Signature check on Solana mainnet (5 s hard timeout → `unavailable`), computed BEFORE insert, never updated. */
+export async function chainCheck(db: DB, txHash: string, cgBlockTime: string): Promise<ChainResult> {
+  const r = await getTransaction(db, txHash, 5000);
+  if (!r.ok) return { facts: [], line: 'Solana check: unavailable. The public RPC did not return the transaction in time; the call is stored.', check: JSON.stringify({ status: 'unavailable', call_id: r.id }) };
+  if (!r.body?.result) return { facts: [], line: 'Solana check: the signature was not found on the public RPC.', check: JSON.stringify({ status: 'not_found', call_id: r.id }) };
+  const slot = sourcedFact(db, { id: 'chain_slot', type: 'chain', call_id: r.id, pointer: '/result/slot', fmt: 'int', label: 'slot (Solana RPC)' });
+  const bt = sourcedFact(db, { id: 'chain_time', type: 'chain', call_id: r.id, pointer: '/result/blockTime', fmt: 'utc', label: 'block time (Solana RPC)' });
+  const match = Number(r.body.result.blockTime) * 1000 === Date.parse(cgBlockTime);
+  const errd = r.body.result.meta?.err != null;
+  const line = `Solana check: the signature is confirmed at slot {{fact:chain_slot}} with block time {{fact:chain_time}}${match ? ", equal to CoinGecko's block time" : ", which differs from CoinGecko's block time"}${errd ? '; the transaction itself reports an error' : ''}.`;
+  return { facts: [slot, bt], line, check: JSON.stringify({ status: match ? (errd ? 'tx_error' : 'match') : 'time_mismatch', call_id: r.id }) };
+}
+
+export interface Liq1Args {
+  pool: string;
+  mint: string;
+  event: EventRowRef;
+  before: PoolRef | null;
+  after: PoolRef | null;
+  tokenInfoCall: string | null;
+  verified: { label: Label; proposed: Label | null; evidence_call_id: string | null };
+  readd: { readd_window_s: number; readd_min_frac: number };
+  investigatorCalls?: string[];
+  detected_at: string;
+  trigger_id?: number | null;
+}
+
+export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sanitised: { field: string; why: string }[] }> {
+  const evBody = loadBody(db, a.event.call_id).body as { data: { id: string; attributes: Record<string, string> }[] };
+  const row = evBody.data[a.event.index];
+  if (!row) throw new Error('event row missing');
+  const at = row.attributes;
+  const p = `/data/${a.event.index}/attributes`;
+  const cg = (id: string, field: string, fmt: Parameters<typeof sourcedFact>[1]['fmt'], label: string) =>
+    sourcedFact(db, { id, type: 'cg', call_id: a.event.call_id, pointer: `${p}/${field}`, fmt, label });
+  const facts: Fact[] = [
+    cg('volume', 'volume_in_usd', 'usd', 'event value in USD (CoinGecko)'),
+    cg('base_amount', 'base_token_amount', 'amount', 'base token amount'),
+    cg('quote_amount', 'quote_token_amount', 'amount', 'quote token amount'),
+    cg('event_time', 'block_timestamp', 'utc', 'block time (CoinGecko)'),
+    cg('tx', 'tx_hash', 'sig_short', 'transaction signature'),
+  ];
+  if (at.tx_from_address) facts.push(cg('sender', 'tx_from_address', 'sig_short', 'transaction sender'));
+  const tok = tokenFact(db, a.mint, a.tokenInfoCall);
+  facts.push(tok.fact);
+  let dex: Fact | null = null;
+  let reserveBefore: Fact | null = null;
+  if (a.before && a.before.index >= 0) {
+    reserveBefore = sourcedFact(db, { id: 'reserve_before', type: 'cg', call_id: a.before.call_id, pointer: `/data/${a.before.index}/attributes/reserve_in_usd`, fmt: 'usd', label: 'pool reserve, last snapshot before the block time' });
+    dex = sourcedFact(db, { id: 'dex', type: 'cg', call_id: a.before.call_id, pointer: `/data/${a.before.index}/relationships/dex/data/id`, fmt: 'text', label: 'DEX (CoinGecko id)' });
+    facts.push(reserveBefore);
+  }
+  if (a.after && a.after.index >= 0) {
+    facts.push(sourcedFact(db, { id: 'reserve_after', type: 'cg', call_id: a.after.call_id, pointer: `/data/${a.after.index}/attributes/reserve_in_usd`, fmt: 'usd', label: 'pool reserve, first snapshot after the block time' }));
+    dex ??= sourcedFact(db, { id: 'dex', type: 'cg', call_id: a.after.call_id, pointer: `/data/${a.after.index}/relationships/dex/data/id`, fmt: 'text', label: 'DEX (CoinGecko id)' });
+  }
+  facts.push(dex ?? idFact('dex', 'unknown', 'text', 'DEX'));
+  const share = reserveBefore ? derivedFact({ id: 'share', expr: 'pct_of', inputs: [facts[0]!, reserveBefore], fmt: 'pct', label: 'event value ÷ reserve before the block time' }) : null;
+  if (share) facts.push(share);
+  facts.push(idFact('form', 'LIQ-1', 'id', 'form'), idFact('event_call', a.event.call_id, 'id', 'the liquidity_events call'));
+  facts.push(clockFact('detected_at', a.detected_at, 'detected at'));
+  if (a.investigatorCalls?.length) facts.push(countFact('inv_calls', a.investigatorCalls.length, 'int', 'Investigator follow-up calls'));
+  if (a.verified.label === 'readd_within_window') {
+    facts.push({ id: 'readd_min', type: 'count', fmt: 'pct', raw: String(a.readd.readd_min_frac * 100), formatted: format('pct', String(a.readd.readd_min_frac * 100)), label: 'pre-registered readd_min_frac' });
+    facts.push(countFact('readd_window', a.readd.readd_window_s, 'seconds', 'pre-registered readd_window_s'));
+  }
+  if (a.verified.proposed && a.verified.proposed !== a.verified.label) facts.push(idFact('proposed_label', a.verified.proposed, 'id', 'label proposed by the Investigator'));
+  if (a.verified.evidence_call_id) facts.push(idFact('label_call', a.verified.evidence_call_id, 'id', 'call that verified the label'));
+
+  const claim = claimFor('LIQ-1', at.kind ?? null, a.verified.label);
+  const kindWord = claim.direction === 'removed' ? 'remove' : 'add';
+  const t: string[] = [
+    `CoinGecko's liquidity events list for this pool returned a row of kind ${kindWord} with block time {{fact:event_time}}: {{fact:base_amount}} of the base token and {{fact:quote_amount}} of the quote token, valued at {{fact:volume}} at CoinGecko's prices.`,
+  ];
+  if (share) t.push(`That equals {{fact:share}} of the pool reserve at the last snapshot before the block time ({{fact:reserve_before}}).`);
+  if (facts.some((f) => f.id === 'reserve_after')) t.push(`The snapshot after the block time shows a reserve of {{fact:reserve_after}}.`);
+  t.push(at.tx_from_address ? 'Transaction {{fact:tx}}, sent by {{fact:sender}}.' : 'Transaction {{fact:tx}}.');
+  t.push('Filed {{fact:latency}} after the block time.');
+
+  const chain = at.tx_hash ? await chainCheck(db, at.tx_hash, at.block_timestamp!) : { facts: [], line: 'Solana check: skipped, the event row carries no signature.', check: JSON.stringify({ status: 'no_signature' }) };
+  facts.push(...chain.facts);
+  return {
+    form: 'LIQ-1',
+    mint: a.mint,
+    pool: a.pool,
+    event_time: new Date(at.block_timestamp!).toISOString(),
+    detected_at: a.detected_at,
+    idem_key: `LIQ-1|${a.pool}|${row.id}`,
+    claim,
+    facts,
+    templateContext: t.join(' '),
+    chainLine: chain.line,
+    chain_check: chain.check,
+    proposedLabel: a.verified.proposed,
+    trigger_id: a.trigger_id ?? null,
+    sanitised: tok.sanitised,
+  };
+}
+
+export interface Open0Args {
+  pool: string;
+  mint: string;
+  snapshot: PoolRef;
+  tokenInfoCall: string | null;
+  topHoldersCall: string | null;
+  backfill: { call_ids: string[]; rows: EventRowRef[]; window_h: number; floor_usd: number };
+  detected_at: string;
+}
+
+export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { field: string; why: string }[] } {
+  const sp = `/data/${a.snapshot.index}`;
+  const pc = (id: string, ptr: string, fmt: Parameters<typeof sourcedFact>[1]['fmt'], label: string) => sourcedFact(db, { id, type: 'cg', call_id: a.snapshot.call_id, pointer: `${sp}${ptr}`, fmt, label });
+  const facts: Fact[] = [pc('reserve', '/attributes/reserve_in_usd', 'usd', 'pool reserve (CoinGecko)'), pc('price', '/attributes/base_token_price_usd', 'usd_price', 'token price in USD'), pc('dex', '/relationships/dex/data/id', 'text', 'DEX (CoinGecko id)')];
+  const tryAdd = (f: () => Fact) => {
+    try {
+      facts.push(f());
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const has = (id: string) => facts.some((f) => f.id === id);
+  tryAdd(() => pc('vol24', '/attributes/volume_usd/h24', 'usd', 'volume, last day (CoinGecko)'));
+  tryAdd(() => pc('fdv', '/attributes/fdv_usd', 'usd', 'fully diluted value'));
+  tryAdd(() => pc('created', '/attributes/pool_created_at', 'utc', 'pool created at'));
+  tryAdd(() => pc('locked', '/attributes/locked_liquidity_percentage', 'pct', 'locked liquidity (CoinGecko)'));
+  const tok = tokenFact(db, a.mint, a.tokenInfoCall);
+  facts.push(tok.fact);
+  if (a.tokenInfoCall) {
+    const ti = (id: string, ptr: string, fmt: Parameters<typeof sourcedFact>[1]['fmt'], label: string) => () => sourcedFact(db, { id, type: 'cg', call_id: a.tokenInfoCall!, pointer: `/data/attributes${ptr}`, fmt, label });
+    tryAdd(ti('holders', '/holders/count', 'int', 'holder count (CoinGecko)'));
+    if (tryAdd(ti('top10', '/holders/distribution_percentage/top_10', 'pct', 'share held by the largest holders bucket'))) facts.push(countFact('top_n', 10, 'int', 'holder bucket size CoinGecko reports (top_10)'));
+    tryAdd(ti('mint_auth', '/mint_authority', 'authority', 'mint authority'));
+    tryAdd(ti('freeze_auth', '/freeze_authority', 'authority', 'freeze authority'));
+  }
+  if (a.topHoldersCall) {
+    const b = loadBody(db, a.topHoldersCall).body as { data?: { attributes?: { holders?: { label?: string | null }[] } } };
+    const i = (b.data?.attributes?.holders ?? []).findIndex((h) => h.label == null);
+    if (i >= 0) tryAdd(() => sourcedFact(db, { id: 'top_holder', type: 'cg', call_id: a.topHoldersCall!, pointer: `/data/attributes/holders/${i}/percentage`, fmt: 'pct', label: 'largest unlabelled holder share' }));
+  }
+  // 24 h liquidity-event backfill: count of rows at or above the floor, newest three cited row by row
+  facts.push(countFact('bf_rows', a.backfill.rows.length, 'int', 'event rows at or above the floor in the backfill window'));
+  facts.push(countFact('bf_hours', a.backfill.window_h, 'int', 'hours of event history covered'));
+  facts.push({ id: 'floor', type: 'count', fmt: 'usd', raw: String(a.backfill.floor_usd), formatted: format('usd', String(a.backfill.floor_usd)), label: 'pre-registered liq_event_usd' });
+  const evs = a.backfill.rows.slice(0, 3);
+  evs.forEach((r, k) => {
+    const ptr = `/data/${r.index}/attributes`;
+    facts.push(sourcedFact(db, { id: `ev${k}_kind`, type: 'cg', call_id: r.call_id, pointer: `${ptr}/kind`, fmt: 'text', label: 'event kind' }));
+    facts.push(sourcedFact(db, { id: `ev${k}_vol`, type: 'cg', call_id: r.call_id, pointer: `${ptr}/volume_in_usd`, fmt: 'usd', label: 'event value' }));
+    facts.push(sourcedFact(db, { id: `ev${k}_time`, type: 'cg', call_id: r.call_id, pointer: `${ptr}/block_timestamp`, fmt: 'utc', label: 'event block time' }));
+  });
+  facts.push(idFact('form', 'OPEN-0', 'id', 'form'), idFact('pool', a.pool, 'mint_short', 'pool address'), idFact('mint', a.mint, 'mint_short', 'token mint'));
+
+  const t: string[] = ['State of record at entry, as CoinGecko returned it:'];
+  t.push(`the pool on {{fact:dex}} holds a reserve of {{fact:reserve}}, the token price is {{fact:price}}${has('vol24') ? ' and volume over the last day is {{fact:vol24}}' : ''}.`);
+  if (has('created')) t.push('The pool was created at {{fact:created}}.');
+  if (has('locked')) t.push('Locked liquidity: {{fact:locked}}.');
+  if (has('mint_auth') && has('freeze_auth')) t.push('Mint authority: {{fact:mint_auth}}; freeze authority: {{fact:freeze_auth}}.');
+  if (has('holders')) t.push(`Holders: {{fact:holders}}${has('top10') ? ', with {{fact:top10}} held by the largest {{fact:top_n}}' : ''}.`);
+  if (has('top_holder')) t.push('The largest unlabelled holder has {{fact:top_holder}} of supply.');
+  t.push(`Liquidity events at or above {{fact:floor}} over the prior {{fact:bf_hours}} hours: {{fact:bf_rows}}.`);
+  if (evs.length) t.push('Most recent: ' + evs.map((_, k) => `{{fact:ev${k}_kind}} of {{fact:ev${k}_vol}} at {{fact:ev${k}_time}}`).join('; ') + '.');
+  return {
+    form: 'OPEN-0',
+    mint: a.mint,
+    pool: a.pool,
+    event_time: null,
+    detected_at: a.detected_at,
+    idem_key: `OPEN-0|${a.mint}`,
+    claim: claimFor('OPEN-0', null),
+    facts,
+    templateContext: t.join(' '),
+    chainLine: '',
+    chain_check: null,
+    sanitised: tok.sanitised,
+  };
+}
