@@ -1,0 +1,15 @@
+{
+  "cluster": "localnet",
+  "label": "LOCALNET FIXTURE — not the mainnet proof",
+  "signer": "6C8PzeCdEGPCVn1YmYtgN15tpWph3c62SvaUTRxnWHyC",
+  "memo": "docket:v1|hb|2026-12-11T20|n=0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sig": "3kf6C98PVJfjATDC6ZzyiPchYc2rYSeq2fsWSr3GmLzCaLHTJjmGPoRinEL14mZGVFZzyL2AsakooMopjJGQXHP9",
+  "slot": 2,
+  "blockTime": "2026-12-11T20:26:14.000Z",
+  "fee": 0,
+  "solscan": "(local test validator — no explorer)",
+  "balance_before_sol": 0.1,
+  "memo_log_readback": "Program log: Memo (len 95): \"docket:v1|hb|2026-12-11T20|n=0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"",
+  "rpc": "http://127.0.0.1:8899",
+  "sent_at": "2026-12-11T20:26:19.308Z"
+}

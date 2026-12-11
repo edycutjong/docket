@@ -10,5 +10,4 @@ coverage/
 *.db-wal
 *.db-shm
 data/
-evidence/killtest/*.log
 graphify-out/

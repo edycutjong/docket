@@ -1,0 +1,67 @@
+{
+  "final": false,
+  "written_at": "2026-12-11T20:24:12.483Z",
+  "started_at": "2026-12-11T20:23:55.417Z",
+  "ends_at": "2026-12-12T02:23:55.417Z",
+  "elapsed_h": 0.005,
+  "universe": {
+    "pools": 50,
+    "picked_at": "2026-12-11T20:17:10.547Z",
+    "dexes": "pumpswap,meteora-damm-v2,meteora-dlmm-pro"
+  },
+  "pre_registered": {
+    "floor_usd": 1000,
+    "pass_events": 10,
+    "pass_latency_s": 300,
+    "max_credits_day": 25000,
+    "snapshot_s": 60,
+    "sweep_min": 15,
+    "recheck_s": [
+      60,
+      120,
+      240
+    ],
+    "cooldown_s": 180
+  },
+  "event_time_branch": "a (CoinGecko block_timestamp; cross-checked against RPC blockTime in the spike)",
+  "events_recorded": 0,
+  "events_within_latency": 0,
+  "latency_s": {
+    "p50": null,
+    "p90": null,
+    "max": null,
+    "min": null
+  },
+  "by_via": {},
+  "by_kind": {},
+  "credits_docket_local": 51,
+  "credits_per_day_projected": 258198,
+  "credits_by_family": {
+    "pools_multi": {
+      "calls": 1,
+      "credits": 1
+    },
+    "liquidity_events": {
+      "calls": 50,
+      "credits": 50
+    }
+  },
+  "account_key_context": [],
+  "counters": {
+    "snapshots": 1,
+    "trigger_checks": 0,
+    "rechecks": 0,
+    "sweep_checks": 50,
+    "diag_probes": 0,
+    "diag_sub_floor_rows": 0,
+    "errors": 0,
+    "http_non_2xx": 0,
+    "budget_skips": 0,
+    "trigger_candidates": 0
+  },
+  "pass": null,
+  "pass_so_far": {
+    "events_within_latency": "0/10",
+    "credits_ok": false
+  }
+}
