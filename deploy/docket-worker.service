@@ -1,0 +1,19 @@
+# systemd unit for the Docket worker (VPS path — the host is the human's call, see README).
+# Install: copy to /etc/systemd/system/, set WorkingDirectory/User, `systemctl enable --now docket-worker`.
+[Unit]
+Description=Docket worker (CoinGecko → Clerk → ledger → Solana anchor)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=docket
+WorkingDirectory=/opt/docket
+EnvironmentFile=/home/docket/.config/coingecko/coingecko.env
+EnvironmentFile=-/home/docket/.config/docket/llm.env
+ExecStart=/usr/bin/env node --import tsx src/worker/main.ts
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

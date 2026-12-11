@@ -26,6 +26,16 @@ export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex'
 
 /** The literal (model- or clerk-authored) text of a template: everything outside {{fact:ID}} slots. */
 export const literalOf = (tpl: string) => tpl.replace(SLOT, ' ');
+/** Mask every \p{N} in the LITERAL text only (slot ids stay readable): `…lost ██ of its reserve…`. */
+export const maskLiteral = (tpl: string) => {
+  let out = '';
+  let last = 0;
+  for (const m of tpl.matchAll(SLOT)) {
+    out += maskDigits(tpl.slice(last, m.index)) + m[0];
+    last = m.index! + m[0].length;
+  }
+  return out + maskDigits(tpl.slice(last));
+};
 export const slotsOf = (tpl: string) => [...tpl.matchAll(SLOT)].map((m) => m[1]!);
 
 /**
@@ -161,7 +171,7 @@ export async function draftContext(db: DB, input: FilingInput, drafter: Drafter 
       return { context: a.context as string, drafter: a.model, withheld };
     }
     withheld.push(fail);
-    const masked = typeof a.context === 'string' ? maskDigits(a.context) : maskDigits(JSON.stringify(a.context ?? null)).slice(0, 1200);
+    const masked = typeof a.context === 'string' ? maskLiteral(a.context) : maskDigits(JSON.stringify(a.context ?? null)).slice(0, 1200);
     db.prepare(`INSERT INTO drafts (trigger_id, mode, model, template_json, verdict, reason, offending_word, created_at) VALUES (?,?,?,?,?,?,?,?)`).run(
       input.trigger_id ?? null, o.mode ?? 'organic', a.model, JSON.stringify({ key: input.idem_key, context: masked }), 'withheld', fail.reason,
       fail.reason === 'NUMBER_WORD' || fail.reason === 'OOV_WORD' || fail.reason === 'CLAIM_MISMATCH' || fail.reason === 'UNKNOWN_SLOT' ? (fail.word ?? null) : null,

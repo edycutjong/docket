@@ -62,6 +62,12 @@ export interface ChainResult {
 /** Signature check on Solana mainnet (5 s hard timeout → `unavailable`), computed BEFORE insert, never updated. */
 export async function chainCheck(db: DB, txHash: string, cgBlockTime: string): Promise<ChainResult> {
   const r = await getTransaction(db, txHash, 5000);
+  return chainFromStored(db, { id: r.id, ok: r.ok, body: r.body }, cgBlockTime);
+}
+
+/** Build the chain facts + line from a STORED getTransaction response (live, or a recorded one in evals). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function chainFromStored(db: DB, r: { id: string; ok: boolean; body: any }, cgBlockTime: string): ChainResult {
   if (!r.ok) return { facts: [], line: 'Solana check: unavailable. The public RPC did not return the transaction in time; the call is stored.', check: JSON.stringify({ status: 'unavailable', call_id: r.id }) };
   if (!r.body?.result) return { facts: [], line: 'Solana check: the signature was not found on the public RPC.', check: JSON.stringify({ status: 'not_found', call_id: r.id }) };
   const slot = sourcedFact(db, { id: 'chain_slot', type: 'chain', call_id: r.id, pointer: '/result/slot', fmt: 'int', label: 'slot (Solana RPC)' });
@@ -84,6 +90,8 @@ export interface Liq1Args {
   investigatorCalls?: string[];
   detected_at: string;
   trigger_id?: number | null;
+  /** evals: a stored getTransaction call to use instead of a live RPC fetch */
+  chainCallId?: string;
 }
 
 export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sanitised: { field: string; why: string }[] }> {
@@ -138,7 +146,9 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
   t.push(at.tx_from_address ? 'Transaction {{fact:tx}}, sent by {{fact:sender}}.' : 'Transaction {{fact:tx}}.');
   t.push('Filed {{fact:latency}} after the block time.');
 
-  const chain = at.tx_hash ? await chainCheck(db, at.tx_hash, at.block_timestamp!) : { facts: [], line: 'Solana check: skipped, the event row carries no signature.', check: JSON.stringify({ status: 'no_signature' }) };
+  const chain = a.chainCallId
+    ? chainFromStored(db, { id: a.chainCallId, ok: true, body: loadBody(db, a.chainCallId).body }, at.block_timestamp!)
+    : at.tx_hash ? await chainCheck(db, at.tx_hash, at.block_timestamp!) : { facts: [], line: 'Solana check: skipped, the event row carries no signature.', check: JSON.stringify({ status: 'no_signature' }) };
   facts.push(...chain.facts);
   return {
     form: 'LIQ-1',
@@ -181,7 +191,7 @@ export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { f
     }
   };
   const has = (id: string) => facts.some((f) => f.id === id);
-  tryAdd(() => pc('vol24', '/attributes/volume_usd/h24', 'usd', 'volume, last day (CoinGecko)'));
+  tryAdd(() => pc('vol_day', '/attributes/volume_usd/h24', 'usd', 'volume, last day (CoinGecko)'));
   tryAdd(() => pc('fdv', '/attributes/fdv_usd', 'usd', 'fully diluted value'));
   tryAdd(() => pc('created', '/attributes/pool_created_at', 'utc', 'pool created at'));
   tryAdd(() => pc('locked', '/attributes/locked_liquidity_percentage', 'pct', 'locked liquidity (CoinGecko)'));
@@ -190,7 +200,7 @@ export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { f
   if (a.tokenInfoCall) {
     const ti = (id: string, ptr: string, fmt: Parameters<typeof sourcedFact>[1]['fmt'], label: string) => () => sourcedFact(db, { id, type: 'cg', call_id: a.tokenInfoCall!, pointer: `/data/attributes${ptr}`, fmt, label });
     tryAdd(ti('holders', '/holders/count', 'int', 'holder count (CoinGecko)'));
-    if (tryAdd(ti('top10', '/holders/distribution_percentage/top_10', 'pct', 'share held by the largest holders bucket'))) facts.push(countFact('top_n', 10, 'int', 'holder bucket size CoinGecko reports (top_10)'));
+    if (tryAdd(ti('top_bucket', '/holders/distribution_percentage/top_10', 'pct', 'share held by the largest holders bucket'))) facts.push(countFact('top_n', 10, 'int', 'holder bucket size CoinGecko reports (top_10)'));
     tryAdd(ti('mint_auth', '/mint_authority', 'authority', 'mint authority'));
     tryAdd(ti('freeze_auth', '/freeze_authority', 'authority', 'freeze authority'));
   }
@@ -213,11 +223,11 @@ export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { f
   facts.push(idFact('form', 'OPEN-0', 'id', 'form'), idFact('pool', a.pool, 'mint_short', 'pool address'), idFact('mint', a.mint, 'mint_short', 'token mint'));
 
   const t: string[] = ['State of record at entry, as CoinGecko returned it:'];
-  t.push(`the pool on {{fact:dex}} holds a reserve of {{fact:reserve}}, the token price is {{fact:price}}${has('vol24') ? ' and volume over the last day is {{fact:vol24}}' : ''}.`);
+  t.push(`the pool on {{fact:dex}} holds a reserve of {{fact:reserve}}, the token price is {{fact:price}}${has('vol_day') ? ' and volume over the last day is {{fact:vol_day}}' : ''}.`);
   if (has('created')) t.push('The pool was created at {{fact:created}}.');
   if (has('locked')) t.push('Locked liquidity: {{fact:locked}}.');
   if (has('mint_auth') && has('freeze_auth')) t.push('Mint authority: {{fact:mint_auth}}; freeze authority: {{fact:freeze_auth}}.');
-  if (has('holders')) t.push(`Holders: {{fact:holders}}${has('top10') ? ', with {{fact:top10}} held by the largest {{fact:top_n}}' : ''}.`);
+  if (has('holders')) t.push(`Holders: {{fact:holders}}${has('top_bucket') ? ', with {{fact:top_bucket}} held by the largest {{fact:top_n}}' : ''}.`);
   if (has('top_holder')) t.push('The largest unlabelled holder has {{fact:top_holder}} of supply.');
   t.push(`Liquidity events at or above {{fact:floor}} over the prior {{fact:bf_hours}} hours: {{fact:bf_rows}}.`);
   if (evs.length) t.push('Most recent: ' + evs.map((_, k) => `{{fact:ev${k}_kind}} of {{fact:ev${k}_vol}} at {{fact:ev${k}_time}}`).join('; ') + '.');

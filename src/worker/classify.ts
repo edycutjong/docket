@@ -32,8 +32,8 @@ export function verifyLabel(db: DB, proposedRaw: unknown, ev: EventRef, cfg: { r
     if (!ev.tx_from_address) return down('event row has no tx_from_address');
     // the LAST top_holders body fetched BEFORE event_time — a list fetched after a removal can list the remover because of it
     const row = db
-      .prepare(`SELECT id FROM calls WHERE source='coingecko' AND family='top_holders' AND status=200 AND path LIKE ? AND fetched_at < ? ORDER BY fetched_at DESC LIMIT 1`)
-      .get(`%/tokens/${ev.mint}/top_holders%`, ev.block_timestamp) as { id: string } | undefined;
+      .prepare(`SELECT id FROM calls WHERE source IN ('coingecko','recorded') AND family='top_holders' AND status=200 AND path LIKE ? AND fetched_at < ? ORDER BY fetched_at DESC LIMIT 1`)
+      .get(`%/tokens/${ev.mint}/top_holders%`, new Date(ev.block_timestamp).toISOString()) as { id: string } | undefined;
     if (!row) return down('no top-holder list stored before the event');
     const b = loadBody(db, row.id).body as { data?: { attributes?: { holders?: { address?: string }[] } } };
     const hit = (b.data?.attributes?.holders ?? []).some((h) => h.address === ev.tx_from_address);
@@ -45,8 +45,8 @@ export function verifyLabel(db: DB, proposedRaw: unknown, ev: EventRef, cfg: { r
     const t0 = Date.parse(ev.block_timestamp);
     const need = Number(ev.volume_in_usd) * cfg.readd_min_frac;
     const rows = db
-      .prepare(`SELECT id FROM calls WHERE source='coingecko' AND family='liquidity_events' AND status=200 AND path LIKE ? AND fetched_at >= ? ORDER BY fetched_at`)
-      .all(`%/pools/${ev.pool}/liquidity_events%`, ev.block_timestamp) as { id: string }[];
+      .prepare(`SELECT id FROM calls WHERE source IN ('coingecko','recorded') AND family='liquidity_events' AND status=200 AND path LIKE ? AND fetched_at >= ? ORDER BY fetched_at`)
+      .all(`%/pools/${ev.pool}/liquidity_events%`, new Date(ev.block_timestamp).toISOString()) as { id: string }[];
     for (const r of rows) {
       const b = loadBody(db, r.id).body as { data?: { attributes?: { kind?: string; block_timestamp?: string; volume_in_usd?: string } }[] };
       for (const d of b.data ?? []) {

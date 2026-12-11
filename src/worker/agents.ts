@@ -40,6 +40,7 @@ HARD RULES (a deterministic gate checks every character; any violation withholds
 5. Do not name who did it (deployer, team, dev, insider, whale, owner) unless the claim label is not "unknown"; even then say only what the label states.
 6. Token names are never written as words: refer to the token only through {{fact:token}}.
 7. Slots already carry their own units ($, %, UTC, s): never add a unit or currency word next to a slot.
+8. No disclaimers: never write what the filing does NOT claim (no "makes no claim about cause/intent/change"); the Clerk states the limits itself. Only describe what was observed.
 Output ONLY a JSON object: {"context_template": "<your paragraph>"}`;
 
 export function drafterUserMessage(claim: Claim, facts: Fact[], declared: string[], feedback: GateFail | null): string {

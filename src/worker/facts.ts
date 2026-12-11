@@ -79,8 +79,9 @@ const QUANTITY: Fmt[] = ['usd', 'usd_price', 'pct', 'pct_points', 'int', 'amount
 /** A fact read from a stored body by pointer. Quantities must resolve to a finite decimal. */
 export function sourcedFact(db: DB, o: { id: string; type: 'cg' | 'chain'; call_id: string; pointer: string; fmt: Fmt; label?: string }): Fact {
   const b = loadBody(db, o.call_id);
-  const want = o.type === 'cg' ? 'coingecko' : 'solana_rpc';
-  if (b.source !== want) throw new FactError(`fact ${o.id}: call ${o.call_id} is ${b.source}, not ${want}`);
+  // 'recorded' = a captured body replayed in CI/evals (never on the judged path — audit_numerals fails a filing that cites one)
+  const want = o.type === 'cg' ? ['coingecko', 'recorded'] : ['solana_rpc', 'recorded'];
+  if (!want.includes(b.source)) throw new FactError(`fact ${o.id}: call ${o.call_id} is ${b.source}, not ${want.join('/')}`);
   const v = getPointer(b.body, o.pointer);
   let raw: string | null;
   if (v === null) raw = null;

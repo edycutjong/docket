@@ -6,6 +6,7 @@ import { Cg, CreditCapError, loadApiKey } from '../lib/cg.js';
 import { openDb } from '../lib/db.js';
 import { num, TokenBucket, triggers, type PoolSnap } from '../lib/differ.js';
 import { anchorTick } from './anchorer.js';
+import { classifyProbe, walkEvents } from './events.js';
 import { baselineFollowUps, investigate, makeClient, makeDrafter } from './agents.js';
 import { verifyLabel } from './classify.js';
 import { file } from './clerk.js';
@@ -105,52 +106,32 @@ async function snapshot() {
   }
 }
 
-/** liquidity_events walk with the floor; new rows are recorded and queued for filing. */
+/** liquidity_events walk with the floor (events.ts); new filable rows are queued for filing. */
 async function checkPool(pool: string, via: string): Promise<number> {
-  let cursor: string | undefined;
+  const w = await walkEvents(cg, db, pool, { floor: FLOOR, epochMs: EPOCH_MS, via });
+  if (!w.ok) {
+    setStatus('degraded', `liquidity_events ${w.status}`);
+    return 0;
+  }
+  if (status.state === 'degraded' && status.reason.startsWith('liquidity_events')) setStatus('ok');
   let found = 0;
-  for (let page = 0; page < 5; page++) {
-    const r = await cg.liquidityEvents(pool, { per_page: 50, volume_in_usd_greater_than: FLOOR, ...(cursor ? { cursor } : {}) });
-    if (!r.ok) {
-      setStatus('degraded', `liquidity_events ${r.status}`);
-      return found;
-    }
-    if (status.state === 'degraded' && status.reason.startsWith('liquidity_events')) setStatus('ok');
-    const rows = ((r.body as Json).data ?? []) as Json[];
-    let anySeen = false;
-    rows.forEach((row, i) => {
-      const a = row.attributes;
-      if (db.prepare(`SELECT 1 FROM events_seen WHERE event_id=?`).get(row.id)) {
-        anySeen = true;
-        return;
-      }
-      db.prepare(`INSERT INTO events_seen (event_id, pool, kind, volume_in_usd, block_timestamp, tx_hash, tx_from_address, call_id, row_index, detected_at, via) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(
-        row.id, pool, a.kind, a.volume_in_usd, a.block_timestamp, a.tx_hash, a.tx_from_address ?? null, r.id, i, r.fetchedAt, via,
-      );
-      if (Date.parse(a.block_timestamp) < EPOCH_MS) return; // before the ledger existed: cited by OPEN-0 backfill, not filed as LIQ-1
-      if (!['remove', 'add'].includes(a.kind) || !(num(a.volume_in_usd) >= FLOOR)) return;
-      found++;
-      counters.events++;
-      log(`EVENT ${pool.slice(0, 6)} ${a.kind} $${Math.round(num(a.volume_in_usd))} onchain ${a.block_timestamp} via ${via}`);
-      enqueueLiq1(pool, { call_id: r.id, index: i }, a, r.fetchedAt);
-    });
-    cursor = (r.body as Json).meta?.next_cursor ?? undefined;
-    if (!cursor || anySeen) break;
+  for (const r of w.rows) {
+    if (!r.filable) continue;
+    found++;
+    counters.events++;
+    log(`EVENT ${pool.slice(0, 6)} ${r.attributes.kind} $${Math.round(num(r.attributes.volume_in_usd))} onchain ${r.attributes.block_timestamp} via ${via}`);
+    enqueueLiq1(pool, { call_id: r.call_id, index: r.index }, r.attributes, r.detected_at);
   }
   return found;
 }
 
 /** Diagnostic (never files, never counts): page 1 WITHOUT the floor — "N rows under the floor" vs "no event row". */
-async function diagProbe(pool: string) {
+async function diagProbe(pool: string, sinceMs: number) {
   if (!budget.take(Date.now())) return;
   counters.diag++;
   const r = await cg.liquidityEvents(pool, { per_page: 20 });
-  const rows = r.ok ? (((r.body as Json).data ?? []) as Json[]) : [];
-  const recent = rows.filter((x) => Date.parse(x.attributes.block_timestamp) > Date.now() - 15 * 60_000);
-  db.prepare(`INSERT INTO checks (pool, at, via, result, n_rows, call_ids, note) VALUES (?,?,?,?,?,?,?)`).run(
-    pool, new Date().toISOString(), 'diag', recent.length ? 'sub_floor_rows' : 'no_event_row', recent.length, JSON.stringify([r.id]),
-    recent.length ? `${recent.length} event rows under the floor — nothing filed` : 'reserve moved, no event row — nothing filed',
-  );
+  const c = classifyProbe(r.ok ? (((r.body as Json).data ?? []) as Json[]) : [], sinceMs, FLOOR);
+  db.prepare(`INSERT INTO checks (pool, at, via, result, n_rows, call_ids, note) VALUES (?,?,?,?,?,?,?)`).run(pool, new Date().toISOString(), 'diag', r.ok ? c.result : `http_${r.status}`, c.n, JSON.stringify([r.id]), c.note);
 }
 
 function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string, deterministic = false) {
@@ -311,7 +292,7 @@ async function main() {
         const n = await checkPool(rc.pool, 'recheck');
         if (n > 0) continue;
         if (rc.lagIdx + 1 < RECHECK_S.length) rechecks.push({ ...rc, lagIdx: rc.lagIdx + 1, due: rc.since + RECHECK_S[rc.lagIdx + 1]! * 1000 });
-        else await diagProbe(rc.pool);
+        else await diagProbe(rc.pool, rc.since - 15 * 60_000);
       }
       if (Date.now() >= nextSweepAt) {
         nextSweepAt = Date.now() + sweepGap;
