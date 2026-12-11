@@ -1,0 +1,36 @@
+{
+  "_comment": "Pre-registered 2026-12-12 before the first data call (architecture.md 'Pre-registered values'). The spike may change these ONCE before H2 with the reason in docs/SPIKE.md; any later change is dated here and the kill test is never re-scored with tuned values.",
+  "registered_at": "2026-12-12T03:00:00+07:00",
+  "megafilter": {
+    "networks": "solana",
+    "reserve_in_usd_min": 20000,
+    "reserve_in_usd_max": 2000000,
+    "h24_volume_usd_min": 10000,
+    "holder_count_min": 300,
+    "sort": "h24_tx_count_desc",
+    "include": "base_token,quote_token,dex",
+    "pages": [1, 2, 3]
+  },
+  "size": 50,
+  "rule": "first 50 distinct base mints in megafilter order; one pool per base mint (highest reserve_in_usd among the returned pools for that mint); pools whose base token is SOL/wSOL, USDC, USDT or a liquid-staking SOL token are skipped",
+  "skip_base_mints": {
+    "So11111111111111111111111111111111111111112": "wSOL",
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "USDC",
+    "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB": "USDT",
+    "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So": "mSOL",
+    "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn": "JitoSOL",
+    "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1": "bSOL",
+    "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v": "JupSOL",
+    "7dHbWXmci3dT8UFYWYZweBLXgycu7Y3iL6trKn1Y7ARj": "stSOL",
+    "5oVNBeEEQvYi1cX3ir8Dx5n1P7pdxydbGF2X4TxVusJm": "INF",
+    "he1iusmfkpAdwvxLNGV8Y1iSbj4rUy6yMhEA3fotn9A": "hSOL",
+    "BNso1VUJnh4zcfpZa6986Ea66P6TCp59hvtNJ8b1X85": "BNSOL",
+    "LSTxxxnJzKDFSLr4dUkPcmCf5VyryEqzPLz5j4bpxFp": "LST (Sanctum)",
+    "vSoLxydx6akxyMD9XEcPvGYNGq6Nn66oqVb3UkGkei7": "vSOL",
+    "Dso1bDeDjCQxTrWHqUUi63oBvV7Mdm6WaobLbQ7gnPQ": "dSOL",
+    "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA": "USDS",
+    "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo": "PYUSD",
+    "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB": "USD1"
+  },
+  "skip_symbols_regex": "^(W?SOL|USDC|USDT|USDS|PYUSD|USD1|[a-zA-Z]*SOL)$"
+}

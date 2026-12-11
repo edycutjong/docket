@@ -1,0 +1,188 @@
+// cg.fetch — the ONLY door to CoinGecko. Every call goes through the official SDK
+// (@coingecko/coingecko-typescript), its raw body is stored gzip'd with its sha256 in
+// `calls`, and its credits are counted locally per family. Docket's own count is what the
+// kill rule and the daily cap use — the account-wide /key reading is context only,
+// because the key is shared with three other entries.
+import Coingecko, { APIError } from '@coingecko/coingecko-typescript';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import type { DB } from './db.js';
+import { ulid } from './ids.js';
+
+export type Family =
+  | 'key'
+  | 'megafilter'
+  | 'pools_multi'
+  | 'pool'
+  | 'liquidity_events'
+  | 'token_info'
+  | 'top_holders'
+  | 'token_pools'
+  | 'wallet_balances'
+  | 'wallet_trades'
+  | 'wallet_transfers';
+
+/** Credits per call by family. Calibrated in the P1a spike (docs/SPIKE.md, item b/k). */
+export const CREDITS: Record<Family, number> = {
+  key: 0,
+  megafilter: 1,
+  pools_multi: 1,
+  pool: 1,
+  liquidity_events: 1,
+  token_info: 1,
+  top_holders: 1,
+  token_pools: 1,
+  wallet_balances: 1,
+  wallet_trades: 1,
+  wallet_transfers: 1,
+};
+
+export interface CallResult<T = unknown> {
+  id: string;
+  family: Family;
+  path: string;
+  params: Record<string, string>;
+  status: number;
+  ok: boolean;
+  body: T;
+  rawText: string;
+  sha256: string;
+  latencyMs: number;
+  fetchedAt: string;
+  credits: number;
+}
+
+export class CreditCapError extends Error {}
+
+export interface CgOptions {
+  apiKey: string;
+  db?: DB;
+  /** Hard cap on Docket's own credits per UTC day (worker: 23_000). */
+  dailyCap?: number;
+  /** Minimum spacing between calls in ms (shared 500 rpm key → Docket keeps ≤ 120 rpm). */
+  minGapMs?: number;
+  /** Called after each call (for evidence dumps). */
+  onCall?: (r: CallResult) => void;
+}
+
+// The SDK's APIPromise exposes .asResponse(); we only need that surface.
+type RawPromise = { asResponse(): Promise<Response> };
+
+export class Cg {
+  readonly client: Coingecko;
+  private db?: DB;
+  private dailyCap: number;
+  private minGapMs: number;
+  private last = 0;
+  private onCall?: (r: CallResult) => void;
+  /** in-process counters (also persisted per call in `calls.credits`) */
+  readonly counts: Record<string, { calls: number; credits: number }> = {};
+
+  constructor(o: CgOptions) {
+    // maxRetries 0: a silent SDK retry would burn credits our counter never saw.
+    this.client = new Coingecko({ proAPIKey: o.apiKey, environment: 'pro', maxRetries: 0, timeout: 20_000 });
+    this.db = o.db;
+    this.dailyCap = o.dailyCap ?? 23_000;
+    this.minGapMs = o.minGapMs ?? 500;
+    this.onCall = o.onCall;
+  }
+
+  /** Docket's own credits spent since 00:00 UTC (from the ledger, so restarts don't reset it). */
+  creditsToday(now = new Date()): number {
+    if (!this.db) return Object.values(this.counts).reduce((a, c) => a + c.credits, 0);
+    const day = now.toISOString().slice(0, 10);
+    const row = this.db
+      .prepare(`SELECT COALESCE(SUM(credits),0) AS n FROM calls WHERE source='coingecko' AND fetched_at >= ?`)
+      .get(`${day}T00:00:00.000Z`) as { n: number };
+    return row.n;
+  }
+
+  async call<T = unknown>(family: Family, run: (c: Coingecko) => RawPromise): Promise<CallResult<T>> {
+    const credits = CREDITS[family];
+    if (credits > 0 && this.creditsToday() + credits > this.dailyCap) {
+      throw new CreditCapError(`daily credit cap ${this.dailyCap} reached (family ${family})`);
+    }
+    const wait = this.last + this.minGapMs - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    this.last = Date.now();
+
+    const t0 = performance.now();
+    let status: number;
+    let rawText: string;
+    let url: URL | undefined;
+    try {
+      const res = await run(this.client).asResponse();
+      status = res.status;
+      url = new URL(res.url);
+      rawText = await res.text();
+    } catch (e) {
+      if (e instanceof APIError && typeof e.status === 'number') {
+        status = e.status;
+        rawText = JSON.stringify(e.error ?? { message: e.message });
+      } else {
+        throw e;
+      }
+    }
+    const latencyMs = Math.round(performance.now() - t0);
+    const fetchedAt = new Date().toISOString();
+    const path = url ? url.pathname.replace(/^\/api\/v3/, '') : `(error before response: ${family})`;
+    const params: Record<string, string> = {};
+    if (url) for (const [k, v] of url.searchParams) if (!/key/i.test(k)) params[k] = v;
+    const sha256 = createHash('sha256').update(rawText).digest('hex');
+    let body: unknown;
+    try {
+      body = JSON.parse(rawText);
+    } catch {
+      body = rawText;
+    }
+    // A failed call is still stored (evidence of what the API said) but counts credits only on 2xx.
+    const spent = status >= 200 && status < 300 ? credits : 0;
+    const id = `c_${ulid()}`;
+    this.db
+      ?.prepare(
+        `INSERT INTO calls (id,path,params_json,source,family,credits,status,fetched_at,latency_ms,body_gz,body_sha256)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+      )
+      .run(id, path, JSON.stringify(params), 'coingecko', family, spent, status, fetchedAt, latencyMs, gzipSync(rawText), sha256);
+    const c = (this.counts[family] ??= { calls: 0, credits: 0 });
+    c.calls++;
+    c.credits += spent;
+    const r: CallResult<T> = { id, family, path, params, status, ok: status >= 200 && status < 300, body: body as T, rawText, sha256, latencyMs, fetchedAt, credits: spent };
+    this.onCall?.(r);
+    return r;
+  }
+
+  // ---- the families Docket uses (typed thin wrappers; every one is an SDK method) ----
+  key() {
+    return this.call('key', (c) => c.key.get());
+  }
+  megafilter(params: Parameters<Coingecko['onchain']['pools']['megafilter']['get']>[0]) {
+    return this.call('megafilter', (c) => c.onchain.pools.megafilter.get(params));
+  }
+  poolsMulti(addresses: string[], params: Record<string, unknown> = {}) {
+    return this.call('pools_multi', (c) =>
+      c.onchain.networks.pools.multi.getAddresses(addresses.join(','), { network: 'solana', ...params } as never),
+    );
+  }
+  liquidityEvents(pool: string, params: { cursor?: string; kind?: 'add' | 'remove'; per_page?: number; volume_in_usd_greater_than?: number } = {}) {
+    return this.call('liquidity_events', (c) => c.onchain.networks.pools.liquidityEvents.get(pool, { network: 'solana', ...params }));
+  }
+  tokenInfo(mint: string) {
+    return this.call('token_info', (c) => c.onchain.networks.tokens.info.get(mint, { network: 'solana' }));
+  }
+  topHolders(mint: string, params: Record<string, unknown> = {}) {
+    return this.call('top_holders', (c) => c.onchain.networks.tokens.topHolders.get(mint, { network: 'solana', ...params } as never));
+  }
+  tokenPools(mint: string, params: Record<string, unknown> = {}) {
+    return this.call('token_pools', (c) => c.onchain.networks.tokens.pools.get(mint, { network: 'solana', ...params } as never));
+  }
+  walletBalances(wallet: string, params: Record<string, unknown> = {}) {
+    return this.call('wallet_balances', (c) => c.onchain.wallets.balances.get(wallet, params as never));
+  }
+}
+
+export function loadApiKey(): string {
+  const k = process.env.COINGECKO_API_KEY ?? process.env.COINGECKO_PRO_API_KEY;
+  if (!k) throw new Error('COINGECKO_API_KEY not set (load ~/.config/coingecko/coingecko.env)');
+  return k;
+}

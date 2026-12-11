@@ -1,0 +1,66 @@
+// Docket ledger store. One SQLite file, WAL, append-only by constraint:
+// BEFORE UPDATE / BEFORE DELETE triggers on calls, filings and drafts RAISE(ABORT).
+import Database from 'better-sqlite3';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+export type DB = Database.Database;
+
+export const SCHEMA = `
+CREATE TABLE IF NOT EXISTS calls (
+  id TEXT PRIMARY KEY,
+  path TEXT NOT NULL,
+  params_json TEXT NOT NULL,
+  source TEXT NOT NULL CHECK (source IN ('coingecko','solana_rpc','recorded')),
+  family TEXT,
+  credits INTEGER NOT NULL DEFAULT 0,
+  status INTEGER NOT NULL,
+  fetched_at TEXT NOT NULL,
+  latency_ms INTEGER,
+  body_gz BLOB NOT NULL,
+  body_sha256 TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS calls_fetched ON calls(fetched_at);
+CREATE TABLE IF NOT EXISTS tokens (mint TEXT PRIMARY KEY, symbol TEXT, name TEXT, pool TEXT, first_seen_at TEXT, tracked INTEGER);
+CREATE TABLE IF NOT EXISTS snapshots (id INTEGER PRIMARY KEY, kind TEXT, subject TEXT, call_id TEXT REFERENCES calls(id), taken_at TEXT, state_json TEXT);
+CREATE TABLE IF NOT EXISTS triggers (id INTEGER PRIMARY KEY, form TEXT, mint TEXT, pool TEXT, event_time TEXT, detected_at TEXT, evidence_call_ids TEXT);
+CREATE TABLE IF NOT EXISTS agent_runs (id INTEGER PRIMARY KEY, trigger_id INTEGER, role TEXT, model TEXT, tool_calls_json TEXT, tokens_in INT, tokens_out INT, cost_usd REAL, started_at TEXT, ended_at TEXT);
+CREATE TABLE IF NOT EXISTS drafts (
+  id INTEGER PRIMARY KEY, trigger_id INTEGER,
+  mode TEXT NOT NULL CHECK (mode IN ('organic','drill')),
+  model TEXT, template_json TEXT,
+  verdict TEXT CHECK (verdict IN ('filed','withheld')),
+  reason TEXT CHECK (reason IN ('DIGIT_IN_PROSE','NUMBER_WORD','OOV_WORD','SCHEMA','UNKNOWN_SLOT','UNBOUND_FACT','CLAIM_MISMATCH')),
+  offending_word TEXT, created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS filings (
+  no TEXT PRIMARY KEY,
+  seq INTEGER UNIQUE NOT NULL, form TEXT NOT NULL, mint TEXT NOT NULL, pool TEXT,
+  event_time TEXT, filed_at TEXT NOT NULL, late_by_s INTEGER,
+  facts_json TEXT NOT NULL,
+  text_rendered TEXT NOT NULL, template_json TEXT NOT NULL, drafter TEXT NOT NULL,
+  filing_hash TEXT NOT NULL, chain_check TEXT
+);
+CREATE TABLE IF NOT EXISTS anchors (id INTEGER PRIMARY KEY, hour_utc TEXT UNIQUE, first_seq INT, last_seq INT, n_filings INT, root_hex TEXT, memo_sig TEXT, slot INT, block_time TEXT, status TEXT);
+CREATE TABLE IF NOT EXISTS seen_wallets (wallet TEXT PRIMARY KEY, first_seen_at TEXT, signed_at TEXT, nonce TEXT, signature TEXT, sig_verified INTEGER CHECK (sig_verified IN (0,1)));
+`;
+
+const APPEND_ONLY = ['calls', 'filings', 'drafts'] as const;
+
+export function appendOnlyTriggers(): string {
+  return APPEND_ONLY.map(
+    (t) => `
+CREATE TRIGGER IF NOT EXISTS ${t}_no_update BEFORE UPDATE ON ${t} BEGIN SELECT RAISE(ABORT, '${t} is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS ${t}_no_delete BEFORE DELETE ON ${t} BEGIN SELECT RAISE(ABORT, '${t} is append-only'); END;`,
+  ).join('\n');
+}
+
+export function openDb(path: string): DB {
+  if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
+  const db = new Database(path);
+  db.pragma('journal_mode = WAL');
+  db.pragma('foreign_keys = ON');
+  db.exec(SCHEMA);
+  db.exec(appendOnlyTriggers());
+  return db;
+}

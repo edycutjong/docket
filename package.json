@@ -1,0 +1,32 @@
+{
+  "name": "docket",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An autonomous clerk that files only verified, cited facts about long-tail Solana tokens, anchored on Solana mainnet.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "spike": "tsx scripts/spike.ts",
+    "universe": "tsx scripts/pick_universe.ts",
+    "killtest": "tsx scripts/killtest.ts",
+    "anchor:heartbeat": "tsx scripts/anchor_heartbeat.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@coingecko/coingecko-typescript": "^9.1.0",
+    "@solana/web3.js": "^3.2.1",
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
