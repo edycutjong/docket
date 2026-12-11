@@ -168,6 +168,31 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
   };
 }
 
+/**
+ * Listed websites / socials from a stored token-info body (spec feature 2: cited facts inside OPEN-0, no META-1 detector).
+ * They are token-supplied text: shown only as quoted, labelled spans, and only if they carry no digit (a "50x" domain
+ * would otherwise put an exempt numeral in a filing) — the count of listed links is a Clerk count either way.
+ */
+export function socialFacts(db: DB, tokenInfoCall: string): Fact[] {
+  const b = loadBody(db, tokenInfoCall);
+  const a = ((b.body as { data?: { attributes?: Record<string, unknown> } }).data?.attributes ?? {}) as Record<string, unknown>;
+  const websites = Array.isArray(a.websites) ? (a.websites as unknown[]).filter((w) => typeof w === 'string' && w) : [];
+  const handles = ['twitter_handle', 'telegram_handle', 'discord_url', 'farcaster_url', 'zora_url'].filter((k) => typeof a[k] === 'string' && a[k]);
+  const out: Fact[] = [countFact('links_n', websites.length + handles.length, 'int', 'project links CoinGecko lists (websites + socials)')];
+  const span = (id: string, raw: string, shown: string, pointer: string, label: string): Fact => ({ id, type: 'token', fmt: 'text', raw, formatted: `“${shown}”`, call_id: tokenInfoCall, pointer, body_sha256: b.sha256, label });
+  if (websites.length) {
+    try {
+      const host = new URL(String(websites[0])).hostname.replace(/^www\./, '');
+      if (/^[a-z][a-z.-]{1,40}$/i.test(host) && !/\p{N}/u.test(host)) out.push(span('website', String(websites[0]), host, '/data/attributes/websites/0', 'token-supplied text (website)'));
+    } catch {
+      /* not a URL: counted, not shown */
+    }
+  }
+  const x = a.twitter_handle;
+  if (typeof x === 'string' && /^[A-Za-z_]{1,30}$/.test(x)) out.push(span('x_handle', x, `@${x}`, '/data/attributes/twitter_handle', 'token-supplied text (X handle)'));
+  return out;
+}
+
 export interface Open0Args {
   pool: string;
   mint: string;
@@ -203,6 +228,8 @@ export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { f
     if (tryAdd(ti('top_bucket', '/holders/distribution_percentage/top_10', 'pct', 'share held by the largest holders bucket'))) facts.push(countFact('top_n', 10, 'int', 'holder bucket size CoinGecko reports (top_10)'));
     tryAdd(ti('mint_auth', '/mint_authority', 'authority', 'mint authority'));
     tryAdd(ti('freeze_auth', '/freeze_authority', 'authority', 'freeze authority'));
+    const links = socialFacts(db, a.tokenInfoCall);
+    facts.push(...links);
   }
   if (a.topHoldersCall) {
     const b = loadBody(db, a.topHoldersCall).body as { data?: { attributes?: { holders?: { label?: string | null }[] } } };
@@ -227,6 +254,10 @@ export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { f
   if (has('created')) t.push('The pool was created at {{fact:created}}.');
   if (has('locked')) t.push('Locked liquidity: {{fact:locked}}.');
   if (has('mint_auth') && has('freeze_auth')) t.push('Mint authority: {{fact:mint_auth}}; freeze authority: {{fact:freeze_auth}}.');
+  if (has('links_n')) {
+    const parts = [has('website') ? 'the website {{fact:website}}' : '', has('x_handle') ? 'the X handle {{fact:x_handle}}' : ''].filter(Boolean);
+    t.push(`Links CoinGecko lists for this token: {{fact:links_n}}${parts.length ? `, among them ${parts.join(' and ')}` : ''}.`);
+  }
   if (has('holders')) t.push(`Holders: {{fact:holders}}${has('top_bucket') ? ', with {{fact:top_bucket}} held by the largest {{fact:top_n}}' : ''}.`);
   if (has('top_holder')) t.push('The largest unlabelled holder has {{fact:top_holder}} of supply.');
   t.push(`Liquidity events at or above {{fact:floor}} over the prior {{fact:bf_hours}} hours: {{fact:bf_rows}}.`);

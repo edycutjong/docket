@@ -230,3 +230,15 @@ describe('filing (idempotency E6, append-only, hash I3)', () => {
     expect(r?.drafter).toBe('template');
   });
 });
+
+describe('OPEN-0 social facts (token-supplied text)', async () => {
+  const { socialFacts } = await import('../src/worker/forms.js');
+  it('counts every listed link; shows only digit-free host / handle as quoted token spans', () => {
+    const db = openDb(':memory:');
+    store(db, 'c_ti', { data: { attributes: { websites: ['https://www.thebitpe.space/x'], twitter_handle: 'thebitpe', telegram_handle: null, discord_url: 'https://discord.gg/abc' } } });
+    const f = socialFacts(db, 'c_ti');
+    expect(f.map((x) => `${x.id}=${x.formatted}`)).toEqual(['links_n=3', 'website=“thebitpe.space”', 'x_handle=“@thebitpe”']);
+    store(db, 'c_ti2', { data: { attributes: { websites: ['https://100x-gains.io'], twitter_handle: 'moon2025' } } });
+    expect(socialFacts(db, 'c_ti2').map((x) => x.id)).toEqual(['links_n']);
+  });
+});
