@@ -106,9 +106,10 @@ strings `"no"` / `"yes"` or `null`, never an address:
 and decides AUTH-1 then. The share on that universe is not measured here.
 
 **(m) Per-DEX coverage — the big finding.** `liquidity_events` answers **HTTP 400 "Liquidity events are not tracked
-for this network or DEX."** on **37 of 40** Solana DEXes. That includes raydium, raydium-clmm, orca, meteora (DLMM),
-pancakeswap-v3-solana, byreal, zerofi, humidifi, metadao and pump-fun (bonding curve). It answers HTTP 200 with rows on
-exactly **3: `pumpswap`, `meteora-damm-v2`, `meteora-dlmm-pro`** (`coverage.json`). Burned/locked LP:
+for this network or DEX."** on **32** Solana DEXes. Of the 40 listed, 35 had a pool to test; 5 (wavebreak, heaven, zora,
+easya-kickstart, memefun) returned no megafilter pool, so they were untested. The 32 include raydium, raydium-clmm, orca, meteora (DLMM),
+pancakeswap-v3-solana, byreal, zerofi, humidifi, metadao and pump-fun (bonding curve). It answers HTTP 200 on
+exactly **3 of the 35 tested: `pumpswap`, `meteora-damm-v2`, `meteora-dlmm-pro`** (`coverage.json`). Burned/locked LP:
 `pools/multi` carries `locked_liquidity_percentage`, so it is available per pool.
 
 **(n) Chain check: are the event's accounts in the transaction?** For 5/5 PumpSwap remove events, `getTransaction`
