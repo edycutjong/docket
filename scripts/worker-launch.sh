@@ -1,12 +1,13 @@
 #!/bin/sh
-# Launch the Docket worker detached on this machine (used while no host is confirmed — HUMAN-TODO 6).
-# Keys are read from ~/.config/{coingecko,docket} at launch (never stored in the repo).
-# On a VPS use the systemd unit in deploy/docket-worker.service instead.
+# Launch the Docket worker detached on this machine (used while no host is confirmed — HUMAN-TODO 6), under a
+# restart loop (the Mac stand-in for systemd Restart=always). Keys come from ~/.config/{coingecko,docket} at launch.
+# Stop: scripts/worker-stop.sh. On a VPS use deploy/docket-worker.service instead.
 set -e
 cd "$(dirname "$0")/.."
 set -a; . "$HOME/.config/coingecko/coingecko.env"; [ -f "$HOME/.config/docket/llm.env" ] && . "$HOME/.config/docket/llm.env"; set +a
 mkdir -p data
-if [ -f data/worker.pid ] && kill -0 "$(cat data/worker.pid)" 2>/dev/null; then echo "already running pid $(cat data/worker.pid)"; exit 0; fi
-nohup caffeinate -is ./node_modules/.bin/tsx src/worker/main.ts >> data/worker-stdout.log 2>&1 &
-echo $! > data/worker.pid
-echo "launched pid $(cat data/worker.pid)"
+if [ -f data/supervisor.pid ] && kill -0 "$(cat data/supervisor.pid)" 2>/dev/null; then echo "already running (supervisor pid $(cat data/supervisor.pid))"; exit 0; fi
+[ -f data/worker.stop ] && mv data/worker.stop data/worker.stop.prev
+nohup caffeinate -is sh -c 'while [ ! -f data/worker.stop ]; do ./node_modules/.bin/tsx src/worker/main.ts; echo "$(date -u +%FT%TZ) worker exited $? — restart in 5 s" >> data/worker-stdout.log; sleep 5; done' >> data/worker-stdout.log 2>&1 &
+echo $! > data/supervisor.pid
+echo "launched supervisor pid $(cat data/supervisor.pid)"

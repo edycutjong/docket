@@ -1,0 +1,11 @@
+{
+  "measured_at": "2026-12-11T20:52:45.003Z",
+  "sentences": 159,
+  "exact_hits": 0,
+  "fuzzy_only_withholds": 0,
+  "fuzzy_only_rate": 0,
+  "bar": 0.05,
+  "enough_sentences": true,
+  "decision": "fuzzy ships",
+  "fuzzyOnly": []
+}

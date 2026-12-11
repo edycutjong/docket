@@ -1,0 +1,12 @@
+{
+  "db": "docket.db",
+  "audited_at": "2026-12-11T20:52:54.700Z",
+  "filings": 42,
+  "by_form": {
+    "OPEN-0": 42
+  },
+  "digit_runs_checked": 927,
+  "facts_checked": 909,
+  "unbound_numeral_filings": 0,
+  "problems": []
+}
