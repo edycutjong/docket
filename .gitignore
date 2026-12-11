@@ -1,0 +1,14 @@
+.env
+.env.*
+node_modules/
+__pycache__/
+.next/
+dist/
+coverage/
+.DS_Store
+*.db
+*.db-wal
+*.db-shm
+data/
+evidence/killtest/*.log
+graphify-out/
