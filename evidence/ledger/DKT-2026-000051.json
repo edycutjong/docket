@@ -1,0 +1,96 @@
+{
+  "note": "Exported from the live ledger (data/docket.db). Raw bodies stay in the ledger; each call is identified by id + body_sha256.",
+  "filing": {
+    "no": "DKT-2026-000051",
+    "seq": 51,
+    "form": "LIQ-1",
+    "mint": "BpNUUDiaN8nWyLjkdsHD5xTXEpcewYuno4NQxz56pump",
+    "pool": "4QMjUQ79h8cgLKRwyA2eZKYbUDBPKzENJ4cLeEDHxEpc",
+    "event_time": "2026-12-11T21:25:41.000Z",
+    "filed_at": "2026-12-11T21:26:26.173Z",
+    "late_by_s": 0,
+    "facts_json": "[{\"id\":\"base_amount\",\"type\":\"cg\",\"fmt\":\"amount\",\"raw\":\"334326872.839519\",\"formatted\":\"334,326,873\",\"call_id\":\"c_01M9KFZT6NC6C7JGAPN96ZBPF6\",\"pointer\":\"/data/0/attributes/base_token_amount\",\"body_sha256\":\"24dc72eef3136e38a8a58cf67c53ca54346d9752804f195f5d5cd117fed5d03d\",\"label\":\"base token amount\"},{\"id\":\"chain_slot\",\"type\":\"chain\",\"fmt\":\"int\",\"raw\":\"480352430\",\"formatted\":\"480,352,430\",\"call_id\":\"c_01M9KG00FHJ4EKBP86JHBR5NCW\",\"pointer\":\"/result/slot\",\"body_sha256\":\"6af98eb17f25b6004e54a11b1214986ba086bbba7da56c483087ae769d67547f\",\"label\":\"slot (Solana RPC)\"},{\"id\":\"chain_time\",\"type\":\"chain\",\"fmt\":\"utc\",\"raw\":\"1797024341\",\"formatted\":\"2026-12-11 21:25:41 UTC\",\"call_id\":\"c_01M9KG00FHJ4EKBP86JHBR5NCW\",\"pointer\":\"/result/blockTime\",\"body_sha256\":\"6af98eb17f25b6004e54a11b1214986ba086bbba7da56c483087ae769d67547f\",\"label\":\"block time (Solana RPC)\"},{\"id\":\"detected_at\",\"type\":\"clock\",\"fmt\":\"utc\",\"raw\":\"2026-12-11T21:26:17.045Z\",\"formatted\":\"2026-12-11 21:26:17 UTC\",\"label\":\"detected at\"},{\"id\":\"dex\",\"type\":\"cg\",\"fmt\":\"text\",\"raw\":\"pumpswap\",\"formatted\":\"pumpswap\",\"call_id\":\"c_01M9KFXYD3888P0TRQ1YXVK9KA\",\"pointer\":\"/data/25/relationships/dex/data/id\",\"body_sha256\":\"f0aa80651f8a432da6ab2c69f83b54282b568fe29443f47a2bca2e05cbc23577\",\"label\":\"DEX (CoinGecko id)\"},{\"id\":\"event_call\",\"type\":\"id\",\"fmt\":\"id\",\"raw\":\"c_01M9KFZT6NC6C7JGAPN96ZBPF6\",\"formatted\":\"c_01M9KFZT6NC6C7JGAPN96ZBPF6\",\"label\":\"the liquidity_events call\"},{\"id\":\"event_time\",\"type\":\"cg\",\"fmt\":\"utc\",\"raw\":\"2026-12-11T21:25:41Z\",\"formatted\":\"2026-12-11 21:25:41 UTC\",\"call_id\":\"c_01M9KFZT6NC6C7JGAPN96ZBPF6\",\"pointer\":\"/data/0/attributes/block_timestamp\",\"body_sha256\":\"24dc72eef3136e38a8a58cf67c53ca54346d9752804f195f5d5cd117fed5d03d\",\"label\":\"block time (CoinGecko)\"},{\"id\":\"filed_at\",\"type\":\"clock\",\"fmt\":\"utc\",\"raw\":\"2026-12-11T21:26:26.173Z\",\"formatted\":\"2026-12-11 21:26:26 UTC\",\"label\":\"filed at\"},{\"id\":\"form\",\"type\":\"id\",\"fmt\":\"id\",\"raw\":\"LIQ-1\",\"formatted\":\"LIQ-1\",\"label\":\"form\"},{\"id\":\"inv_calls\",\"type\":\"count\",\"fmt\":\"int\",\"raw\":\"3\",\"formatted\":\"3\",\"label\":\"Investigator follow-up calls\"},{\"id\":\"label_call\",\"type\":\"id\",\"fmt\":\"id\",\"raw\":\"c_01M9KDZV3S4BSXGG76E8ME0ZZV\",\"formatted\":\"c_01M9KDZV3S4BSXGG76E8ME0ZZV\",\"label\":\"call that verified the label\"},{\"id\":\"latency\",\"type\":\"count\",\"fmt\":\"seconds\",\"raw\":\"45\",\"formatted\":\"45 s\",\"label\":\"block time to filing\"},{\"id\":\"quote_amount\",\"type\":\"cg\",\"fmt\":\"amount\",\"raw\":\"448.798533791\",\"formatted\":\"448.8\",\"call_id\":\"c_01M9KFZT6NC6C7JGAPN96ZBPF6\",\"pointer\":\"/data/0/attributes/quote_token_amount\",\"body_sha256\":\"24dc72eef3136e38a8a58cf67c53ca54346d9752804f195f5d5cd117fed5d03d\",\"label\":\"quote token amount\"},{\"id\":\"reserve_after\",\"type\":\"cg\",\"fmt\":\"usd\",\"raw\":\"0.9973\",\"formatted\":\"$0.9973\",\"call_id\":\"c_01M9KFZSWSGD334J6WV1RC2TNR\",\"pointer\":\"/data/25/attributes/reserve_in_usd\",\"body_sha256\":\"76dc210b1ecaeb8a6131e1914b9f75d0246d61e75d30449aaffa5ae3c0aea33d\",\"label\":\"pool reserve, first snapshot after the block time\"},{\"id\":\"reserve_before\",\"type\":\"cg\",\"fmt\":\"usd\",\"raw\":\"50292.2688\",\"formatted\":\"$50,292\",\"call_id\":\"c_01M9KFXYD3888P0TRQ1YXVK9KA\",\"pointer\":\"/data/25/attributes/reserve_in_usd\",\"body_sha256\":\"f0aa80651f8a432da6ab2c69f83b54282b568fe29443f47a2bca2e05cbc23577\",\"label\":\"pool reserve, last snapshot before the block time\"},{\"id\":\"sender\",\"type\":\"cg\",\"fmt\":\"sig_short\",\"raw\":\"CpNBLH4RnRCt9J7HepAg5kKcChC4L9z8LGSrA7bFFfNb\",\"formatted\":\"CpNB\u2026FfNb\",\"call_id\":\"c_01M9KFZT6NC6C7JGAPN96ZBPF6\",\"pointer\":\"/data/0/attributes/tx_from_address\",\"body_sha256\":\"24dc72eef3136e38a8a58cf67c53ca54346d9752804f195f5d5cd117fed5d03d\",\"label\":\"transaction sender\"},{\"id\":\"share\",\"type\":\"derived\",\"fmt\":\"pct\",\"raw\":\"100.68549843753539\",\"formatted\":\"100.7%\",\"expr\":\"pct_of\",\"inputs\":[\"volume\",\"reserve_before\"],\"label\":\"event value \u00f7 reserve before the block time\"},{\"id\":\"token\",\"type\":\"token\",\"fmt\":\"text\",\"raw\":\"Cardboard Cuddle\",\"formatted\":\"\u201cCardboard Cuddle\u201d\",\"call_id\":\"c_01M9KDZTSV79E545J5Q9095B76\",\"pointer\":\"/data/attributes/name\",\"body_sha256\":\"24e996d5ba741fa3c34c34902d62a6be2520029dc8b6395a0ae8e6fa99c36b45\",\"label\":\"token-supplied text\"},{\"id\":\"tx\",\"type\":\"cg\",\"fmt\":\"sig_short\",\"raw\":\"5d9iFfB61Djpc1LuCBkxayH1nQRmdNmVVixgbKynFtDLUmJR1ZAjbn9HuQWx2Z9PGo7i8du75b6nkwHnkcdqJ4dC\",\"formatted\":\"5d9i\u2026J4dC\",\"call_id\":\"c_01M9KFZT6NC6C7JGAPN96ZBPF6\",\"pointer\":\"/data/0/attributes/tx_hash\",\"body_sha256\":\"24dc72eef3136e38a8a58cf67c53ca54346d9752804f195f5d5cd117fed5d03d\",\"label\":\"transaction signature\"},{\"id\":\"volume\",\"type\":\"cg\",\"fmt\":\"usd\",\"raw\":\"50637.02151682508949395055619027028295843535823168196625239905982712585671324\",\"formatted\":\"$50,637\",\"call_id\":\"c_01M9KFZT6NC6C7JGAPN96ZBPF6\",\"pointer\":\"/data/0/attributes/volume_in_usd\",\"body_sha256\":\"24dc72eef3136e38a8a58cf67c53ca54346d9752804f195f5d5cd117fed5d03d\",\"label\":\"event value in USD (CoinGecko)\"}]",
+    "text_rendered": "Liquidity removed: $50,637 from the \u201cCardboard Cuddle\u201d pool on pumpswap\n\nThe liquidity pool for \u201cCardboard Cuddle\u201d on pumpswap recorded a removal event at 2026-12-11 21:25:41 UTC in transaction 5d9i\u2026J4dC, with the transaction sender CpNB\u2026FfNb appearing among the top holders. The pool reserve moved from $50,292 before the block time to $0.9973 after it, and the event value of $50,637 equals 100.7% of the reserve before the block time.\n\nObserved: the transaction's sender appears in the stored top-holder list fetched before the event. A sender is not necessarily the liquidity owner, and a top-holder list is not an event-time liquidity record.\n\nSolana check: the signature is confirmed at slot 480,352,430 with block time 2026-12-11 21:25:41 UTC, equal to CoinGecko's block time.",
+    "template_json": "{\"clerk_version\":\"clerk/1\",\"template\":{\"headline\":\"Liquidity removed: {{fact:volume}} from the {{fact:token}} pool on {{fact:dex}}\",\"context\":\"The liquidity pool for {{fact:token}} on {{fact:dex}} recorded a removal event at {{fact:event_time}} in transaction {{fact:tx}}, with the transaction sender {{fact:sender}} appearing among the top holders. The pool reserve moved from {{fact:reserve_before}} before the block time to {{fact:reserve_after}} after it, and the event value of {{fact:volume}} equals {{fact:share}} of the reserve before the block time.\",\"label\":\"Observed: the transaction's sender appears in the stored top-holder list fetched before the event. A sender is not necessarily the liquidity owner, and a top-holder list is not an event-time liquidity record.\",\"chain\":\"Solana check: the signature is confirmed at slot {{fact:chain_slot}} with block time {{fact:chain_time}}, equal to CoinGecko's block time.\"},\"claim\":{\"form\":\"LIQ-1\",\"direction\":\"removed\",\"observation\":\"change\",\"label\":\"sender_in_top_holders\",\"modality\":\"observed\"}}",
+    "drafter": "claude-haiku-5-5",
+    "filing_hash": "a126887118817e27d9df2ef57ac62bbb594be7f291109a44b27bdae66c578158",
+    "chain_check": "{\"status\":\"match\",\"call_id\":\"c_01M9KG00FHJ4EKBP86JHBR5NCW\"}"
+  },
+  "cited_calls": [
+    {
+      "id": "c_01M9KDZTSV79E545J5Q9095B76",
+      "path": "/onchain/networks/solana/tokens/BpNUUDiaN8nWyLjkdsHD5xTXEpcewYuno4NQxz56pump/info",
+      "params_json": "{}",
+      "source": "coingecko",
+      "family": "token_info",
+      "status": 200,
+      "fetched_at": "2026-12-11T20:51:20.507Z",
+      "body_sha256": "24e996d5ba741fa3c34c34902d62a6be2520029dc8b6395a0ae8e6fa99c36b45"
+    },
+    {
+      "id": "c_01M9KFXYD3888P0TRQ1YXVK9KA",
+      "path": "/onchain/networks/solana/pools/multi/Gz3BB2mXZnLnQMxKRWj6eUYi9EyY8NyYEf8Fx5dGSe4B,A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq,1EZ9JtLTgvYYSqkYsmT2ai5EWrd4Ua7Ea7ADy2nN3PH,DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc,BRYMedvYCpZtps3xdzrU3dWsi37eTZeqw6bZkAWvGNWU,4xhLMdWLPbwpjRhrCxz2XhjGzWMTFtqNzQNLPKYVRahX,H5kb9njWZ1YzqgTm1rUcB8eue1BgPpAeBgHFjpvEbZLH,8LRRZjca6D91B2zovK24AHcSzoJSF6Ny5eReBeMeBZJF,BJ95wP5e4RmLJVcGd1KCG2L8k4tsSCQuik9DhBTGaGwv,2yubKXBmnARWPp2ADC4c9JB26BQbHF2kVzKqowFa6ArN,HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo,FnMRwJWA9N4j4GjdXhvt2DHuS6XC4aCpfubrWbmSHmVT,GR2Fb1RPzX6xqwFEx1TF3hNAuckDhxvG21Vqf2yNz5JL,ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG,6JDBfkTi94zsL2bMJ7yrn4Zz3ZmsYh8bmQwQaqAa1GKw,6zvYs47nQUqLzLujx43BtFwdyReqQ1bbhE1C1eBoos9s,AhmnZve8AngAptHaQUxbxzKh47LnBGrUfY8WZS5MoT1G,Fsu1pBLn6riJP2npHLR9Ka4tEk8jebFnjhYAfQPSt4ib,AvEnWyT5nZeiSrtXfLxSGimSh7C8BjfP1eQvPxPvRQjw,6WZsMoQwfnF8BocbDChFhjk6eX7tG8x6Fz9zfiY93jc8,HAUVBmNthCFmG9SRXMvZ1GAXNpU955hkPdSAsC2cx4C8,72tbpkkVbumdTR5bWyVaLpGpnRe53nesPErNmBAkrABa,ExKuwuau3NHkmeWJ95LD9hiGqB55DJB2XHz4VEHvjUp,4KJ4jENTDu6HVKi9aurdhD3pefnWfSiBsKkPv1qXMHXn,57LqFAKa9uJTPKq7dJmqANjcPYpg6wc3mbpJ9weH3i6i,4QMjUQ79h8cgLKRwyA2eZKYbUDBPKzENJ4cLeEDHxEpc,2LvDZRTRwkdaUuPUJET7eDACtA9dtawutkwq3unqgQW3,6TmX3v2Mqabifgow8rzx5Q8VjpH3PUE2t7y21w1bEdCM,7cytmRjAPjt1WoqYa2rcHLgkrPEMEZDuHs7NBNqgfoip,GptmWiGNXcPyHVMARBXa4NoWV5MXiYatGf9ahDxY3RUS,Eq4MgbWU7QUbWhjWjiSiBTQUx2Br9KgwP7qz9sSip5rv,8txmXEynnuWJVLRC9P4B8886ui46k3VCUwWgx99jFe3J,6qi4yJ9CbH1hX3HYQ12yN8MCEWoZ3nBf4nF3NV9tas1R,UWdYiKFg6ALrcSu3LU7Wsm4geBYSSorJuhs7zmMSGUg,GSNcPVep3aoQyFPRNuKZH5BLmSjgkw8ddWLveFCo8nSK,bz32evY5wFmuWL3NFzcPhWfJH6ZHfKf4CbdcjWcL58N,BHKyty1uDDxSwAkhkefn8ZwNQZjfQrmC672D2UW874dD,HK8kyje9y4owPngYqFQTy59Aqx26kdbgbSx8virstvJc,CZteCfBNqcGfiv5QWtJSnMPr5eqvp85ZMML93UkMTXaN,HJruebbKuoKespLBYzeShuF5hXRS63dNx7ascBGn3igr,2dbSSW6eDHXfxsyZfGBrMYmr4LyEpmWD8kDpc49Pktn4,HggndGJnuGXtvW3T1KR1PPgqWgzxXyGZ2bQayDc71GwD,629zSuHyjGnLHNtSjPM8rKcHp6zZUe88ATEJ9FCYY41C,Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr,3kLCio4paV5Q1arqKmEuhWGmTDjhvmwVich9eEFeXBxF,6g4pb4XM4iYprb2XAZ2MJKqgLyjX5oDXXE2n2jbk13BL,9WMNYfKv4shRKDBcZ7LFhg3KwAZae6v9msdbAtWLcpPW,6xZQX2sTDQARdaDTP5uS2Trrtm9Ni7iqAkELd53gKc2M,6K3xJZPCmVTY9s4wqakb66kW9YBhn3io4syBXbZLoYvd,87BrDzR8g2ruz3jhehs5dnyFgAUu6B9Z8e5rA6LoQJaQ",
+      "params_json": "{}",
+      "source": "coingecko",
+      "family": "pools_multi",
+      "status": 200,
+      "fetched_at": "2026-12-11T21:25:15.810Z",
+      "body_sha256": "f0aa80651f8a432da6ab2c69f83b54282b568fe29443f47a2bca2e05cbc23577"
+    },
+    {
+      "id": "c_01M9KFZSWSGD334J6WV1RC2TNR",
+      "path": "/onchain/networks/solana/pools/multi/Gz3BB2mXZnLnQMxKRWj6eUYi9EyY8NyYEf8Fx5dGSe4B,A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq,1EZ9JtLTgvYYSqkYsmT2ai5EWrd4Ua7Ea7ADy2nN3PH,DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc,BRYMedvYCpZtps3xdzrU3dWsi37eTZeqw6bZkAWvGNWU,4xhLMdWLPbwpjRhrCxz2XhjGzWMTFtqNzQNLPKYVRahX,H5kb9njWZ1YzqgTm1rUcB8eue1BgPpAeBgHFjpvEbZLH,8LRRZjca6D91B2zovK24AHcSzoJSF6Ny5eReBeMeBZJF,BJ95wP5e4RmLJVcGd1KCG2L8k4tsSCQuik9DhBTGaGwv,2yubKXBmnARWPp2ADC4c9JB26BQbHF2kVzKqowFa6ArN,HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo,FnMRwJWA9N4j4GjdXhvt2DHuS6XC4aCpfubrWbmSHmVT,GR2Fb1RPzX6xqwFEx1TF3hNAuckDhxvG21Vqf2yNz5JL,ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG,6JDBfkTi94zsL2bMJ7yrn4Zz3ZmsYh8bmQwQaqAa1GKw,6zvYs47nQUqLzLujx43BtFwdyReqQ1bbhE1C1eBoos9s,AhmnZve8AngAptHaQUxbxzKh47LnBGrUfY8WZS5MoT1G,Fsu1pBLn6riJP2npHLR9Ka4tEk8jebFnjhYAfQPSt4ib,AvEnWyT5nZeiSrtXfLxSGimSh7C8BjfP1eQvPxPvRQjw,6WZsMoQwfnF8BocbDChFhjk6eX7tG8x6Fz9zfiY93jc8,HAUVBmNthCFmG9SRXMvZ1GAXNpU955hkPdSAsC2cx4C8,72tbpkkVbumdTR5bWyVaLpGpnRe53nesPErNmBAkrABa,ExKuwuau3NHkmeWJ95LD9hiGqB55DJB2XHz4VEHvjUp,4KJ4jENTDu6HVKi9aurdhD3pefnWfSiBsKkPv1qXMHXn,57LqFAKa9uJTPKq7dJmqANjcPYpg6wc3mbpJ9weH3i6i,4QMjUQ79h8cgLKRwyA2eZKYbUDBPKzENJ4cLeEDHxEpc,2LvDZRTRwkdaUuPUJET7eDACtA9dtawutkwq3unqgQW3,6TmX3v2Mqabifgow8rzx5Q8VjpH3PUE2t7y21w1bEdCM,7cytmRjAPjt1WoqYa2rcHLgkrPEMEZDuHs7NBNqgfoip,GptmWiGNXcPyHVMARBXa4NoWV5MXiYatGf9ahDxY3RUS,Eq4MgbWU7QUbWhjWjiSiBTQUx2Br9KgwP7qz9sSip5rv,8txmXEynnuWJVLRC9P4B8886ui46k3VCUwWgx99jFe3J,6qi4yJ9CbH1hX3HYQ12yN8MCEWoZ3nBf4nF3NV9tas1R,UWdYiKFg6ALrcSu3LU7Wsm4geBYSSorJuhs7zmMSGUg,GSNcPVep3aoQyFPRNuKZH5BLmSjgkw8ddWLveFCo8nSK,bz32evY5wFmuWL3NFzcPhWfJH6ZHfKf4CbdcjWcL58N,BHKyty1uDDxSwAkhkefn8ZwNQZjfQrmC672D2UW874dD,HK8kyje9y4owPngYqFQTy59Aqx26kdbgbSx8virstvJc,CZteCfBNqcGfiv5QWtJSnMPr5eqvp85ZMML93UkMTXaN,HJruebbKuoKespLBYzeShuF5hXRS63dNx7ascBGn3igr,2dbSSW6eDHXfxsyZfGBrMYmr4LyEpmWD8kDpc49Pktn4,HggndGJnuGXtvW3T1KR1PPgqWgzxXyGZ2bQayDc71GwD,629zSuHyjGnLHNtSjPM8rKcHp6zZUe88ATEJ9FCYY41C,Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr,3kLCio4paV5Q1arqKmEuhWGmTDjhvmwVich9eEFeXBxF,6g4pb4XM4iYprb2XAZ2MJKqgLyjX5oDXXE2n2jbk13BL,9WMNYfKv4shRKDBcZ7LFhg3KwAZae6v9msdbAtWLcpPW,6xZQX2sTDQARdaDTP5uS2Trrtm9Ni7iqAkELd53gKc2M,6K3xJZPCmVTY9s4wqakb66kW9YBhn3io4syBXbZLoYvd,87BrDzR8g2ruz3jhehs5dnyFgAUu6B9Z8e5rA6LoQJaQ",
+      "params_json": "{}",
+      "source": "coingecko",
+      "family": "pools_multi",
+      "status": 200,
+      "fetched_at": "2026-12-11T21:26:16.728Z",
+      "body_sha256": "76dc210b1ecaeb8a6131e1914b9f75d0246d61e75d30449aaffa5ae3c0aea33d"
+    },
+    {
+      "id": "c_01M9KFZT6NC6C7JGAPN96ZBPF6",
+      "path": "/onchain/networks/solana/pools/4QMjUQ79h8cgLKRwyA2eZKYbUDBPKzENJ4cLeEDHxEpc/liquidity_events",
+      "params_json": "{\"per_page\":\"50\",\"volume_in_usd_greater_than\":\"1000\"}",
+      "source": "coingecko",
+      "family": "liquidity_events",
+      "status": 200,
+      "fetched_at": "2026-12-11T21:26:17.045Z",
+      "body_sha256": "24dc72eef3136e38a8a58cf67c53ca54346d9752804f195f5d5cd117fed5d03d"
+    },
+    {
+      "id": "c_01M9KG00FHJ4EKBP86JHBR5NCW",
+      "path": "solana-rpc.publicnode.com#getTransaction",
+      "params_json": "[\"5d9iFfB61Djpc1LuCBkxayH1nQRmdNmVVixgbKynFtDLUmJR1ZAjbn9HuQWx2Z9PGo7i8du75b6nkwHnkcdqJ4dC\",{\"encoding\":\"jsonParsed\",\"maxSupportedTransactionVersion\":0,\"commitment\":\"confirmed\"}]",
+      "source": "solana_rpc",
+      "family": "getTransaction",
+      "status": 200,
+      "fetched_at": "2026-12-11T21:26:23.472Z",
+      "body_sha256": "6af98eb17f25b6004e54a11b1214986ba086bbba7da56c483087ae769d67547f"
+    }
+  ],
+  "investigator_runs": [
+    {
+      "role": "investigator",
+      "model": "claude-sonnet-5-5",
+      "tool_calls_json": "{\"tool_calls\":[{\"name\":\"pool_liquidity_events\",\"input\":{\"pool\":\"4QMjUQ79h8cgLKRwyA2eZKYbUDBPKzENJ4cLeEDHxEpc\"},\"call_id\":\"c_01M9KFZXW92M05MMP5XTCFGPM7\"},{\"name\":\"top_holders\",\"input\":{\"mint\":\"BpNUUDiaN8nWyLjkdsHD5xTXEpcewYuno4NQxz56pump\"},\"call_id\":\"c_01M9KFZY635ERB6F373CFM2SWY\"},{\"name\":\"chain_tx\",\"input\":{\"signature\":\"5d9iFfB61Djpc1LuCBkxayH1nQRmdNmVVixgbKynFtDLUmJR1ZAjbn9HuQWx2Z9PGo7i8du75b6nkwHnkcdqJ4dC\"},\"call_id\":\"c_01M9KFZYDQ8XNXXSAJPYR65PSR\"},{\"name\":\"final_label\",\"input\":{\"label\":\"sender_in_top_holders\"},\"call_id\":null}],\"hypothesis_trail\":[\"readd_within_window\",\"sender_in_top_holders\"],\"label\":\"sender_in_top_holders\",\"stop\":\"final\"}",
+      "started_at": "2026-12-11T21:26:17.679Z",
+      "ended_at": "2026-12-11T21:26:23.249Z"
+    }
+  ],
+  "drafts": [
+    {
+      "verdict": "withheld",
+      "reason": "CLAIM_MISMATCH",
+      "offending_word": "changed",
+      "template_json": "{\"key\":\"LIQ-1|4QMjUQ79h8cgLKRwyA2eZKYbUDBPKzENJ4cLeEDHxEpc|solana_480352430_5d9iFfB61Djpc1LuCBkxayH1nQRmdNmVVixgbKynFtDLUmJR1ZAjbn9HuQWx2Z9PGo7i8du75b6nkwHnkcdqJ4dC_90_1797024341\",\"context\":\"On {{fact:event_time}}, the pool reserve changed from {{fact:reserve_before}} to {{fact:reserve_after}} in transaction {{fact:tx}}, a liquidity event worth {{fact:volume}} that was removed from the {{fact:token}} pool on {{fact:dex}}. The transaction sender, {{fact:sender}}, is listed among the top holders of {{fact:token}}, as verified by {{fact:label_call}}. This change was detected at {{fact:detected_at}} and sits in the record as {{fact:form}} from {{fact:event_call}}.\"}",
+      "created_at": "2026-12-11T21:26:24.960Z"
+    },
+    {
+      "verdict": "filed",
+      "reason": null,
+      "offending_word": null,
+      "template_json": "{\"key\":\"LIQ-1|4QMjUQ79h8cgLKRwyA2eZKYbUDBPKzENJ4cLeEDHxEpc|solana_480352430_5d9iFfB61Djpc1LuCBkxayH1nQRmdNmVVixgbKynFtDLUmJR1ZAjbn9HuQWx2Z9PGo7i8du75b6nkwHnkcdqJ4dC_90_1797024341\",\"context\":\"The liquidity pool for {{fact:token}} on {{fact:dex}} recorded a removal event at {{fact:event_time}} in transaction {{fact:tx}}, with the transaction sender {{fact:sender}} appearing among the top holders. The pool reserve moved from {{fact:reserve_before}} before the block time to {{fact:reserve_after}} after it, and the event value of {{fact:volume}} equals {{fact:share}} of the reserve before the block time.\"}",
+      "created_at": "2026-12-11T21:26:26.171Z"
+    }
+  ]
+}
