@@ -133,3 +133,34 @@ describe('count me (signMessage, no transaction)', () => {
     expect(countMe(d, wallet, sign(null, Buffer.from(countMessage(wallet, nonce)), other.privateKey).toString('base64')).code).toBe(400);
   });
 });
+
+describe('admission only takes pools on DEXes that publish liquidity events (found live: an Orca pool degraded the ledger)', () => {
+  const pool = (addr: string, dex: string, reserve: number, base: string) => ({ attributes: { address: addr, name: 'X / SOL', reserve_in_usd: String(reserve), volume_usd: { h24: '1' }, fdv_usd: '1' }, relationships: { base_token: { data: { id: `solana_${base}` } }, dex: { data: { id: dex } } } });
+  const mkDeps = (data: unknown[]) => {
+    const { d, db } = deps();
+    const id = cid();
+    put(db, id, { data }, { family: 'token_pools', path: '/x' });
+    d.cfg = { ...FORMS.admission, dexes: ['pumpswap', 'meteora-damm-v2', 'meteora-dlmm-pro'] };
+    d.cg = { ...d.cg, tokenPools: async () => ({ id, ok: true, status: 200, body: { data } }) as never };
+    return { d, db };
+  };
+  const MINT = 'M'.repeat(40);
+  it('a token whose only pool is on Orca gets a labelled PREVIEW and is never added to the watch list', async () => {
+    const { admit } = await import('../src/worker/ctl.js');
+    const { d, db } = mkDeps([pool('OrcaPool' + '1'.repeat(30), 'orca', 500_000, MINT)]);
+    const r = await admit(d, MINT, 'ip');
+    expect((r.body as any).status).toBe('preview'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect((r.body as any).reason).toBe('dex_unsupported'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect((r.body as any).reason_text).toMatch(/orca.*no liquidity events/); // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(db.prepare(`SELECT COUNT(*) n FROM tokens`).get()).toEqual({ n: 0 });
+  });
+  it('with a supported pool as well, the supported one is chosen even if the Orca pool is bigger', async () => {
+    const { admit } = await import('../src/worker/ctl.js');
+    const M2 = 'N'.repeat(40); // a fresh mint: previews are cached for 60 s per mint
+    const { d, db } = mkDeps([pool('OrcaPool' + '1'.repeat(30), 'orca', 900_000, M2), pool('PumpPool' + '2'.repeat(30), 'pumpswap', 40_000, M2)]);
+    const r = await admit(d, M2, 'ip');
+    expect((r.body as any).status).toBe('admitted'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect((r.body as any).dex).toBe('pumpswap'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect((db.prepare(`SELECT pool FROM tokens WHERE mint=?`).get(M2) as { pool: string }).pool).toMatch(/^PumpPool/);
+  });
+});

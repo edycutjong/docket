@@ -457,7 +457,7 @@ async function main() {
   const ctlDeps: CtlDeps = {
     db,
     cg: interactive,
-    cfg: forms.admission,
+    cfg: { ...forms.admission, dexes: String(uni.megafilter.dexes ?? '').split(',').filter(Boolean) },
     isWatched: (mint) => [...mintOf.values()].includes(mint),
     addPool: (pool, mint, symbol) => addPool(pool, mint, symbol),
     log,

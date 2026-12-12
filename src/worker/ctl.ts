@@ -16,6 +16,8 @@ export interface AdmissionCfg {
   user_slots: number;
   per_ip_per_hour: number;
   global_per_day: number;
+  /** DEX ids whose pools publish liquidity_events on CoinGecko (the universe's pre-registered `dexes`); a pool elsewhere can never be filed on */
+  dexes?: string[];
 }
 export interface CtlDeps {
   db: DB;
@@ -44,9 +46,10 @@ export interface AdmitReply {
 const ipHash = (ip: string) => createHash('sha256').update(`docket-ip:${ip}`).digest('hex').slice(0, 16);
 const previewCache = new Map<string, { at: number; reply: AdmitReply }>();
 
-function pick(data: Json[], mint: string): { row: Json; idx: number } | null {
+function pick(data: Json[], mint: string, dexes?: string[]): { row: Json; idx: number } | null {
   let best: { row: Json; idx: number; res: number } | null = null;
   data.forEach((row, idx) => {
+    if (dexes?.length && !dexes.includes(String(row.relationships?.dex?.data?.id ?? ''))) return;
     const base = String(row.relationships?.base_token?.data?.id ?? '').replace(/^solana_/, '');
     if (base !== mint) return; // the token must be the BASE side of the pool, like every pool in the universe
     const res = Number(row.attributes?.reserve_in_usd ?? 0);
@@ -104,7 +107,18 @@ export async function admit(d: CtlDeps, mint: string, ip: string, opts: { via?: 
     return { code: 502, body: { error: 'coingecko', message: `CoinGecko answered HTTP ${r.status} for this mint (the call is stored: ${r.id}). Nothing was admitted.` } };
   }
   const data = ((r.body as Json).data ?? []) as Json[];
-  const top = pick(data, mint);
+  const top = pick(data, mint, d.cfg.dexes);
+  if (!top && d.cfg.dexes?.length && pick(data, mint)) {
+    // the token has pools, but none on a DEX whose liquidity events CoinGecko publishes (found live 2026-12-12: an Orca pool admitted by a
+    // wallet lookup answered HTTP 400 every cycle and put the whole ledger in DEGRADED) — never admitted, said plainly
+    const other = pick(data, mint)!;
+    const od = String(other.row.relationships?.dex?.data?.id ?? 'another DEX');
+    rec('no_supported_dex', String(other.row.attributes?.address ?? ''), `top pool on ${od}`);
+    const reply: AdmitReply = { code: 200, body: { status: 'preview', reason: 'dex_unsupported', title: String(other.row.attributes?.name ?? mint), pool: String(other.row.attributes?.address ?? ''), dex: od, figures: figures(r, other.idx, other.row), source_call: r.id,
+      reason_text: `Not on the record. Its pool is on ${od}, and CoinGecko publishes no liquidity events for that DEX, so there is nothing the clerk could file. The clerk watches pools on ${d.cfg.dexes.join(', ')}.` } };
+    previewCache.set(mint, { at: Date.now(), reply });
+    return reply;
+  }
   if (!top) {
     rec('no_pool', null, `${data.length} pools, none with this token as base`);
     return { code: 404, body: { error: 'no_pool', message: 'CoinGecko lists no Solana pool with this token on the base side, so there is nothing to put on the record.', call_id: r.id } };
