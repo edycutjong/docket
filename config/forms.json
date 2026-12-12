@@ -1,5 +1,5 @@
 {
-  "_comment": "Pre-registered 2026-12-12 before the first data call (architecture.md 'Pre-registered values'). Constants, printed on /integrations/verify; never tuned silently after the kill test \u2014 any change is dated here.",
+  "_comment": "Pre-registered 2026-12-12 before the first data call (the pre-registration). Constants, printed on /integrations/verify; never tuned silently after the kill test \u2014 any change is dated here.",
   "registered_at": "2026-12-12T03:00:00+07:00",
   "cadence": {
     "snapshot_s": 60,
@@ -15,7 +15,7 @@
     "trigger": "|\u0394reserve_in_usd \u2212 0.5\u00b7reserve_in_usd\u00b7\u0394base_token_price_usd%| \u2265 liq_event_usd between consecutive snapshots",
     "cooldown_s": 180,
     "trigger_budget_per_day": 4000,
-    "amendment": "2026-12-12T10:35+07:00 widen-once (human override, HUMAN-TODO 15/26): floor $1,000 -> $500. Run 1 value preserved in evidence/killtest/forms-run1.json."
+    "amendment": "2026-12-12T10:35+07:00 widen-once (owner override): floor $1,000 -> $500. Run 1 value preserved in evidence/killtest/forms-run1.json."
   },
   "HOLD-1": {
     "hold_move_pp": 3
@@ -43,6 +43,6 @@
     "pass_events": 10,
     "pass_latency_s": 300,
     "branch_c_reading": "amended",
-    "branch_c_note": "if CoinGecko + RPC give no event time (spike item g \u2192 branch c), the onchain-time clause becomes appearance-to-filing \u2264 5 min, printed as an amendment (HUMAN-TODO 22 default)"
+    "branch_c_note": "if CoinGecko + RPC give no event time (spike item g \u2192 branch c), the onchain-time clause becomes appearance-to-filing \u2264 5 min, printed as an amendment (default)"
   }
 }

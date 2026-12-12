@@ -10,7 +10,7 @@ export interface PoolSnap {
 }
 
 /**
- * Price-adjusted reserve move (architecture.md, pre-registered):
+ * Price-adjusted reserve move (pre-registered):
  *   |Δreserve_in_usd − 0.5 · reserve_in_usd · Δbase_token_price_usd%|
  * A two-sided pool's USD reserve moves with price alone (≈ half of it is the base token);
  * subtracting that crude price effect leaves the part a liquidity add/remove would explain.

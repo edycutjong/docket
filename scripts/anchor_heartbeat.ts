@@ -20,7 +20,7 @@ if (cluster === 'mainnet') {
   const path = process.env.ANCHOR_KEYPAIR ?? `${homedir()}/.config/docket/anchor.json`;
   payer = await loadKeypair(path);
   if (!payer) {
-    console.error(`BLOCKED-HUMAN anchor: no keypair at ${path} (HUMAN-TODO 7). ANCHOR=off.`);
+    console.error(`BLOCKED-HUMAN anchor: no keypair at ${path}. ANCHOR=off.`);
     process.exit(2);
   }
 } else {

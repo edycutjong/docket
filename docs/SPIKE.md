@@ -51,7 +51,7 @@ The burst method (`credits.json`: 20 calls between two `/key` reads, background 
 | `liquidity_events` answered HTTP 400 (untracked DEX) | −0.11, i.e. **not billed** |
 
 Read: **≈1 credit per call for every family**, and `pools/multi` is billed **per call, not per address** (the
-complexity.md §6 per-address risk does not occur). `src/lib/cg.ts` counts 1 per successful call and 1 per `/key`.
+the per-address risk does not occur). `src/lib/cg.ts` counts 1 per successful call and 1 per `/key`.
 
 **(c) Is `liquidity_events` allowed on this key?** Yes (HTTP 200 with rows).
 
@@ -82,7 +82,7 @@ the cursor until it reaches rows it has already seen.
 this host, although CORS headers were present. `solana-rpc.publicnode.com`: HTTP 200, served `getTransaction`
 server-side, CORS `access-control-allow-origin: *` with the preflight allowing `content-type`. **Docket uses
 publicnode for the server chain check and the browser `/verify` page.** A keyed fallback is only needed if publicnode
-throttles (HUMAN-TODO 14 stays open as a contingency).
+throttles (stays open as a contingency).
 
 **(j) Wallet balances.** For an arbitrary active wallet taken from an event's `tx_from_address`, the response returns
 `total_value_usd` and a `balances[]` list. Each entry has `address` (the mint), `symbol, decimals, balance_raw,
@@ -92,7 +92,7 @@ balance, price_usd, value_usd, total_reserve_in_usd`, so mint, amount and USD ar
 
 **(l) `tokens/{a}/pools` page 1.** For 10/10 sample mints, page 1 contained the universe pool, and every row carried
 `reserve_in_usd`. In 8/10 the highest-reserve pool was the first row; in 2/10 it was not. **Docket re-ranks by
-`reserve_in_usd` client-side**, as `spec.md` feature 8 already says.
+`reserve_in_usd` client-side**, as the pre-registered design already says.
 
 **(l2) Authorities.** Measured over the 38 pools of the *first* (pre-amendment, mixed-DEX) pick. The API returns the
 strings `"no"` / `"yes"` or `null`, never an address:
@@ -116,9 +116,9 @@ exactly **3 of the 35 tested: `pumpswap`, `meteora-damm-v2`, `meteora-dlmm-pro`*
 (jsonParsed, v0) contains the CoinGecko pool address in its account keys. Both mints appear. Exactly 2 token
 accounts owned by the pool changed balance. **Both `base_token_amount` and `quote_token_amount` match a token-balance
 delta of the right mint, to 1e-6 relative.** So the published grade can be `signature ✓ · time ✓ · amounts ✓` for
-PumpSwap events, and the amount-level chain check (build-plan rows 40–50) stays in scope. It is not dropped.
+PumpSwap events, and the amount-level chain check stays in scope. It is not dropped.
 
-## Universe amendment (the ONE pre-H2 change allowed by architecture.md)
+## Universe amendment (the ONE pre-H2 change allowed by the pre-registration)
 
 The registered filter (`config/universe.json`, committed before the first data call) asked for the first 50 distinct
 base mints from megafilter pages 1–3. The spike found two problems:
@@ -127,7 +127,7 @@ base mints from megafilter pages 1–3. The spike found two problems:
    produce a LIQ-1 filing.
 
 Amendment, dated in `config/universe.json` → `amendments`: `dexes=pumpswap,meteora-damm-v2,meteora-dlmm-pro`
-(build-plan P1a-0 (m) pre-specifies that only covered DEXes enter the filter), and pages continue (max 10) until 50
+(the pre-registered plan specifies that only covered DEXes enter the filter), and pages continue (max 10) until 50
 distinct base mints. Every other value is unchanged: the band, volume, holders and sort. Result: **50 pools, all
 PumpSwap** (sorted by 24 h tx count, so PumpSwap fills the top), reserves $21,214–$1,636,972.
 
@@ -136,7 +136,7 @@ PumpSwap** (sorted by 24 h tx count, so PumpSwap fills the top), reserves $21,21
 `rate.json`: across the 50 pools, liquidity events above the $1,000 floor numbered **6 in the trailing 6 h and 9 in
 the trailing 24 h**, all `remove`, spread over 6 pools. The pre-registered kill bar is ≥10 events *detected ≤5 min
 after onchain time* within 6 h. If the next 6 h look like the last 24, **the kill test is likely to fail**. It runs as
-registered anyway; no value was tuned to this number. The widen-once option (HUMAN-TODO 15) is the human's call.
+registered anyway; no value was tuned to this number. The widen-once option is the human's call.
 
 ## Spike cost
 

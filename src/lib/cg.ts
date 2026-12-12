@@ -65,7 +65,7 @@ export interface CgOptions {
   db?: DB;
   /** Hard cap on Docket's own credits per UTC day (worker: 23_000). */
   dailyCap?: number;
-  /** Docket's own monthly sub-cap of the shared key (complexity.md: 160_000). */
+  /** Docket's own monthly sub-cap of the shared key (160_000). */
   monthlyCap?: number;
   /** Minimum spacing between calls in ms (shared 500 rpm key → Docket keeps ≤ 120 rpm). */
   minGapMs?: number;
@@ -106,7 +106,7 @@ export class Cg {
 
   /**
    * A view of this client for interactive callers (web admissions): same spacing, backoff and ledger, but the daily cap is
-   * the FULL cap — i.e. it may use the ring-fenced share the worker's own cap leaves free (a2a r03 P1-1).
+   * the FULL cap — i.e. it may use the ring-fenced share the worker's own cap leaves free (review r03 P1-1).
    */
   interactive(fullCap: number): Cg {
     return new Proxy(this, { get: (t, p, r) => (p === 'dailyCap' ? fullCap : Reflect.get(t, p, r)) });
@@ -138,7 +138,7 @@ export class Cg {
     if (credits > 0 && this.creditsThisMonth() + credits > this.monthlyCap) {
       throw new CreditCapError(`monthly sub-cap ${this.monthlyCap} reached (family ${family})`);
     }
-    // a2a r03: reserve the next slot BEFORE awaiting, so two concurrent callers (the loop and the filer) cannot both read
+    // review r03: reserve the next slot BEFORE awaiting, so two concurrent callers (the loop and the filer) cannot both read
     // the same `last` and fire together; after a 429/5xx every caller also waits out the backoff (shared key, 4 entries)
     const slot = Math.max(Date.now(), this.last + this.minGapMs, this.blockedUntil);
     this.last = slot;
@@ -169,7 +169,7 @@ export class Cg {
       }
     }
     const latencyMs = Math.round(performance.now() - t0);
-    // a2a r03 (P1-1): back off on 429 / 5xx — Retry-After if given, else 2 s doubling to 60 s; reset on success. Never retried
+    // review r03 (P1-1): back off on 429 / 5xx — Retry-After if given, else 2 s doubling to 60 s; reset on success. Never retried
     // here (maxRetries 0): the caller's next scheduled call simply waits, so a shared-key 429 cannot become a retry storm.
     if (status === 429 || status >= 500) {
       this.consecutiveFails++;

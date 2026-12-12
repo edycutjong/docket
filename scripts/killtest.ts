@@ -1,4 +1,4 @@
-// Day-0 kill test — the data-path half (build-plan row "Kill test", architecture.md Differ).
+// Day-0 kill test — the data-path half (pre-registered).
 // Independent of the Clerk/Drafter: a minimal Differ + events recorder watching the 50
 // pre-registered pools for 6 h at the SHIPPED cadence (60 s pools/multi snapshot → trigger
 // checks with +60/+120/+240 s rechecks, + a 15-min sweep of every pool), recording for each

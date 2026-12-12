@@ -152,7 +152,7 @@ const cases: Case[] = [
       const at = '2026-12-11T20:00:00Z';
       const p = (reserve: number, price: number): PoolSnap => ({ pool: POOL, reserve_in_usd: reserve, base_token_price_usd: price, at });
       const o = { liqEventUsd: FLOOR, cooldownS: 180, budgetLeft: 100 };
-      // a move of 0.6 x the floor (was a literal +$600 against the $1,000 floor; a2a r03 FOUND: the widen-once floor of $500
+      // a move of 0.6 x the floor (was a literal +$600 against the $1,000 floor; review r03 FOUND: the widen-once floor of $500
       // turned that into an above-floor move and E5 failed silently while the stored eval evidence still read 10/10)
       const t5 = triggers(new Map([[POOL, p(45_000, 1)]]), [p(45_000 + 0.6 * FLOOR, 1)], new Map(), Date.now(), o);
       // price falls 10 %: half the pool (base side) falls with it → −$2,250 of reserve, all explained by price

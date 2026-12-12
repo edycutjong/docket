@@ -130,7 +130,7 @@ and the credits spent). Developer-experience notes from the spike: [`docs/DX-REP
 | `pools/{pool}/liquidity_events` | the event rows a liquidity-event filing is made from (amounts, sender, tx, block time) |
 | `tokens/{mint}/info` | token labels in opening statements |
 | `tokens/{mint}/top_holders` | holder facts for opening statements |
-| `pools/{pool}/trades`, `wallets/{addr}/trades`, `wallets/{addr}/transfers` | Investigator follow-up tools, fenced by code to the event's pool/sender and window. Wired; wallet tools are covered by eval E8, pool trades have no test. **Not usefully exercised on this ledger**: 0 pool-trade calls, and all 9 wallet-trade calls got HTTP 400 because our request window reached into the future (fixed in code with a regression test, `followUpWindow` in `test/a2a-r03.test.ts`; the worker stopped before it could run the fix) |
+| `pools/{pool}/trades`, `wallets/{addr}/trades`, `wallets/{addr}/transfers` | Investigator follow-up tools, fenced by code to the event's pool/sender and window. Wired; wallet tools are covered by eval E8, pool trades have no test. **Not usefully exercised on this ledger**: 0 pool-trade calls, and all 9 wallet-trade calls got HTTP 400 because our request window reached into the future (fixed in code with a regression test, `followUpWindow` in `test/review-r03.test.ts`; the worker stopped before it could run the fix) |
 | `tokens/{mint}/pools` | admission check when a visitor pastes a mint |
 | `onchain/wallets/{addr}/balances` (no `networks/solana` segment) | `/my`: a pasted or connected wallet's long-tail holdings |
 | `megafilter`, `dexes` | one-off universe selection and DEX coverage discovery, run as scripts (`scripts/pick_universe.ts`, `scripts/spike_coverage.ts`), not by the worker |
@@ -201,7 +201,7 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`, except
 | Any Unicode digit in model prose is withheld | a model that writes "$196k" or "²" would put an untraceable number in a filing | [`test/clerk.test.ts:21`](test/clerk.test.ts) |
 | Misspelled and non-Latin number words are withheld, ordinary words are not | "two hundred" must not slip past a digit filter | [`test/clerk.test.ts:30`](test/clerk.test.ts), [`:34`](test/clerk.test.ts), [`:38`](test/clerk.test.ts) |
 | Direction, actor, safety, causal and state-change claims are checked against the facts | prose can be digit-free and still false ("liquidity was added" for a removal) | [`test/clerk.test.ts:113`](test/clerk.test.ts) |
-| A model sentence with no fact slot is withheld | a digit-free sentence can still assert something no call supports | [`test/a2a-r03.test.ts:82`](test/a2a-r03.test.ts) |
+| A model sentence with no fact slot is withheld | a digit-free sentence can still assert something no call supports | [`test/review-r03.test.ts:82`](test/review-r03.test.ts) |
 | Property: random digit-free templates never leave an unbound numeral | the gate is argued by property, not only by examples | [`test/clerk.test.ts:158`](test/clerk.test.ts) |
 | A fact bound to a tampered stored body is refused | the pointer is only worth something if the body hash is checked | [`test/clerk.test.ts:71`](test/clerk.test.ts) |
 | A changed body, figure or leaf fails the offline verifier | the verifier must fail when the record is wrong | [`test/p1d-verify-offline.test.ts:17`](test/p1d-verify-offline.test.ts) |
@@ -233,7 +233,7 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`, except
    the job errors (caught and logged) instead of recording the strike on `/withheld`. One live hit: `data/worker.log`
    2026-12-12T04:59:07Z. The fix is a schema migration on an append-only table; it was held while run 2 recorded and
    then the worker stopped.
-8. **Outside model review found real defects, kept as regressions** ([`test/a2a-r03.test.ts`](test/a2a-r03.test.ts)).
+8. **Outside model review found real defects, kept as regressions** ([`test/review-r03.test.ts`](test/review-r03.test.ts)).
    Held, not fixed, among others: credit accounting scoped to the interactive caller, negative latency clamping to 0 s on a clock
    behind chain time, schema migrations (`user_version`), and a null `trigger_id` on Drafter run records.
 9. **Wallet flow**: no run with a real Phantom/Solflare/Backpack extension is recorded; it is tested against a scripted stand-in.

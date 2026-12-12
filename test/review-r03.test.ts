@@ -1,4 +1,4 @@
-// a2a r03 (arch lens) regression tests: rounding floor, chain-check degradation, shared-key backoff.
+// review r03 (arch lens) regression tests: rounding floor, chain-check degradation, shared-key backoff.
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';

@@ -41,7 +41,7 @@ export async function anchorTick(db: DB, now = new Date(), log: (m: string) => v
   const todo = db.prepare(`SELECT * FROM anchors WHERE status IN ('pending','no_key','failed') ORDER BY hour_utc`).all() as { id: number; hour_utc: string; first_seq: number; last_seq: number; n_filings: number; root_hex: string; status: string }[];
   for (const a of todo) {
     // re-verify the root from the ledger before signing anything — with EXACTLY the set sealHour sealed: filings filed in
-    // that UTC hour AND inside its seq range (a2a r03 P1-5: a seq range alone could pull in another hour's filing after a
+    // that UTC hour AND inside its seq range (review r03 P1-5: a seq range alone could pull in another hour's filing after a
     // backward clock step; an hour alone could pull in a filing written into the hour after it was sealed)
     const rows = db.prepare(`SELECT filing_hash FROM filings WHERE substr(filed_at,1,13) = ? AND seq BETWEEN ? AND ? ORDER BY seq`).all(a.hour_utc, a.first_seq, a.last_seq) as { filing_hash: string }[];
     if (merkleRoot(rows.map((r) => r.filing_hash)) !== a.root_hex) {
@@ -51,7 +51,7 @@ export async function anchorTick(db: DB, now = new Date(), log: (m: string) => v
     }
     const memo = memoText({ kind: 'anchor', hourUtc: a.hour_utc, firstSeq: a.first_seq, lastSeq: a.last_seq, n: a.n_filings, rootHex: a.root_hex });
     try {
-      // a2a r03 (P1-5): a send that threw may still have landed — adopt it from the fee wallet's history, never post twice
+      // review r03 (P1-5): a send that threw may still have landed — adopt it from the fee wallet's history, never post twice
       if (a.status === 'failed') {
         const found = await findPosted(conn, kp, memo);
         if (found) {
@@ -80,7 +80,7 @@ export async function findPosted(conn: Connection, kp: Keypair, memo: string): P
 }
 
 /** Liveness heartbeat (PROOF.md: "at most every 6 h"): when no root anchor or heartbeat has been confirmed for 6 h — a quiet
- *  ledger — post `docket:v1|hb|<hour>|n=0|sha256("")`. Memo-only, from the human-funded fee wallet (a2a r03 P1-5). */
+ *  ledger — post `docket:v1|hb|<hour>|n=0|sha256("")`. Memo-only, from the human-funded fee wallet (review r03 P1-5). */
 export const HEARTBEAT_S = 6 * 3600;
 async function heartbeatIfQuiet(db: DB, conn: Connection, kp: Keypair, now: Date, log: (m: string) => void) {
   const lastRoot = (db.prepare(`SELECT MAX(block_time) t FROM anchors WHERE status='confirmed'`).get() as { t: string | null }).t;

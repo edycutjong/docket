@@ -136,7 +136,7 @@ export function verifyFact(db: DB, f: Fact, all: Map<string, Fact>): string | nu
     if (f.type === 'cg' || f.type === 'chain') {
       const again = sourcedFact(db, { id: f.id, type: f.type, call_id: f.call_id!, pointer: f.pointer!, fmt: f.fmt });
       if (again.body_sha256 !== f.body_sha256) return `${f.id}: body sha256 differs`;
-      if (again.raw !== f.raw) return `${f.id}: raw value differs from its stored body`; // a2a r03 (Kimi P1.1): not just the rounding
+      if (again.raw !== f.raw) return `${f.id}: raw value differs from its stored body`; // review r03 (Kimi P1.1): not just the rounding
       if (again.formatted !== f.formatted) return `${f.id}: value differs (${again.formatted} ≠ ${f.formatted})`;
       return null;
     }
@@ -151,7 +151,7 @@ export function verifyFact(db: DB, f: Fact, all: Map<string, Fact>): string | nu
       if (!f.call_id) return null; // fallback label (short mint) carries no call
       const b = loadBody(db, f.call_id);
       if (b.sha256 !== f.body_sha256) return `${f.id}: body sha256 differs`;
-      // a2a r03 (P1-6): token spans are exempt from the numeral audit, so they are re-derived here — the pointer must still
+      // review r03 (P1-6): token spans are exempt from the numeral audit, so they are re-derived here — the pointer must still
       // resolve to the raw text, and the shown text may carry no numeral (no exempt digit can ride inside a quoted name)
       const at = getPointer(b.body, f.pointer!);
       if (typeof at !== 'string' || at.trim() !== f.raw) return `${f.id}: token text differs from its stored body`;

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Launch the Docket worker detached on this machine (used while no host is confirmed — HUMAN-TODO 6), under a
+# Launch the Docket worker detached on this machine (used while no host is confirmed), under a
 # restart loop (the Mac stand-in for systemd Restart=always). Keys come from ~/.config/{coingecko,docket} at launch.
 # Stop: scripts/worker-stop.sh. On a VPS use deploy/docket-worker.service instead.
 set -e

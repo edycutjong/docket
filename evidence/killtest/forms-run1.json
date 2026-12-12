@@ -1,5 +1,5 @@
 {
-  "_comment": "Pre-registered 2026-12-12 before the first data call (architecture.md 'Pre-registered values'). Constants, printed on /integrations/verify; never tuned silently after the kill test — any change is dated here.",
+  "_comment": "Pre-registered 2026-12-12 before the first data call (the pre-registration). Constants, printed on /integrations/verify; never tuned silently after the kill test — any change is dated here.",
   "registered_at": "2026-12-12T03:00:00+07:00",
   "cadence": { "snapshot_s": 60, "sweep_min": 15, "recheck_lag_s": [60, 120, 240] },
   "LIQ-1": {
@@ -17,6 +17,6 @@
     "pass_events": 10,
     "pass_latency_s": 300,
     "branch_c_reading": "amended",
-    "branch_c_note": "if CoinGecko + RPC give no event time (spike item g → branch c), the onchain-time clause becomes appearance-to-filing ≤ 5 min, printed as an amendment (HUMAN-TODO 22 default)"
+    "branch_c_note": "if CoinGecko + RPC give no event time (spike item g → branch c), the onchain-time clause becomes appearance-to-filing ≤ 5 min, printed as an amendment (default)"
   }
 }

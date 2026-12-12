@@ -34,7 +34,7 @@ export const ONCHAIN_CACHE_S = 10;
  * The stored universe snapshots that bracket a block time FOR THIS POOL: the last one before it and the first one
  * after it that actually contain the pool, each at most `maxGapS` from the block time. A snapshot further away is
  * stale for "reserve before/after" (the worker was down, or the pool was not in the universe yet) and is not cited —
- * the filing then carries no reserve or share fact rather than a misleading one. (a2a r03 FOUND: the old query took
+ * the filing then carries no reserve or share fact rather than a misleading one. (review r03 FOUND: the old query took
  * the single nearest universe snapshot; when it did not contain the pool, six live LIQ-1 filings rendered the DEX as
  * "unknown" and lost their reserve facts; after a worker gap the "before" reserve could be an hour old.)
  * `nearest` = the newest stored snapshot that contains the pool at all — cited only for immutable attributes (DEX id).
@@ -51,7 +51,7 @@ export function snapshotsAround(db: DB, pool: string, eventTime: string, maxGapS
   };
   const q = (sql: string, ...args: string[]) => db.prepare(sql).all(...args) as { call_id: string }[];
   const before = first(q(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at < ? AND taken_at >= ? ORDER BY taken_at DESC LIMIT 30`, iso(t), iso(t - maxGapS * 1000)));
-  // "after" must be fetched at least one edge-cache TTL after the block time, or it can be a cached PRE-event body (a2a r03 P1-7)
+  // "after" must be fetched at least one edge-cache TTL after the block time, or it can be a cached PRE-event body (review r03 P1-7)
   const after = first(q(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at > ? AND taken_at <= ? ORDER BY taken_at ASC LIMIT 30`, iso(t + cacheS * 1000), iso(t + maxGapS * 1000)));
   const nearest = before ?? after ?? first(q(`SELECT call_id FROM snapshots WHERE kind='pools_multi' ORDER BY taken_at DESC LIMIT 5`));
   return { before, after, nearest };
@@ -86,7 +86,7 @@ export async function chainCheck(db: DB, txHash: string, cgBlockTime: string, am
 
 /** Build the chain facts + line from a STORED getTransaction response (live, or a recorded one in evals). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-/** OPEN-0 event-history sentences, one per observed coverage (a2a r03 P0-2) — exported so CI gates them. */
+/** OPEN-0 event-history sentences, one per observed coverage (review r03 P0-2) — exported so CI gates them. */
 export const COVERAGE_SENTENCE = {
   failed: `The liquidity events call for this pool failed, so no event history is stated; the call is stored.`,
   list_end: `CoinGecko returned {{fact:bf_rows}} liquidity events at or above {{fact:floor}} for this pool, all from the last day, with no further page; it does not state how far back its event list reaches, so this is not stated as a full-day count.`,
@@ -173,7 +173,7 @@ export function chainFromStored(db: DB, r: { id: string; ok: boolean; body: any 
   if (!r.body?.result) return { facts: [], line: 'Solana check: the signature was not found on the public RPC.', check: JSON.stringify({ status: 'not_found', call_id: r.id }) };
   const slot = sourcedFact(db, { id: 'chain_slot', type: 'chain', call_id: r.id, pointer: '/result/slot', fmt: 'int', label: 'slot (Solana RPC)' });
   const errd0 = r.body.result.meta?.err != null;
-  // a2a r03 (P0-3): the RPC may return a null blockTime — the filing then states the slot only instead of throwing
+  // review r03 (P0-3): the RPC may return a null blockTime — the filing then states the slot only instead of throwing
   if (r.body.result.blockTime == null) return { facts: [slot], line: `Solana check: the signature is confirmed at slot {{fact:chain_slot}}; the RPC returned no block time to compare with CoinGecko's${errd0 ? '; the transaction itself reports an error' : ''}.`, check: JSON.stringify({ status: errd0 ? 'tx_error' : 'no_block_time', call_id: r.id }) };
   const bt = sourcedFact(db, { id: 'chain_time', type: 'chain', call_id: r.id, pointer: '/result/blockTime', fmt: 'utc', label: 'block time (Solana RPC)' });
   const match = Number(r.body.result.blockTime) * 1000 === Date.parse(cgBlockTime);
@@ -217,7 +217,7 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
     cg('event_time', 'block_timestamp', 'utc', 'block time (CoinGecko)'),
     cg('tx', 'tx_hash', 'sig_short', 'transaction signature'),
   ];
-  // a2a r03 (P0-3): a null token amount drops that clause; it no longer aborts the filing (and loses the event)
+  // review r03 (P0-3): a null token amount drops that clause; it no longer aborts the filing (and loses the event)
   for (const [id, field, label] of [['base_amount', 'base_token_amount', 'base token amount'], ['quote_amount', 'quote_token_amount', 'quote token amount']] as const) {
     if (at[field] != null) facts.push(cg(id, field, 'amount', label));
   }
@@ -249,7 +249,7 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
   }
   if (a.verified.proposed && a.verified.proposed !== a.verified.label) facts.push(idFact('proposed_label', a.verified.proposed, 'id', 'label proposed by the Investigator'));
   if (a.verified.evidence_call_id) facts.push(idFact('label_call', a.verified.evidence_call_id, 'id', 'call that verified the label'));
-  // a2a r03 (Kimi P1.1): the row that verifies the label is itself cited by pointer, so the generic verifier re-checks it
+  // review r03 (Kimi P1.1): the row that verifies the label is itself cited by pointer, so the generic verifier re-checks it
   const ep = a.verified.evidence_pointer;
   if (a.verified.evidence_call_id && ep) {
     const ev = (id: string, ptr: string, fmt: Parameters<typeof sourcedFact>[1]['fmt'], label: string) => {
@@ -380,7 +380,7 @@ export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { f
   }
   if (a.topHoldersCall) {
     const b = loadBody(db, a.topHoldersCall).body as { data?: { attributes?: { holders?: { label?: string | null; percentage?: string | number | null }[] } } };
-    // a2a r03 (P1-7): "largest" is computed (max percentage among unlabelled rows), not assumed from the list order
+    // review r03 (P1-7): "largest" is computed (max percentage among unlabelled rows), not assumed from the list order
     let i = -1;
     (b.data?.attributes?.holders ?? []).forEach((h, k, all) => {
       if (h.label == null && h.percentage != null && Number.isFinite(Number(h.percentage)) && (i < 0 || Number(h.percentage) > Number(all[i]!.percentage))) i = k;
@@ -401,7 +401,7 @@ export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { f
   });
   facts.push(idFact('form', 'OPEN-0', 'id', 'form'), idFact('pool', a.pool, 'mint_short', 'pool address'), idFact('mint', a.mint, 'mint_short', 'token mint'));
 
-  // a2a r03 (P1-7): the state of record carries its as-of time (the pools/multi snapshot's fetch time), not just its values
+  // review r03 (P1-7): the state of record carries its as-of time (the pools/multi snapshot's fetch time), not just its values
   const t: string[] = [has('as_of') ? 'State of record at entry, as CoinGecko returned it at {{fact:as_of}}:' : 'State of record at entry, as CoinGecko returned it:'];
   t.push(`the pool on {{fact:dex}} holds a reserve of {{fact:reserve}}, the token price is {{fact:price}}${has('vol_day') ? ' and volume over the last day is {{fact:vol_day}}' : ''}.`);
   if (has('created')) t.push('The pool was created at {{fact:created}}.');

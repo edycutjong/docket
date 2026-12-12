@@ -34,7 +34,7 @@ const priorityOpen0: string[] = [];
 const DATA = process.env.DOCKET_DATA ?? 'data';
 mkdirSync(DATA, { recursive: true });
 const db = openDb(process.env.DOCKET_DB ?? `${DATA}/docket.db`);
-// a2a r03 (P1-1): 500 ms spacing = ≤ 120 rpm, the share this entry keeps of the 500 rpm key the builder's 4 entries share;
+// review r03 (P1-1): 500 ms spacing = ≤ 120 rpm, the share this entry keeps of the 500 rpm key the builder's 4 entries share;
 // the worker cap leaves the interactive ringfence (forms.json) free for the web UI's admissions.
 const WORKER_CAP: number = forms.credits.worker_daily_cap - forms.credits.interactive_ringfence_daily;
 const cg = new Cg({ apiKey: loadApiKey(), db, dailyCap: WORKER_CAP, minGapMs: 500 });
@@ -109,7 +109,7 @@ function snapOf(data: Json[], at: string): { idx: Map<string, number>; next: Poo
   return { idx, next };
 }
 
-/** a2a r03 (P1-2): after a restart the reserve-move trigger is not blind — `prev` and the per-pool snapshot refs come back
+/** review r03 (P1-2): after a restart the reserve-move trigger is not blind — `prev` and the per-pool snapshot refs come back
  *  from the newest stored snapshots if they are fresh (≤ SNAP_STALE_S); an older one would compare against stale reserves. */
 function rehydrate() {
   const rows = db.prepare(`SELECT call_id, taken_at FROM snapshots WHERE kind='pools_multi' AND taken_at >= ? ORDER BY taken_at DESC LIMIT 12`).all(new Date(Date.now() - SNAP_STALE_S * 1000).toISOString()) as { call_id: string; taken_at: string }[];
@@ -167,11 +167,11 @@ async function snapshot() {
 }
 
 /** liquidity_events walk with the floor (events.ts); new filable rows are queued for filing. */
-/** Returns the number of filable events found, or null when the call FAILED (a2a r03: a failed call is not "no event"). */
+/** Returns the number of filable events found, or null when the call FAILED (review r03: a failed call is not "no event"). */
 async function checkPool(pool: string, via: string): Promise<number | null> {
   const w = await walkEvents(cg, db, pool, { floor: FLOOR, epochMs: EPOCH_MS, via });
   if (w.ok && status.state === 'degraded' && status.reason.startsWith('liquidity_events')) setStatus('ok');
-  // rows read on pages BEFORE a failed page are already in events_seen — they are queued now, not dropped (a2a r03, Kimi P0.2)
+  // rows read on pages BEFORE a failed page are already in events_seen — they are queued now, not dropped (review r03, Kimi P0.2)
   let found = 0;
   for (const r of w.rows) {
     if (!r.filable) continue;
@@ -190,7 +190,7 @@ async function checkPool(pool: string, via: string): Promise<number | null> {
 /** Diagnostic (never files, never counts): page 1 WITHOUT the floor — "N rows under the floor" vs "no event row". */
 async function diagProbe(pool: string, sinceMs: number) {
   if (!budget.take(Date.now())) {
-    counters.diag_skipped++; // a2a r03 (P1-4): counted, and the skip leaves a check row
+    counters.diag_skipped++; // review r03 (P1-4): counted, and the skip leaves a check row
     db.prepare(`INSERT INTO checks (pool, at, via, result, n_rows, call_ids, note) VALUES (?,?,?,?,?,?,?)`).run(pool, new Date().toISOString(), 'diag', 'skipped_budget', 0, null, 'diagnostic probe skipped: paced trigger budget exhausted');
     return;
   }
@@ -200,12 +200,12 @@ async function diagProbe(pool: string, sinceMs: number) {
   db.prepare(`INSERT INTO checks (pool, at, via, result, n_rows, call_ids, note) VALUES (?,?,?,?,?,?,?)`).run(pool, new Date().toISOString(), 'diag', r.ok ? c.result : `http_${r.status}`, c.n, JSON.stringify([r.id]), c.note);
 }
 
-// a2a r03 (P0-1): the filing queue is RAM, so every observed event is also reconciled from the DB — at boot and every
+// review r03 (P0-1): the filing queue is RAM, so every observed event is also reconciled from the DB — at boot and every
 // RECONCILE_S — until it is filed, skipped for a stated reason, or given up after LIQ1_MAX_ERRORS with a visible check row.
 const LIQ1_MAX_ERRORS = 3;
 const RECONCILE_S = 300;
 const queuedLiq1 = new Set<string>();
-// a2a r03 (P1-11): model spend is bounded per UTC day by the tokens agent_runs already records; past the cap the Clerk files
+// review r03 (P1-11): model spend is bounded per UTC day by the tokens agent_runs already records; past the cap the Clerk files
 // on the deterministic path (no Investigator) with template text — visible in the heartbeat, never silent
 const LLM_DAILY_TOKENS = 2_000_000;
 const llmTokensToday = () => (db.prepare(`SELECT COALESCE(SUM(COALESCE(tokens_in,0) + COALESCE(tokens_out,0)),0) n FROM agent_runs WHERE started_at >= ?`).get(new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z') as { n: number }).n;
@@ -250,7 +250,7 @@ function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string
   filingQueue.push(async () => {
    let retrying = false;
    try {
-    // idempotency BEFORE any paid work (Investigator, RPC): a filed event is never investigated twice (a2a r03 P1-11)
+    // idempotency BEFORE any paid work (Investigator, RPC): a filed event is never investigated twice (review r03 P1-11)
     if (db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(key)) return;
     // an event for a token with no opening statement yet: open it first (OPEN-0 jumps the queue)
     if (!db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${mint}`)) await open0(pool).catch((e) => log(`OPEN-0 pre-open failed ${String(e).slice(0, 120)}`));
@@ -274,7 +274,7 @@ function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string
       verified: { label: verified.label, proposed: proposed as never, evidence_call_id: verified.evidence_call_id, evidence_pointer: verified.evidence_pointer ?? null },
       readd: READD, investigatorCalls: invCalls, detected_at: detectedAt, trigger_id: triggerId,
     });
-    // a2a r03 (P0-3): a transaction that FAILED onchain moved no liquidity — no "Liquidity removed/added" claim is filed;
+    // review r03 (P0-3): a transaction that FAILED onchain moved no liquidity — no "Liquidity removed/added" claim is filed;
     // the event leaves an unfiled check row with the stored RPC call instead
     const chk = JSON.parse(input.chain_check ?? '{}') as { status?: string; call_id?: string };
     if (chk.status === 'tx_error') {
@@ -318,7 +318,7 @@ async function open0(pool: string) {
   if (db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${mint}`)) return;
   const ref = snapRef.get(pool);
   if (!ref) return;
-  // a2a r03 (Kimi P1.3): OPEN-0 is filed once per mint, so it is never spent on a stale snapshot or on failed inputs —
+  // review r03 (Kimi P1.3): OPEN-0 is filed once per mint, so it is never spent on a stale snapshot or on failed inputs —
   // it waits (per-mint cooldown) and is retried instead
   if (Date.now() - Date.parse(ref.at) > SNAP_STALE_S * 1000) return;
   if (Date.now() < (open0Cooldown.get(mint) ?? 0)) return;
@@ -336,7 +336,7 @@ async function open0(pool: string) {
   const ids: string[] = [];
   let cursor: string | undefined;
   let oldest = Date.now();
-  // a2a r03 (P0-2): what the walk OBSERVED decides the coverage sentence — `bracketed` = a row older than 24 h was seen;
+  // review r03 (P0-2): what the walk OBSERVED decides the coverage sentence — `bracketed` = a row older than 24 h was seen;
   // `listEnd` = CoinGecko had no next page (its history depth is not documented, so that is NOT 24 h of coverage)
   let coverage: 'bracketed' | 'observed' | 'list_end' | 'failed' = 'observed';
   for (let page = 0; page < 5; page++) {
@@ -439,7 +439,7 @@ async function main() {
   let nextHb = 0;
   let nextAnchor = Date.now() + 10_000;
   const sweepGap = (SWEEP_MIN * 60_000) / pools.length;
-  // a2a r03 (P1-9): each stage fails on its own — a credit-cap or sweep error no longer skips filing and anchoring
+  // review r03 (P1-9): each stage fails on its own — a credit-cap or sweep error no longer skips filing and anchoring
   const stage = async (name: string, fn: () => Promise<unknown> | unknown) => {
     try {
       await fn();
@@ -486,7 +486,7 @@ async function main() {
         }
         return true;
       })) {
-        // a2a r03 (P1-4): a due recheck the paced budget cannot afford now is DEFERRED 30 s, never dropped
+        // review r03 (P1-4): a due recheck the paced budget cannot afford now is DEFERRED 30 s, never dropped
         if (!budget.take(Date.now())) {
           counters.recheck_deferred++;
           rechecks.push({ ...rc, due: Date.now() + 30_000 });

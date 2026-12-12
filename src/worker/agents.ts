@@ -125,7 +125,7 @@ export function project(name: string, r: CallResult | { id: string; body: Json; 
   if (!r.ok) return { call_id: r.id, status: r.status, error: true };
   switch (name) {
     case 'pool_liquidity_events':
-      // a2a r03: holder labels reach the model only as short letter-only text (no markup, digits or instructions-length strings)
+      // review r03: holder labels reach the model only as short letter-only text (no markup, digits or instructions-length strings)
       return { call_id: r.id, rows: (b?.data ?? []).slice(0, 20).map((d: Json) => ({ kind: d.attributes.kind, usd: Math.round(Number(d.attributes.volume_in_usd)), time: d.attributes.block_timestamp, from: d.attributes.tx_from_address })) };
     case 'pool_trades':
       return { call_id: r.id, rows: (b?.data ?? []).slice(0, 20).map((d: Json) => ({ kind: d.attributes.kind, usd: Math.round(Number(d.attributes.volume_in_usd)), time: d.attributes.block_timestamp, from: d.attributes.tx_from_address })) };

@@ -1,4 +1,4 @@
-# Caddy terminates TLS and forwards to the web UI. Replace the hostname (the human's domain — HUMAN-TODO 6).
+# Caddy terminates TLS and forwards to the web UI. Replace the hostname (your domain).
 docket.example.com {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:3103

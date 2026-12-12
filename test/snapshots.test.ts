@@ -1,4 +1,4 @@
-// a2a r03 FOUND: reserve before/after must come from a snapshot that CONTAINS the pool and is not stale.
+// review r03 FOUND: reserve before/after must come from a snapshot that CONTAINS the pool and is not stale.
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
@@ -44,7 +44,7 @@ import { claimFor, claimLint } from '../src/worker/claims.js';
 import { noNumerals } from '../src/worker/numwords.js';
 import { COVERAGE_SENTENCE } from '../src/worker/forms.js';
 
-describe('a2a r03 static Clerk sentences pass their own gates', () => {
+describe('review r03 static Clerk sentences pass their own gates', () => {
   it('OPEN-0 coverage sentences: no numerals, no claim-lint hit', () => {
     for (const s of Object.values(COVERAGE_SENTENCE)) {
       expect(noNumerals(literalOf(s)), s).toBeNull();
@@ -53,7 +53,7 @@ describe('a2a r03 static Clerk sentences pass their own gates', () => {
   });
 });
 
-describe('snapshotsAround: the edge cache (a2a r03 P1-7)', () => {
+describe('snapshotsAround: the edge cache (review r03 P1-7)', () => {
   it('does not take an "after" snapshot fetched inside the cache TTL of the block time', () => {
     const db = openDb(':memory:');
     snap(db, 'b', '2026-12-12T00:00:00.000Z', ['A']);

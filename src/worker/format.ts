@@ -89,7 +89,7 @@ export function format(fmt: Fmt, raw: unknown): string {
     case 'pct':
       return `${roundHalfUp(raw as string, 1)}%`;
     case 'pct_nz': {
-      // a2a r03 (P1-8): a nonzero share that rounds to 0.0% reads as "none" — it renders "under 0.1%" instead.
+      // review r03 (P1-8): a nonzero share that rounds to 0.0% reads as "none" — it renders "under 0.1%" instead.
       // A new format id (not a change to 'pct') so every filing already on the ledger re-verifies byte-for-byte.
       const r = roundHalfUp(raw as string, 1);
       const s = plainDecimal(raw as string);

@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS events_seen (event_id TEXT PRIMARY KEY, pool TEXT NOT
 CREATE TABLE IF NOT EXISTS checks (id INTEGER PRIMARY KEY, pool TEXT, at TEXT, via TEXT, result TEXT, n_rows INTEGER, call_ids TEXT, note TEXT);
 CREATE TABLE IF NOT EXISTS sanitised (id INTEGER PRIMARY KEY, mint TEXT, field TEXT, why TEXT, call_id TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, at TEXT);
--- a2a r03: every LIQ-1 filing attempt that did not file (error / deferred at the credit cap / skipped / given up), so an
+-- review r03: every LIQ-1 filing attempt that did not file (error / deferred at the credit cap / skipped / given up), so an
 -- observed event is retried from the DB after a crash or restart and never vanishes without a trace
 CREATE TABLE IF NOT EXISTS liq1_attempts (id INTEGER PRIMARY KEY, key TEXT NOT NULL, at TEXT NOT NULL, outcome TEXT NOT NULL, note TEXT);
 CREATE INDEX IF NOT EXISTS liq1_attempts_key ON liq1_attempts (key);
@@ -80,7 +80,7 @@ export function openDb(path: string): DB {
   const db = new Database(path);
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
-  // a2a r03: a second process (status/proof scripts now, the web UI next) must wait for the lock, not fail with SQLITE_BUSY
+  // review r03: a second process (status/proof scripts now, the web UI next) must wait for the lock, not fail with SQLITE_BUSY
   db.pragma('busy_timeout = 5000');
   db.exec(SCHEMA);
   db.exec(appendOnlyTriggers());

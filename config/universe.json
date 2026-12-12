@@ -1,5 +1,5 @@
 {
-  "_comment": "Pre-registered 2026-12-12 before the first data call (architecture.md 'Pre-registered values'). The spike may change these ONCE before H2 with the reason in docs/SPIKE.md; any later change is dated here and the kill test is never re-scored with tuned values.",
+  "_comment": "Pre-registered 2026-12-12 before the first data call (the pre-registration). The spike may change these ONCE before H2 with the reason in docs/SPIKE.md; any later change is dated here and the kill test is never re-scored with tuned values.",
   "registered_at": "2026-12-12T03:00:00+07:00",
   "megafilter": {
     "networks": "solana",
@@ -49,12 +49,12 @@
     {
       "at": "2026-12-12T03:40+07:00 (before H2, before the kill test, the ONE allowed spike change)",
       "change": "added dexes=pumpswap,meteora-damm-v2,meteora-dlmm-pro; pages 1-3 -> 1..10, stop at 50 distinct base mints",
-      "reason": "spike (m): liquidity_events returns HTTP 400 \"Liquidity events are not tracked for this network or DEX\" on 32 of the 35 testable Solana DEXes (5 of 40 had no pool to test; evidence/spike/coverage.json); only these 3 return rows. build-plan P1a-0 (m) pre-specifies that only covered DEXes enter the dexes filter. Pages 1-3 yielded 60 rows -> 38 distinct non-SOL base mints, short of the pre-registered 50."
+      "reason": "spike (m): liquidity_events returns HTTP 400 \"Liquidity events are not tracked for this network or DEX\" on 32 of the 35 testable Solana DEXes (5 of 40 had no pool to test; evidence/spike/coverage.json); only these 3 return rows. the pre-registered plan specifies that only covered DEXes enter the dexes filter. Pages 1-3 yielded 60 rows -> 38 distinct non-SOL base mints, short of the pre-registered 50."
     },
     {
       "at": "2026-12-12T10:35+07:00 (after the run-1 kill verdict; human override)",
       "change": "widen-once: reserve band 20K–2M -> 10K–5M USD; dexes unchanged (the 3 DEXes with liquidity_events coverage); universe re-picked",
-      "reason": "HUMAN-TODO 15/26: the human chose the PRE-REGISTERED widen-once retry after run 1 failed (docs/KILLTEST.md). Run 1 config preserved in evidence/killtest/universe-run1.json; run 1 stays published as a FAIL."
+      "reason": "the owner chose the PRE-REGISTERED widen-once retry after run 1 failed (docs/KILLTEST.md). Run 1 config preserved in evidence/killtest/universe-run1.json; run 1 stays published as a FAIL."
     }
   ],
   "picked_at": "2026-12-12T03:30:34.074Z",

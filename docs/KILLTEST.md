@@ -50,7 +50,7 @@ The drop itself was left to the human.
   `volume_in_usd_greater_than=1000` (the filing floor), so every counted event could be filed. Rows with onchain time
   before the window starts are excluded.
 - **Fail** = docket is dropped (rule 12 path). A widen-once retry (wider band, $500 floor) happens only if the human
-  says yes (HUMAN-TODO 15). The default without a yes is no retry.
+  says yes. The default without a yes is no retry.
 - **Event time:** branch (a). CoinGecko `block_timestamp` was RPC-verified in the spike (`docs/SPIKE.md` (g)), so
   the strict onchain-time reading applies. No amendment.
 - **Credits:** Docket's own count through `src/lib/cg.ts`, about 1 credit per call (`docs/SPIKE.md` (b)). The

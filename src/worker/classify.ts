@@ -22,7 +22,7 @@ export interface Verified {
   label: Label;
   proposed: Label;
   evidence_call_id: string | null;
-  /** a2a r03 (Kimi P1.1): JSON pointer to the exact row in the evidence body that verifies the label */
+  /** review r03 (Kimi P1.1): JSON pointer to the exact row in the evidence body that verifies the label */
   evidence_pointer?: string | null;
   why: string;
 }

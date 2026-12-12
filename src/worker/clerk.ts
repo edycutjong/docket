@@ -56,7 +56,7 @@ export function gateTemplate(tpl: unknown, o: { declared: Set<string>; absent?: 
     const c = claimLint(lit, o.claim);
     if (c) return c;
   }
-  // a2a r03 (Kimi P0.1): model text may not carry a free-floating sentence — every sentence must cite at least one fact
+  // review r03 (Kimi P0.1): model text may not carry a free-floating sentence — every sentence must cite at least one fact
   // slot, so a qualitative claim ("The pool is empty.") cannot stand on its own. (Measured on the ledger: 7 of 238 filed
   // model sentences had no slot, all disclaimers the prompt already forbids.) Clerk-authored template text is exempt.
   if (o.anchored) {
@@ -204,7 +204,7 @@ export function fileNow(db: DB, input: FilingInput, context: string, drafterName
     if (db.prepare(`SELECT 1 FROM filing_keys WHERE key = ?`).get(input.idem_key)) return null;
     const seq = ((db.prepare(`SELECT COALESCE(MAX(seq),0) AS m FROM filings`).get() as { m: number }).m ?? 0) + 1;
     const filedAt = now().toISOString();
-    const no = `DKT-${filedAt.slice(0, 4)}-${String(seq).padStart(6, '0')}`; // year of filing (a2a r03 P2: was a literal 2026)
+    const no = `DKT-${filedAt.slice(0, 4)}-${String(seq).padStart(6, '0')}`; // year of filing (review r03 P2: was a literal 2026)
     const facts = new Map(input.facts.map((f) => [f.id, f]));
     facts.set('filed_at', clockFact('filed_at', filedAt, 'filed at'));
     let lateBy: number | null = null;
