@@ -83,6 +83,13 @@ export class Cg {
   private monthlyCap: number;
   private minGapMs: number;
   private last = 0;
+  /** no call starts before this instant (set by 429 / 5xx backoff) */
+  private blockedUntil = 0;
+  /** when the next call may start (spacing + backoff) — for tests and the heartbeat */
+  get nextSlotAt(): number {
+    return Math.max(this.last + this.minGapMs, this.blockedUntil);
+  }
+  private consecutiveFails = 0;
   private onCall?: (r: CallResult) => void;
   /** in-process counters (also persisted per call in `calls.credits`) */
   readonly counts: Record<string, { calls: number; credits: number }> = {};
@@ -123,9 +130,12 @@ export class Cg {
     if (credits > 0 && this.creditsThisMonth() + credits > this.monthlyCap) {
       throw new CreditCapError(`monthly sub-cap ${this.monthlyCap} reached (family ${family})`);
     }
-    const wait = this.last + this.minGapMs - Date.now();
+    // a2a r03: reserve the next slot BEFORE awaiting, so two concurrent callers (the loop and the filer) cannot both read
+    // the same `last` and fire together; after a 429/5xx every caller also waits out the backoff (shared key, 4 entries)
+    const slot = Math.max(Date.now(), this.last + this.minGapMs, this.blockedUntil);
+    this.last = slot;
+    const wait = slot - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    this.last = Date.now();
 
     const t0 = performance.now();
     let status: number;
@@ -138,17 +148,27 @@ export class Cg {
       url = new URL(res.url);
       rawText = await res.text();
       res.headers.forEach((v, k) => {
-        if (/^(cache-control|age|date|etag|expires|last-modified|x-ratelimit|cf-cache-status|x-cache)/i.test(k)) headers[k] = v;
+        if (/^(cache-control|age|date|etag|expires|last-modified|retry-after|x-ratelimit|cf-cache-status|x-cache)/i.test(k)) headers[k] = v;
       });
     } catch (e) {
       if (e instanceof APIError && typeof e.status === 'number') {
         status = e.status;
         rawText = JSON.stringify(e.error ?? { message: e.message });
+        const ra = (e as unknown as { headers?: { get?(k: string): string | null } }).headers?.get?.('retry-after');
+        if (ra) headers['retry-after'] = ra;
       } else {
         throw e;
       }
     }
     const latencyMs = Math.round(performance.now() - t0);
+    // a2a r03 (P1-1): back off on 429 / 5xx — Retry-After if given, else 2 s doubling to 60 s; reset on success. Never retried
+    // here (maxRetries 0): the caller's next scheduled call simply waits, so a shared-key 429 cannot become a retry storm.
+    if (status === 429 || status >= 500) {
+      this.consecutiveFails++;
+      const raS = Number(headers['retry-after']);
+      const ms = Number.isFinite(raS) && raS > 0 ? Math.min(raS * 1000, 120_000) : Math.min(60_000, 2000 * 2 ** (this.consecutiveFails - 1));
+      this.blockedUntil = Math.max(this.blockedUntil, Date.now() + ms);
+    } else if (status >= 200 && status < 300) this.consecutiveFails = 0;
     const fetchedAt = new Date().toISOString();
     const path = url ? url.pathname.replace(/^\/api\/v3/, '') : (intendedPath ?? `(no response url: ${family})`);
     const params: Record<string, string> = {};
