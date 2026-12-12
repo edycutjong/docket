@@ -262,8 +262,9 @@ PORT=3103 npx tsx src/web/server.ts # the read-only web UI; it holds no keys. Op
 ```bash
 npm test                                            # 129 tests, vitest
 npm run typecheck                                   # tsc --noEmit
+npx tsx scripts/eval_agents.ts                      # 11 agent evals on recorded fixtures: no key, no network, no ledger
+# the next two need a ledger (data/docket.db, created by the worker); on a fresh clone they report 0 filings
 npx tsx scripts/audit_numerals.ts                   # re-read every stored body, recompute every filed figure
-npx tsx scripts/eval_agents.ts                      # agent evals (needs the recorded fixtures, no key)
 npx tsx scripts/anchor_status.ts data/docket.db --chain
 ```
 
