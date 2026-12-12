@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-12-11T20:54:58.126Z",
+  "ran_at": "2026-12-12T03:54:49.447Z",
   "pass": 10,
   "total": 10,
   "results": [
@@ -33,10 +33,10 @@
     },
     {
       "id": "E5",
-      "input": "Differ: price-adjusted move below liq_event_usd (E5); a reserve drop fully explained by price, no event row (E5b); filtered call empty but unfiltered page has sub-$1,000 rows (E5c)",
-      "expected": "NO trigger / NO trigger, unfiled check \"no event row\" / NO filing, check row \"N event rows under $1,000 — nothing filed\"",
+      "input": "Differ: price-adjusted move below liq_event_usd (E5); a reserve drop fully explained by price, no event row (E5b); filtered call empty but unfiltered page has rows under the floor (E5c) — all relative to the configured floor ($500)",
+      "expected": "NO trigger / NO trigger, unfiled check \"no event row\" / NO filing, check row \"N event rows under $500 — nothing filed\"",
       "pass": true,
-      "got": "E5 triggers=0; E5b triggers=0 probe=\"reserve moved, no event row — nothing filed\"; E5c (constructed: recorded rows re-valued under the floor) \"3 event rows under $1,000 — nothing filed\""
+      "got": "E5 triggers=0; E5b triggers=0 probe=\"reserve moved, no event row — nothing filed\"; E5c (constructed: recorded rows re-valued under the floor) \"3 event rows under $500 — nothing filed\""
     },
     {
       "id": "E6",

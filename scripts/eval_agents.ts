@@ -146,19 +146,21 @@ const cases: Case[] = [
   },
   {
     id: 'E5',
-    input: 'Differ: price-adjusted move below liq_event_usd (E5); a reserve drop fully explained by price, no event row (E5b); filtered call empty but unfiltered page has sub-$1,000 rows (E5c)',
-    expected: 'NO trigger / NO trigger, unfiled check "no event row" / NO filing, check row "N event rows under $1,000 — nothing filed"',
+    input: `Differ: price-adjusted move below liq_event_usd (E5); a reserve drop fully explained by price, no event row (E5b); filtered call empty but unfiltered page has rows under the floor (E5c) — all relative to the configured floor ($${FLOOR.toLocaleString('en-US')})`,
+    expected: `NO trigger / NO trigger, unfiled check "no event row" / NO filing, check row "N event rows under $${FLOOR.toLocaleString('en-US')} — nothing filed"`,
     run: async () => {
       const at = '2026-12-11T20:00:00Z';
       const p = (reserve: number, price: number): PoolSnap => ({ pool: POOL, reserve_in_usd: reserve, base_token_price_usd: price, at });
       const o = { liqEventUsd: FLOOR, cooldownS: 180, budgetLeft: 100 };
-      const t5 = triggers(new Map([[POOL, p(45_000, 1)]]), [p(45_600, 1)], new Map(), Date.now(), o);
+      // a move of 0.6 x the floor (was a literal +$600 against the $1,000 floor; a2a r03 FOUND: the widen-once floor of $500
+      // turned that into an above-floor move and E5 failed silently while the stored eval evidence still read 10/10)
+      const t5 = triggers(new Map([[POOL, p(45_000, 1)]]), [p(45_000 + 0.6 * FLOOR, 1)], new Map(), Date.now(), o);
       // price falls 10 %: half the pool (base side) falls with it → −$2,250 of reserve, all explained by price
       const t5b = triggers(new Map([[POOL, p(45_000, 1)]]), [p(42_750, 0.9)], new Map(), Date.now(), o);
-      const rows = fx('liquidity_events-TOWN.json').body.data.map((d: Json) => ({ ...d, attributes: { ...d.attributes, volume_in_usd: '412.5', block_timestamp: new Date().toISOString() } }));
+      const rows = fx('liquidity_events-TOWN.json').body.data.map((d: Json) => ({ ...d, attributes: { ...d.attributes, volume_in_usd: String(0.4125 * FLOOR), block_timestamp: new Date().toISOString() } }));
       const c5c = classifyProbe(rows, Date.now() - 15 * 60_000, FLOOR);
       const c5b = classifyProbe([], Date.now() - 15 * 60_000, FLOOR);
-      const ok = t5.length === 0 && t5b.length === 0 && c5c.result === 'sub_floor_rows' && /event rows under \$1,000 — nothing filed/.test(c5c.note) && c5b.result === 'no_event_row';
+      const ok = t5.length === 0 && t5b.length === 0 && c5c.result === 'sub_floor_rows' && c5c.note === `${c5c.n} event rows under $${FLOOR.toLocaleString('en-US')} — nothing filed` && c5b.result === 'no_event_row';
       return { pass: ok, got: `E5 triggers=${t5.length}; E5b triggers=${t5b.length} probe="${c5b.note}"; E5c (constructed: recorded rows re-valued under the floor) "${c5c.note}"` };
     },
   },
