@@ -216,7 +216,7 @@ export function filingPage(c: Ctx, no: string): string | null {
   ${rest.map((b) => `<p class="prose prose--${b.kind}">${blockHtml(b, v)}</p>`).join('\n')}
   ${readingNote}
   <p class="actions"><a class="btn btn--ink" href="/verify/${esc(no)}">Verify this filing in your browser</a> <a class="btn" href="/api/v1/filings/${esc(no)}">JSON</a> <button class="btn" type="button" data-copy="${esc(`${no} — ${plainHead}`)}">Copy citation</button></p>
-  <p class="hint">Click any <a class="chip chip--demo" href="#figures"><span class="chip__v">blue figure</span><span class="chip__id">call</span></a> to open the stored CoinGecko response it was read from, with that exact value marked.</p>
+  <p class="hint">Click any <a class="chip chip--demo" href="#figures"><span class="chip__v">blue figure</span><span class="chip__id">call</span></a> to open the stored response it was read from (CoinGecko, or a public Solana RPC for chain facts), with that exact value marked.</p>
 
   <section class="blk" aria-labelledby="chain-h"><h3 id="chain-h" class="sect">Chain check</h3>${level}</section>
   ${inv ? `<section class="blk" aria-labelledby="inv-h"><h3 id="inv-h" class="sect">Investigator note</h3>
