@@ -11,7 +11,7 @@ import { maskDigits, noNumerals, type NetOptions } from './numwords.js';
 export const CLERK_VERSION = 'clerk/1';
 export const SLOT = /\{\{fact:([A-Za-z][A-Za-z0-9_]*)\}\}/g;
 
-export type Reason = 'DIGIT_IN_PROSE' | 'NUMBER_WORD' | 'OOV_WORD' | 'SCHEMA' | 'UNKNOWN_SLOT' | 'UNBOUND_FACT' | 'CLAIM_MISMATCH';
+export type Reason = 'DIGIT_IN_PROSE' | 'NUMBER_WORD' | 'OOV_WORD' | 'SCHEMA' | 'UNKNOWN_SLOT' | 'UNBOUND_FACT' | 'CLAIM_MISMATCH' | 'UNANCHORED_SENTENCE';
 export interface GateFail {
   reason: Reason;
   word?: string;
@@ -42,7 +42,7 @@ export const slotsOf = (tpl: string) => [...tpl.matchAll(SLOT)].map((m) => m[1]!
  * Gate a template before any value is injected: schema (no stray braces), \p{N}, number-word net,
  * slot validity against the declared fact ids, then (for model text) the claim lint.
  */
-export function gateTemplate(tpl: unknown, o: { declared: Set<string>; absent?: Set<string>; claim?: Claim; net?: NetOptions }): GateFail | null {
+export function gateTemplate(tpl: unknown, o: { declared: Set<string>; absent?: Set<string>; claim?: Claim; net?: NetOptions; anchored?: boolean }): GateFail | null {
   if (typeof tpl !== 'string' || !tpl.trim() || tpl.length > 1200) return { reason: 'SCHEMA' };
   const lit = literalOf(tpl);
   if (/[{}]/.test(lit)) return { reason: 'SCHEMA' }; // a malformed slot is a schema error, never "text"
@@ -55,6 +55,12 @@ export function gateTemplate(tpl: unknown, o: { declared: Set<string>; absent?: 
   if (o.claim) {
     const c = claimLint(lit, o.claim);
     if (c) return c;
+  }
+  // a2a r03 (Kimi P0.1): model text may not carry a free-floating sentence — every sentence must cite at least one fact
+  // slot, so a qualitative claim ("The pool is empty.") cannot stand on its own. (Measured on the ledger: 7 of 238 filed
+  // model sentences had no slot, all disclaimers the prompt already forbids.) Clerk-authored template text is exempt.
+  if (o.anchored) {
+    for (const s of tpl.split(/(?<=[.!?])\s+/)) if (s.trim() && !/\{\{fact:[a-z0-9_]+\}\}/i.test(s)) return { reason: 'UNANCHORED_SENTENCE' };
   }
   return null;
 }
@@ -163,7 +169,7 @@ export async function draftContext(db: DB, input: FilingInput, drafter: Drafter 
       // timeout / 5xx after the client's own retry: template mode, visibly (agents.md §6)
       return { context: input.templateContext, drafter: 'template', withheld };
     }
-    const fail = gateTemplate(a.context, { declared, claim: input.claim, ...(o.net ? { net: o.net } : {}) });
+    const fail = gateTemplate(a.context, { declared, claim: input.claim, anchored: true, ...(o.net ? { net: o.net } : {}) });
     if (!fail) {
       db.prepare(`INSERT INTO drafts (trigger_id, mode, model, template_json, verdict, reason, offending_word, created_at) VALUES (?,?,?,?,?,?,?,?)`).run(
         input.trigger_id ?? null, o.mode ?? 'organic', a.model, JSON.stringify({ key: input.idem_key, context: a.context }), 'filed', null, null, new Date().toISOString(),

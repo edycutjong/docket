@@ -73,3 +73,17 @@ describe('Cg limiter (P1-1): spacing is reserved before awaiting, 429 backs off'
     expect(cg.nextSlotAt - t).toBeGreaterThanOrEqual(1900);
   });
 });
+
+import { gateTemplate } from '../src/worker/clerk.js';
+import { claimFor as claimFor2 } from '../src/worker/claims.js';
+
+describe('anchored model text (Kimi P0.1)', () => {
+  const declared = new Set(['reserve', 'dex']);
+  it('withholds a model sentence that cites no fact', () => {
+    expect(gateTemplate('The pool on {{fact:dex}} holds {{fact:reserve}}. The pool is empty.', { declared, claim: claimFor2('OPEN-0', null), anchored: true })?.reason).toBe('UNANCHORED_SENTENCE');
+  });
+  it('passes when every sentence cites a fact; Clerk template text (not anchored) is unaffected', () => {
+    expect(gateTemplate('The pool on {{fact:dex}} holds {{fact:reserve}}.', { declared, claim: claimFor2('OPEN-0', null), anchored: true })).toBeNull();
+    expect(gateTemplate('State of record at entry, as CoinGecko returned it: the pool on {{fact:dex}} holds {{fact:reserve}}.', { declared, claim: claimFor2('OPEN-0', null) })).toBeNull();
+  });
+});
