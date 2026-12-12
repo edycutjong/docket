@@ -18,6 +18,8 @@ const uni = JSON.parse(readFileSync('config/universe.json', 'utf8'));
 const FLOOR: number = forms['LIQ-1'].liq_event_usd;
 const COOLDOWN_S: number = forms['LIQ-1'].cooldown_s;
 const SNAP_S: number = forms.cadence.snapshot_s;
+/** a universe snapshot further than this from a block time is not cited as the reserve before/after it */
+const SNAP_STALE_S = 5 * SNAP_S;
 const SWEEP_MIN: number = forms.cadence.sweep_min;
 const RECHECK_S: number[] = forms.cadence.recheck_lag_s;
 const READD = forms.readd as { readd_window_s: number; readd_min_frac: number };
@@ -153,9 +155,9 @@ function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string
       invCalls = await baselineFollowUps(cg, db, ctx).catch(() => []);
     }
     const verified = verifyLabel(db, proposed, { pool, mint, kind: a.kind, volume_in_usd: a.volume_in_usd, block_timestamp: a.block_timestamp, tx_from_address: a.tx_from_address ?? null }, READD);
-    const around = snapshotsAround(db, pool, a.block_timestamp);
+    const around = snapshotsAround(db, pool, a.block_timestamp, SNAP_STALE_S);
     const input = await buildLiq1(db, {
-      pool, mint, event: ref, before: around.before, after: around.after,
+      pool, mint, event: ref, before: around.before, after: around.after, nearest: around.nearest,
       tokenInfoCall: latestCall(db, 'token_info', `%/tokens/${mint}/info%`),
       verified: { label: verified.label, proposed: proposed as never, evidence_call_id: verified.evidence_call_id },
       readd: READD, investigatorCalls: invCalls, detected_at: detectedAt, trigger_id: triggerId,

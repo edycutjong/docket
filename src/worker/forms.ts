@@ -25,17 +25,30 @@ export function poolIndex(db: DB, callId: string, pool: string): number {
   return (b.data ?? []).findIndex((d) => d.attributes?.address === pool);
 }
 
-/** The stored universe snapshots that bracket a block time: last one BEFORE it, first one AFTER it. */
-export function snapshotsAround(db: DB, pool: string, eventTime: string): { before: PoolRef | null; after: PoolRef | null } {
-  const iso = new Date(eventTime).toISOString();
-  const b = db.prepare(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at < ? ORDER BY taken_at DESC LIMIT 1`).get(iso) as { call_id: string } | undefined;
-  const a = db.prepare(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at > ? ORDER BY taken_at ASC LIMIT 1`).get(iso) as { call_id: string } | undefined;
-  const ref = (r?: { call_id: string }) => {
-    if (!r) return null;
-    const index = poolIndex(db, r.call_id, pool);
-    return index >= 0 ? { call_id: r.call_id, index } : null;
+/**
+ * The stored universe snapshots that bracket a block time FOR THIS POOL: the last one before it and the first one
+ * after it that actually contain the pool, each at most `maxGapS` from the block time. A snapshot further away is
+ * stale for "reserve before/after" (the worker was down, or the pool was not in the universe yet) and is not cited —
+ * the filing then carries no reserve or share fact rather than a misleading one. (a2a r03 FOUND: the old query took
+ * the single nearest universe snapshot; when it did not contain the pool, six live LIQ-1 filings rendered the DEX as
+ * "unknown" and lost their reserve facts; after a worker gap the "before" reserve could be an hour old.)
+ * `nearest` = the newest stored snapshot that contains the pool at all — cited only for immutable attributes (DEX id).
+ */
+export function snapshotsAround(db: DB, pool: string, eventTime: string, maxGapS: number): { before: PoolRef | null; after: PoolRef | null; nearest: PoolRef | null } {
+  const t = new Date(eventTime).getTime();
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const first = (rows: { call_id: string }[]): PoolRef | null => {
+    for (const r of rows) {
+      const index = poolIndex(db, r.call_id, pool);
+      if (index >= 0) return { call_id: r.call_id, index };
+    }
+    return null;
   };
-  return { before: ref(b), after: ref(a) };
+  const q = (sql: string, ...args: string[]) => db.prepare(sql).all(...args) as { call_id: string }[];
+  const before = first(q(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at < ? AND taken_at >= ? ORDER BY taken_at DESC LIMIT 30`, iso(t), iso(t - maxGapS * 1000)));
+  const after = first(q(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at > ? AND taken_at <= ? ORDER BY taken_at ASC LIMIT 30`, iso(t), iso(t + maxGapS * 1000)));
+  const nearest = before ?? after ?? first(q(`SELECT call_id FROM snapshots WHERE kind='pools_multi' ORDER BY taken_at DESC LIMIT 5`));
+  return { before, after, nearest };
 }
 
 /** Latest stored token-info call for a mint (for the sanitised token label), if any. */
@@ -84,6 +97,8 @@ export interface Liq1Args {
   event: EventRowRef;
   before: PoolRef | null;
   after: PoolRef | null;
+  /** newest stored snapshot containing the pool — cited only for the DEX id when no bracketing snapshot exists */
+  nearest?: PoolRef | null;
   tokenInfoCall: string | null;
   verified: { label: Label; proposed: Label | null; evidence_call_id: string | null };
   readd: { readd_window_s: number; readd_min_frac: number };
@@ -123,6 +138,7 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
     facts.push(sourcedFact(db, { id: 'reserve_after', type: 'cg', call_id: a.after.call_id, pointer: `/data/${a.after.index}/attributes/reserve_in_usd`, fmt: 'usd', label: 'pool reserve, first snapshot after the block time' }));
     dex ??= sourcedFact(db, { id: 'dex', type: 'cg', call_id: a.after.call_id, pointer: `/data/${a.after.index}/relationships/dex/data/id`, fmt: 'text', label: 'DEX (CoinGecko id)' });
   }
+  if (!dex && a.nearest && a.nearest.index >= 0) dex = sourcedFact(db, { id: 'dex', type: 'cg', call_id: a.nearest.call_id, pointer: `/data/${a.nearest.index}/relationships/dex/data/id`, fmt: 'text', label: 'DEX (CoinGecko id, newest stored snapshot of this pool)' });
   facts.push(dex ?? idFact('dex', 'unknown', 'text', 'DEX'));
   const share = reserveBefore ? derivedFact({ id: 'share', expr: 'pct_of', inputs: [facts[0]!, reserveBefore], fmt: 'pct', label: 'event value ÷ reserve before the block time' }) : null;
   if (share) facts.push(share);
