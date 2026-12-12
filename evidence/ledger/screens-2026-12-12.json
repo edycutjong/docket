@@ -1,7 +1,7 @@
 {
  "captured_at": "2026-12-12T07:17:50.815Z",
  "base": "http://localhost:3103",
- "note": "API state at the moment the README screenshots were captured (assets/tools/screens.cjs)",
+ "note": "API state at the moment the README screenshots were captured",
  "shots": [
   "/f/DKT-2026-000088",
   "/verify/DKT-2026-000088",
@@ -479,5 +479,15 @@
    "per_page": "50",
    "volume_in_usd_greater_than": "500"
   }
- }
+ },
+ "refreshed": [
+  {
+   "shot": "/f/DKT-2026-000088",
+   "file": "docs/screenshots/filing-DKT-2026-000088.png",
+   "captured_at": "2026-12-12T09:05:01.106Z",
+   "why": "the page hint under the filing was corrected: a blue figure opens the stored CoinGecko or public Solana RPC response with that value marked, and a figure tagged derived jumps to its formula",
+   "same_settings": "1280x1262 CSS px, device scale 2, animations disabled",
+   "counters_on_this_page": "none: every figure on the filing page is fixed by the filing itself, so the snapshot above still applies"
+  }
+ ]
 }

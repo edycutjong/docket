@@ -2,13 +2,13 @@
  "what": "State behind the b-roll of filing DKT-2026-000088: one continuous browser session on the running app, captured as a lossless screencast at 2x and edited without changing playback speed. Every number on screen is in this file or elsewhere in evidence/.",
  "captured_from": "http://localhost:3103 (the running app on this machine; no public URL yet)",
  "session_utc": [
-  "2026-12-12T08:38:01.282Z",
-  "2026-12-12T08:38:20.808Z"
+  "2026-12-12T09:00:26.159Z",
+  "2026-12-12T09:00:46.630Z"
  ],
- "viewport": "1120x880 CSS px at device scale 2",
- "frames_captured": 154,
+ "viewport": "1200x880 CSS px at device scale 2",
+ "frames_captured": 141,
  "console_errors": 0,
- "before_recording": "the three pages were loaded once to warm the browser cache; /withheld was then scrolled by script to the two drafts",
+ "before_recording": "the three pages were loaded once to warm the browser cache; /withheld was then loaded again and scrolled by script to the two drafts, and the pointer was put at (1000, 720) CSS px, outside every shot",
  "pages_in_order": [
   "/withheld",
   "/f/DKT-2026-000088",
@@ -17,74 +17,87 @@
   "/verify/DKT-2026-000088"
  ],
  "scripted_inputs": {
-  "note": "every input is sent by the Playwright capture script (mouse moves, clicks, wheel, one browser back), not by a person",
+  "note": "every input is sent by the Playwright capture script, not by a person: mouse moves, clicks, wheel scrolls, one direct navigation from /withheld to the filing (page.goto), one browser back, and two pointer parks (one mouse move straight to an empty margin, made while the pointer is not drawn)",
+  "direct_navigation_s": 3.931,
+  "pointer_parks": [
+   {
+    "at_s": 3.629,
+    "x": 40,
+    "y": 175
+   },
+   {
+    "at_s": 12.904,
+    "x": 40,
+    "y": 640
+   }
+  ],
   "clicks": [
    {
-    "at_s": 7.195,
+    "at_s": 6.908,
     "on": "chip $196,193"
    },
    {
-    "at_s": 10.649,
+    "at_s": 11.467,
     "on": "recompute here"
    },
    {
-    "at_s": 13.964,
+    "at_s": 14.669,
     "on": "verify this filing"
    }
   ],
   "wheel_scrolls": [
    {
-    "end_s": 9.413,
+    "end_s": 10.231,
     "dy_css_px": -330
    },
    {
-    "end_s": 16.595,
-    "dy_css_px": 330
+    "end_s": 17.546,
+    "dy_css_px": 420
    }
   ],
-  "browser_back_s": 12.093
+  "browser_back_s": 12.914
  },
  "recompute_here_result": "✓ matches",
  "verify_in_browser": {
-  "clicked_s": 13.964,
+  "clicked_s": 14.669,
   "state_changes_ms_after_click": [
    {
-    "ms": 102,
+    "ms": 105,
     "id": "vs-calls",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 224,
+    "ms": 227,
     "id": "vs-bodies",
     "class": "vstep vstep--run"
    },
    {
-    "ms": 232,
+    "ms": 235,
     "id": "vs-bodies",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 353,
+    "ms": 357,
     "id": "vs-pointers",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 353,
+    "ms": 357,
     "id": "vs-pointers",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 476,
+    "ms": 477,
     "id": "vs-filing",
     "class": "vstep vstep--run"
    },
    {
-    "ms": 476,
+    "ms": 477,
     "id": "vs-filing",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 598,
+    "ms": 599,
     "id": "vs-merkle",
     "class": "vstep vstep--run"
    },
@@ -94,27 +107,27 @@
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 720,
+    "ms": 721,
     "id": "vs-memo",
     "class": "vstep vstep--run"
    },
    {
-    "ms": 925,
+    "ms": 926,
     "id": "vs-memo",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 1047,
+    "ms": 1048,
     "id": "vs-match",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 1047,
+    "ms": 1048,
     "id": "vs-match",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 1047,
+    "ms": 1048,
     "id": "vresult",
     "class": "vresult vresult--ok"
    }
@@ -127,19 +140,19 @@
   "source": "evidence/verify/DKT-2026-000088.check.txt"
  },
  "editing": {
-  "speed": "1x: inside every shot, frame n shows the source at the shot start + n/fps; no frame is frozen or repeated beyond what the screen itself did; cuts between shots skip time; the only dissolve is the loop seam back to the first shot; a virtual camera crops/zooms the 2x frames; the pointer is drawn at the logged position of each scripted mouse move (a headless browser paints none) and fades when the script stops moving it; a ring marks each scripted click",
+  "speed": "1x: inside every shot, frame n shows the source at the shot start + n/fps; no frame is frozen or repeated beyond what the screen itself did; cuts between shots skip time; the only dissolve is the loop seam back to the first shot; a virtual camera crops/zooms the 2x frames; the pointer is drawn at the logged position of each scripted mouse move (a headless browser paints none) and fades when the script stops moving it; a ring marks each scripted click while the pointer is drawn",
   "cuts": {
    "readme": {
     "file": "docs/broll.gif",
     "fps": 20,
-    "seconds": 10.03,
+    "seconds": 11.33,
     "segments": [
      {
       "shot": "struck",
       "source_s": [
        [
         0.3,
-        2.8
+        2.45
        ]
       ],
       "transition_in": [
@@ -151,8 +164,8 @@
       "shot": "filed",
       "source_s": [
        [
-        3.9941108226776123,
-        5.9
+        3.9952690601348877,
+        5.696000051498413
        ]
       ],
       "transition_in": [
@@ -164,8 +177,8 @@
       "shot": "hover-click",
       "source_s": [
        [
-        5.9,
-        7.3
+        5.696000051498413,
+        7.02400016784668
        ]
       ],
       "transition_in": [
@@ -177,8 +190,21 @@
       "shot": "cited",
       "source_s": [
        [
-        7.310652017593384,
-        8.4
+        7.028485059738159,
+        9.134000062942505
+       ]
+      ],
+      "transition_in": [
+       "cut",
+       0
+      ]
+     },
+     {
+      "shot": "verify-click",
+      "source_s": [
+       [
+        14.049000148773194,
+        14.776000022888184
        ]
       ],
       "transition_in": [
@@ -190,12 +216,25 @@
       "shot": "verified",
       "source_s": [
        [
-        14.110391855239868,
-        17.55
+        14.77819013595581,
+        17.246000003814697
        ]
       ],
       "transition_in": [
        "cut",
+       0
+      ]
+     },
+     {
+      "shot": "memo",
+      "source_s": [
+       [
+        17.246000003814697,
+        18.3960000038147
+       ]
+      ],
+      "transition_in": [
+       "cont",
        0
       ]
      }
@@ -204,14 +243,14 @@
    "x": {
     "file": "X post video (1920x1080, 30 fps)",
     "fps": 30,
-    "seconds": 15.91,
+    "seconds": 16.27,
     "segments": [
      {
       "shot": "struck",
       "source_s": [
        [
         0.3,
-        2.8
+        2.45
        ]
       ],
       "transition_in": [
@@ -223,8 +262,8 @@
       "shot": "filed",
       "source_s": [
        [
-        3.9941108226776123,
-        5.9
+        3.9952690601348877,
+        5.696000051498413
        ]
       ],
       "transition_in": [
@@ -236,8 +275,8 @@
       "shot": "hover-click",
       "source_s": [
        [
-        5.9,
-        7.3
+        5.696000051498413,
+        7.02400016784668
        ]
       ],
       "transition_in": [
@@ -249,8 +288,8 @@
       "shot": "cited",
       "source_s": [
        [
-        7.310652017593384,
-        9.45
+        7.028485059738159,
+        10.431000185012817
        ]
       ],
       "transition_in": [
@@ -262,8 +301,8 @@
       "shot": "recompute",
       "source_s": [
        [
-        9.45,
-        12.05
+        10.431000185012817,
+        12.843000173568726
        ]
       ],
       "transition_in": [
@@ -275,8 +314,8 @@
       "shot": "verify-click",
       "source_s": [
        [
-        12.093803882598877,
-        14.067
+        13.414000034332275,
+        14.776000022888184
        ]
       ],
       "transition_in": [
@@ -288,12 +327,25 @@
       "shot": "verified",
       "source_s": [
        [
-        14.110391855239868,
-        17.8
+        14.77819013595581,
+        17.246000003814697
        ]
       ],
       "transition_in": [
        "cut",
+       0
+      ]
+     },
+     {
+      "shot": "memo",
+      "source_s": [
+       [
+        17.246000003814697,
+        18.996000003814697
+       ]
+      ],
+      "transition_in": [
+       "cont",
        0
       ]
      }
