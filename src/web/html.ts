@@ -114,8 +114,12 @@ export interface LayoutOpts {
   ogType?: 'website' | 'article';
 }
 
-/** the public origin, for absolute og:image / canonical URLs (crawlers ignore relative ones). Set PUBLIC_URL at deploy time. */
-const ORIGIN = (process.env.PUBLIC_URL ?? '').replace(/\/+$/, '');
+/** the public origin, for absolute og:image / og:url URLs (crawlers ignore relative ones). Set PUBLIC_ORIGIN at deploy time. */
+let ORIGIN = (process.env.PUBLIC_ORIGIN ?? '').replace(/\/+$/, '');
+/** the server sets this per request (PUBLIC_ORIGIN, else the Host header): rendering is synchronous, so there is no race */
+export function setOrigin(o: string): void {
+  ORIGIN = o.replace(/\/+$/, '');
+}
 const NAV = [
   ['/', 'Ledger'],
   ['/withheld', 'Withheld'],
@@ -143,6 +147,8 @@ export function layout(o: LayoutOpts): string {
 <meta property="og:site_name" content="Docket">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(o.ogTitle ?? o.title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image:alt" content="A blue FILED stamp beside the line: filed minutes after it happens, anchored on Solana. Data by CoinGecko API.">
 <meta name="twitter:image" content="${esc(ORIGIN)}/static/og.png">
 <meta name="theme-color" content="#F3EEDF">
 <link rel="preload" href="/static/fonts/old-standard-tt-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>

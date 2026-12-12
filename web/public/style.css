@@ -319,3 +319,6 @@ pre.json mark{background:rgba(29,62,145,.16);color:inherit;outline:2px solid var
 .featured .no{margin:0}
 .featured .stamp{transform:rotate(-3deg) scale(.86);transform-origin:top right;margin:2px 0 0}
 .more{margin:4px 0 0}
+.note{border-left:3px solid var(--withheld);background:rgba(164,37,27,.05);padding:10px 14px;margin:14px 0;max-width:var(--measure);font-size:15.5px;line-height:1.5}
+.note strong{font-family:var(--font-body);letter-spacing:.04em}
+.banner--slim{padding:8px 14px;font-size:15px;line-height:1.4;margin-top:12px}

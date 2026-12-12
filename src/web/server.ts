@@ -11,7 +11,7 @@ import {
   withheldCounts, withheldList, chainLevel, type FilingRow,
 } from './data.js';
 import { callPage, filingPage, integrationsPage, ledgerPage, tokenPage, verifyPage, withheldPage, type Ctx } from './pages.js';
-import { esc, notFound } from './html.js';
+import { esc, notFound, setOrigin } from './html.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -214,6 +214,7 @@ ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}
     const q = url.searchParams;
     const method = req.method ?? 'GET';
     const ip = clientIp(req);
+    setOrigin(o.origin ?? `${o.trustProxy && req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http'}://${req.headers.host ?? 'localhost'}`);
     if (path.startsWith('/api/') && limited(ip)) return json(res, { error: 'rate_limited' }, 429, { 'retry-after': '30' });
     if (method === 'OPTIONS') return send(res, 204, 'text/plain', '', { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' });
 

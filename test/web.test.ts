@@ -200,13 +200,15 @@ describe('DEGRADED state (never a fake "live" light)', () => {
   it('no worker heartbeat → red banner naming the last good filing; a fresh heartbeat clears it', async () => {
     const before = await (await get('/')).text();
     expect(before).toContain('banner--degraded');
-    expect(before).toContain('no worker heartbeat on record');
-    expect(before).toContain('Last good filing');
+    expect(before).toContain('No worker heartbeat on record');
+    expect(before).toContain('last good filing');
     db.prepare(`INSERT INTO kv (k,v,at) VALUES ('heartbeat',?,?),('status',?,?)`).run(JSON.stringify({ at: new Date().toISOString() }), 'now', JSON.stringify({ state: 'ok', reason: '' }), 'now');
     const after = await (await get('/')).text();
     expect(after).not.toContain('banner--degraded');
     db.prepare(`UPDATE kv SET v=? WHERE k='status'`).run(JSON.stringify({ state: 'degraded', reason: 'pools/multi 400' }));
-    expect(await (await get('/')).text()).toContain('pools/multi 400');
+    const failing = await (await get('/')).text();
+    expect(failing).toContain("CoinGecko's pool-snapshot call is failing (HTTP 400)".replace("'", '&#39;'));
+    expect(failing).not.toContain('DEGRADED</strong> · degraded:');
   });
 });
 

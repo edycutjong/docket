@@ -63,9 +63,20 @@ function row(db: DB, r: FilingRow, o: { showToken?: boolean } = {}): string {
 </li>`;
 }
 
+/** the worker's raw status reason, in words a visitor can act on */
+function degradedWords(raw: string): string {
+  const r = raw.replace(/^(degraded|paused):\s*/, '');
+  let m = /^pools\/multi (\d+)/.exec(r);
+  if (m) return `CoinGecko's pool-snapshot call is failing (HTTP ${m[1]})`;
+  m = /^liquidity_events (\d+)/.exec(r);
+  if (m) return `CoinGecko's liquidity-events call is failing (HTTP ${m[1]})`;
+  if (/heartbeat/.test(r)) return r.charAt(0).toUpperCase() + r.slice(1);
+  return r || 'the worker reports a problem';
+}
+
 function degradedBanner(s: LedgerStats): string {
   if (!s.degraded.is) return '';
-  return `<div class="banner banner--degraded" role="status"><strong>DEGRADED</strong> — ${esc(s.degraded.reason)}. Last good filing: ${s.last_filing ? `<a href="/f/${esc(s.last_filing.no)}">${esc(s.last_filing.no)}</a> at ${esc(utc(s.last_filing.filed_at))}` : 'none yet'}. The ledger never back-dates; it files late with <code>late_by_s</code> or not at all.</div>`;
+  return `<div class="banner banner--degraded banner--slim" role="status"><strong>DEGRADED</strong> · ${esc(degradedWords(s.degraded.reason))} · last good filing ${s.last_filing ? `<a href="/f/${esc(s.last_filing.no)}">${esc(s.last_filing.no)}</a>, ${esc(utc(s.last_filing.filed_at))}` : 'none yet'} · the ledger never back-dates: it files late (<code>late_by_s</code>) or not at all.</div>`;
 }
 
 // ---------- / ----------
@@ -168,6 +179,11 @@ export function filingPage(c: Ctx, no: string): string | null {
   const chrome = sorted.filter((f) => !['cg', 'derived', 'chain', 'token'].includes(f.type));
   const a = v.anchor;
 
+  const resB = v.facts.find((f) => f.id === 'reserve_before');
+  const resA = v.facts.find((f) => f.id === 'reserve_after');
+  const readingNote = r.form === 'LIQ-1' && /removed/i.test(plainHead) && resB && resA && Number(resA.raw) >= Number(resB.raw) && !/not tied to this one event/.test(v.row.text_rendered ?? '')
+    ? `<aside class="note" aria-label="Reading note"><strong>Reading note</strong> <span class="tag">added by this page, not part of the filed text</span><br>The reserve CoinGecko reported after the block time is not lower than the one before it. Its pool snapshots are periodic readings, not an exact before-and-after of this one event, so the two reserve figures describe the pool, not the effect of this removal. Both are cited exactly as returned; open their chips to see the stored calls.</aside>`
+    : '';
   const level = r.form === 'LIQ-1' ? ladder(v) : `<p class="muted">${esc(v.chain.text)}</p>`;
   const anchorLine = a.anchor && a.state === 'anchored'
     ? `<p>Hour <code>${esc(a.anchor.hour_utc)}</code> · ${a.anchor.n_filings} filings (#${a.anchor.first_seq}–#${a.anchor.last_seq}) · Merkle root <code title="${esc(a.anchor.root_hex)}">${esc(a.anchor.root_hex.slice(0, 16))}…</code> · memo <a href="${esc(solscanTx(a.anchor.memo_sig!))}" rel="noopener"><code>${esc(a.anchor.memo_sig!.slice(0, 12))}…${esc(a.anchor.memo_sig!.slice(-6))}</code></a> at slot ${a.anchor.slot ?? '—'}${a.anchor.block_time ? `, ${esc(utc(a.anchor.block_time))}` : ''}</p>`
@@ -196,6 +212,7 @@ export function filingPage(c: Ctx, no: string): string | null {
   </header>
   <h2 class="headline">${blockHtml(headline, v)}</h2>
   ${rest.map((b) => `<p class="prose prose--${b.kind}">${blockHtml(b, v)}</p>`).join('\n')}
+  ${readingNote}
   <p class="actions"><a class="btn btn--ink" href="/verify/${esc(no)}">Verify this filing in your browser</a> <a class="btn" href="/api/v1/filings/${esc(no)}">JSON</a> <button class="btn" type="button" data-copy="${esc(`${no} — ${plainHead}`)}">Copy citation</button></p>
   <p class="hint">Click any <a class="chip chip--demo" href="#figures"><span class="chip__v">blue figure</span><span class="chip__id">call</span></a> to open the stored CoinGecko response it was read from, with that exact value marked.</p>
 
