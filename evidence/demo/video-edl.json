@@ -1,17 +1,18 @@
 {
  "video": {
   "file": "docket demo video (YouTube upload of assets/docket_demo_final.mp4)",
-  "duration_s": 179.203,
+  "duration_s": 179.324,
   "fps": 60,
   "size": "1920x1080",
   "page_turn_wipe_s": 0.6
  },
- "method": "Every product pixel is a Chrome DevTools Protocol screencast (Page.startScreencast) of the running app at http://localhost:3103 (live ledger, worker filing), 1280x720 CSS px at device scale 2. Inside a \"play\" piece the source plays at 1x. A \"hold\" repeats one frame while nothing on screen changed. \"removed\" lists every span of capture time left out, with the number of frames the screen painted inside it: 0 means the screen did not change (a pause of the capture script). The one removed span with a painted frame is the admit wait, labelled on screen \"CUT · 56 S LATER, REAL TIME\". A hold is a still kept under narration; it can last longer than the screen really stayed still before its next repaint: each hold lists held_s, real_static_s (time to the next repaint in the capture) and held_beyond_real_s. Nothing that moves is ever slowed or sped: the on-screen tag says \"motion 1×\".",
+ "method": "Every product pixel is a Chrome DevTools Protocol screencast (Page.startScreencast) of the running app at http://localhost:3103 (live ledger, worker filing), 1280x720 CSS px at device scale 2. Inside a \"play\" piece the source plays at 1x. A \"hold\" repeats one frame while nothing on screen changed. \"removed\" lists every span of capture time left out, with the number of frames the screen painted inside it: 0 means the screen did not change (a pause of the capture script). The one removed span with a painted frame is the admit wait, labelled on screen \"CUT · 56 S LATER, REAL TIME\". A hold is a still kept under narration; it can last longer than the screen really stayed still before its next repaint: each hold lists held_s, real_static_s (time to the next repaint in the capture, or to the end of the capture if the screen never repainted) and held_beyond_real_s; every painted frame time of every capture is in capture-frames.json beside this file, so these can be recomputed. Nothing that moves is ever slowed or sped: the on-screen tag says \"motion 1×\".",
  "overlays": "kicker cards, the \"REAL APP · LIVE LEDGER · MOTION 1× · DATA BY COINGECKO API\" tag, underline marks, the cursor (drawn at each logged mouse position) and the end card are added in the edit",
  "totals": {
-  "product_footage_s": 176.203,
-  "held_s": 97.112,
-  "held_beyond_real_s": 59.677,
+  "product_footage_s": 173.324,
+  "product_footage_note": "capture spans on the video timeline; each page turn overlaps two captures for wipe seconds and is counted once",
+  "held_s": 94.012,
+  "held_beyond_real_s": 58.322,
   "removed_s": 81.901
  },
  "segments": [
@@ -163,8 +164,8 @@
     {
      "src_s": 35.695,
      "held_s": 7.818,
-     "real_static_s": null,
-     "held_beyond_real_s": null
+     "real_static_s": 4.637,
+     "held_beyond_real_s": 3.181
     }
    ]
   },
@@ -186,7 +187,7 @@
   {
    "name": "strike",
    "start_s": 92.431,
-   "dur_s": 41.201,
+   "dur_s": 40.471,
    "capture": "cap-strike-2026-12-12T1353",
    "pieces": [
     [
@@ -197,7 +198,7 @@
     [
      "hold",
      2.482,
-     2.268
+     3.008
     ],
     [
      "play",
@@ -207,7 +208,7 @@
     [
      "hold",
      5.479,
-     15.323
+     13.853
     ],
     [
      "play",
@@ -242,42 +243,42 @@
    ],
    "removed": [
     {
-     "at": 4.45,
+     "at": 5.19,
      "src_from": 2.482,
      "src_to": 2.532,
      "skipped_s": 0.05,
      "frames_painted_in_skip": 0
     },
     {
-     "at": 22.72,
+     "at": 21.99,
      "src_from": 5.479,
      "src_to": 11.898,
      "skipped_s": 6.419,
      "frames_painted_in_skip": 0
     },
     {
-     "at": 25.701,
+     "at": 24.971,
      "src_from": 14.879,
      "src_to": 17.957,
      "skipped_s": 3.078,
      "frames_painted_in_skip": 0
     },
     {
-     "at": 28.637,
+     "at": 27.907,
      "src_from": 20.893,
      "src_to": 21.83,
      "skipped_s": 0.937,
      "frames_painted_in_skip": 0
     },
     {
-     "at": 32.281,
+     "at": 31.551,
      "src_from": 25.474,
      "src_to": 27.397,
      "skipped_s": 1.923,
      "frames_painted_in_skip": 0
     },
     {
-     "at": 35.952,
+     "at": 35.222,
      "src_from": 31.068,
      "src_to": 32.998,
      "skipped_s": 1.93,
@@ -287,21 +288,21 @@
    "holds": [
     {
      "src_s": 2.482,
-     "held_s": 2.268,
+     "held_s": 3.008,
      "real_static_s": 0.248,
-     "held_beyond_real_s": 2.02
+     "held_beyond_real_s": 2.76
     },
     {
      "src_s": 5.479,
-     "held_s": 15.323,
+     "held_s": 13.853,
      "real_static_s": 6.617,
-     "held_beyond_real_s": 8.706
+     "held_beyond_real_s": 7.236
     }
    ]
   },
   {
    "name": "withheld",
-   "start_s": 133.032,
+   "start_s": 132.302,
    "dur_s": 5.434,
    "capture": "cap-withheld-2026-12-12T1354",
    "pieces": [
@@ -316,7 +317,7 @@
   },
   {
    "name": "admit",
-   "start_s": 137.866,
+   "start_s": 137.136,
    "dur_s": 18.017,
    "capture": "cap-admit-2026-12-12T1357",
    "pieces": [
@@ -349,15 +350,15 @@
     {
      "src_s": 64.583,
      "held_s": 8.072,
-     "real_static_s": null,
-     "held_beyond_real_s": null
+     "real_static_s": 5.728,
+     "held_beyond_real_s": 2.344
     }
    ]
   },
   {
    "name": "errata",
-   "start_s": 155.283,
-   "dur_s": 17.92,
+   "start_s": 154.553,
+   "dur_s": 18.771,
    "capture": "cap-errata-2026-12-12T1354",
    "pieces": [
     [
@@ -368,22 +369,38 @@
     [
      "hold",
      6.776,
-     11.444
+     5.294
+    ],
+    [
+     "play",
+     6.776,
+     9.997
+    ],
+    [
+     "hold",
+     9.997,
+     3.78
     ]
    ],
    "removed": [],
    "holds": [
     {
      "src_s": 6.776,
-     "held_s": 11.444,
+     "held_s": 5.294,
      "real_static_s": 0.481,
-     "held_beyond_real_s": 10.963
+     "held_beyond_real_s": 4.813
+    },
+    {
+     "src_s": 9.997,
+     "held_s": 3.78,
+     "real_static_s": 6.359,
+     "held_beyond_real_s": 0
     }
    ]
   },
   {
    "name": "end",
-   "start_s": 172.603,
+   "start_s": 172.724,
    "dur_s": 6.6,
    "capture": null,
    "pieces": [
