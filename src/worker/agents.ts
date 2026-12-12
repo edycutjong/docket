@@ -112,11 +112,12 @@ export function project(name: string, r: CallResult | { id: string; body: Json; 
   if (!r.ok) return { call_id: r.id, status: r.status, error: true };
   switch (name) {
     case 'pool_liquidity_events':
+      // a2a r03: holder labels reach the model only as short letter-only text (no markup, digits or instructions-length strings)
       return { call_id: r.id, rows: (b?.data ?? []).slice(0, 20).map((d: Json) => ({ kind: d.attributes.kind, usd: Math.round(Number(d.attributes.volume_in_usd)), time: d.attributes.block_timestamp, from: d.attributes.tx_from_address })) };
     case 'pool_trades':
       return { call_id: r.id, rows: (b?.data ?? []).slice(0, 20).map((d: Json) => ({ kind: d.attributes.kind, usd: Math.round(Number(d.attributes.volume_in_usd)), time: d.attributes.block_timestamp, from: d.attributes.tx_from_address })) };
     case 'top_holders':
-      return { call_id: r.id, rows: (b?.data?.attributes?.holders ?? []).slice(0, 20).map((h: Json) => ({ rank: h.rank, address: h.address, label: h.label, pct: h.percentage })) };
+      return { call_id: r.id, rows: (b?.data?.attributes?.holders ?? []).slice(0, 20).map((h: Json) => ({ rank: h.rank, address: h.address, label: h.label == null ? null : String(h.label).replace(/[^\p{L}\p{Zs}._-]/gu, '').slice(0, 40), pct: h.percentage })) };
     case 'token_info': {
       const a = b?.data?.attributes ?? {};
       return { call_id: r.id, mint_authority: a.mint_authority, freeze_authority: a.freeze_authority, holders: a.holders?.count, top_10_pct: a.holders?.distribution_percentage?.top_10 };
