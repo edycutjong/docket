@@ -2,148 +2,157 @@
  "what": "State behind the b-roll of filing DKT-2026-000088: one continuous browser session on the running app, captured as a lossless screencast at 2x and edited without changing playback speed. Every number on screen is in this file or elsewhere in evidence/.",
  "captured_from": "http://localhost:3103 (the running app on this machine; no public URL yet)",
  "session_utc": [
-  "2026-12-12T08:14:57.537Z",
-  "2026-12-12T08:15:17.085Z"
+  "2026-12-12T08:38:01.282Z",
+  "2026-12-12T08:38:20.808Z"
  ],
  "viewport": "1120x880 CSS px at device scale 2",
- "frames_captured": 152,
+ "frames_captured": 154,
  "console_errors": 0,
+ "before_recording": "the three pages were loaded once to warm the browser cache; /withheld was then scrolled by script to the two drafts",
  "pages_in_order": [
+  "/withheld",
   "/f/DKT-2026-000088",
   "/c/c_01M9M6MJE143TYHYASDNDK695C?p=%2Fdata%2F0%2Fattributes%2Fvolume_in_usd#hit",
-  "/f/DKT-2026-000088",
+  "/f/DKT-2026-000088 (browser back)",
   "/verify/DKT-2026-000088"
  ],
- "real_inputs": {
+ "scripted_inputs": {
+  "note": "every input is sent by the Playwright capture script (mouse moves, clicks, wheel, one browser back), not by a person",
   "clicks": [
    {
-    "at_s": 7.165,
+    "at_s": 7.195,
     "on": "chip $196,193"
    },
    {
-    "at_s": 10.656,
+    "at_s": 10.649,
     "on": "recompute here"
    },
    {
-    "at_s": 13.956,
+    "at_s": 13.964,
     "on": "verify this filing"
    }
   ],
   "wheel_scrolls": [
    {
-    "end_s": 9.417,
+    "end_s": 9.413,
     "dy_css_px": -330
    },
    {
-    "end_s": 16.619,
+    "end_s": 16.595,
     "dy_css_px": 330
    }
-  ]
+  ],
+  "browser_back_s": 12.093
  },
  "recompute_here_result": "✓ matches",
  "verify_in_browser": {
-  "clicked_s": 13.956,
+  "clicked_s": 13.964,
   "state_changes_ms_after_click": [
    {
-    "ms": 107,
+    "ms": 102,
     "id": "vs-calls",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 228,
+    "ms": 224,
     "id": "vs-bodies",
     "class": "vstep vstep--run"
    },
    {
-    "ms": 235,
+    "ms": 232,
     "id": "vs-bodies",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 358,
+    "ms": 353,
     "id": "vs-pointers",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 358,
+    "ms": 353,
     "id": "vs-pointers",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 479,
+    "ms": 476,
     "id": "vs-filing",
     "class": "vstep vstep--run"
    },
    {
-    "ms": 479,
+    "ms": 476,
     "id": "vs-filing",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 600,
+    "ms": 598,
     "id": "vs-merkle",
     "class": "vstep vstep--run"
    },
    {
-    "ms": 600,
+    "ms": 599,
     "id": "vs-merkle",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 722,
+    "ms": 720,
     "id": "vs-memo",
     "class": "vstep vstep--run"
    },
    {
-    "ms": 934,
+    "ms": 925,
     "id": "vs-memo",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 1056,
+    "ms": 1047,
     "id": "vs-match",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 1056,
+    "ms": 1047,
     "id": "vs-match",
     "class": "vstep vstep--ok"
    },
    {
-    "ms": 1056,
+    "ms": 1047,
     "id": "vresult",
     "class": "vresult vresult--ok"
    }
   ],
-  "result": "Record integrity verified in this browser: this filing is byte-identical to what the Solana memo committed to. It does not re-check CoinGecko’s numbers; the chi"
+  "result_first_160_chars": "Record integrity verified in this browser: this filing is byte-identical to what the Solana memo committed to. It does not re-check CoinGecko’s numbers; the chi"
+ },
+ "memo": {
+  "on_chain_text": "docket:v1|root|2026-12-12T04|seq=88-93|n=6|9e6bcc557562d8acb168bd80df2c7b8efb956d803de9fa2720d9cc0792ebb244",
+  "bytes": 107,
+  "source": "evidence/verify/DKT-2026-000088.check.txt"
  },
  "editing": {
-  "speed": "1x: inside every source range, output time equals source time; a hold repeats one frame only where the screen was static; dissolves mark skipped time; the cursor is drawn at the logged position of each real mouse move (headless browsers do not paint one), with a ring at each real click",
+  "speed": "1x: inside every shot, frame n shows the source at the shot start + n/fps; no frame is frozen or repeated beyond what the screen itself did; cuts between shots skip time; the only dissolve is the loop seam back to the first shot; a virtual camera crops/zooms the 2x frames; the pointer is drawn at the logged position of each scripted mouse move (a headless browser paints none) and fades when the script stops moving it; a ring marks each scripted click",
   "cuts": {
    "readme": {
     "file": "docs/broll.gif",
     "fps": 20,
-    "seconds": 11.4,
+    "seconds": 10.03,
     "segments": [
      {
       "shot": "struck",
       "source_s": [
        [
         0.3,
-        3.25
+        2.8
        ]
       ],
       "transition_in": [
        "dissolve",
-       0.4
+       0.3
       ]
      },
      {
       "shot": "filed",
       "source_s": [
        [
-        4.015269041061401,
-        7.27
+        3.9941108226776123,
+        5.9
        ]
       ],
       "transition_in": [
@@ -152,16 +161,24 @@
       ]
      },
      {
+      "shot": "hover-click",
+      "source_s": [
+       [
+        5.9,
+        7.3
+       ]
+      ],
+      "transition_in": [
+       "cont",
+       0
+      ]
+     },
+     {
       "shot": "cited",
       "source_s": [
        [
-        7.31514310836792,
-        8.36
-       ],
-       [
-        "hold",
-        8.36,
-        0.75
+        7.310652017593384,
+        8.4
        ]
       ],
       "transition_in": [
@@ -173,18 +190,13 @@
       "shot": "verified",
       "source_s": [
        [
-        14.064887046813965,
+        14.110391855239868,
         17.55
-       ],
-       [
-        "hold",
-        17.55,
-        0.6
        ]
       ],
       "transition_in": [
-       "dissolve",
-       0.28
+       "cut",
+       0
       ]
      }
     ]
@@ -192,31 +204,44 @@
    "x": {
     "file": "X post video (1920x1080, 30 fps)",
     "fps": 30,
-    "seconds": 16.74,
+    "seconds": 15.91,
     "segments": [
      {
       "shot": "struck",
       "source_s": [
        [
         0.3,
-        3.25
+        2.8
        ]
       ],
       "transition_in": [
        "dissolve",
-       0.4
+       0.3
       ]
      },
      {
       "shot": "filed",
       "source_s": [
        [
-        4.015269041061401,
-        7.27
+        3.9941108226776123,
+        5.9
        ]
       ],
       "transition_in": [
        "cut",
+       0
+      ]
+     },
+     {
+      "shot": "hover-click",
+      "source_s": [
+       [
+        5.9,
+        7.3
+       ]
+      ],
+      "transition_in": [
+       "cont",
        0
       ]
      },
@@ -224,8 +249,8 @@
       "shot": "cited",
       "source_s": [
        [
-        7.31514310836792,
-        11.95
+        7.310652017593384,
+        9.45
        ]
       ],
       "transition_in": [
@@ -234,29 +259,37 @@
       ]
      },
      {
-      "shot": "verify-click",
+      "shot": "recompute",
       "source_s": [
        [
-        12.164958953857422,
-        14.064
+        9.45,
+        12.05
        ]
       ],
       "transition_in": [
-       "dissolve",
-       0.28
+       "cont",
+       0
+      ]
+     },
+     {
+      "shot": "verify-click",
+      "source_s": [
+       [
+        12.093803882598877,
+        14.067
+       ]
+      ],
+      "transition_in": [
+       "cut",
+       0
       ]
      },
      {
       "shot": "verified",
       "source_s": [
        [
-        14.064887046813965,
-        17.55
-       ],
-       [
-        "hold",
-        17.55,
-        1.2
+        14.110391855239868,
+        17.8
        ]
       ],
       "transition_in": [
