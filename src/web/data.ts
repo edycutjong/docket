@@ -5,7 +5,8 @@ import { gunzipSync } from 'node:zlib';
 import { existsSync, readFileSync } from 'node:fs';
 import type { DB } from '../lib/db.js';
 import { joinTemplate, render, type Span } from '../worker/clerk.js';
-import type { Fact } from '../worker/facts.js';
+import { derivedFact, sourcedFact, type Fact } from '../worker/facts.js';
+import { format } from '../worker/format.js';
 import { memoText } from '../lib/anchor.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -104,7 +105,7 @@ export interface FilingRow {
 }
 export const paragraphs = (text: string) => text.split('\n\n');
 
-export function listFilings(db: DB, o: { forms?: string[]; mint?: string; limit?: number; beforeSeq?: number } = {}): FilingRow[] {
+export function listFilings(db: DB, o: { forms?: string[]; mint?: string; mints?: string[]; limit?: number; beforeSeq?: number } = {}): FilingRow[] {
   const where: string[] = [];
   const args: unknown[] = [];
   if (o.forms?.length) {
@@ -114,6 +115,11 @@ export function listFilings(db: DB, o: { forms?: string[]; mint?: string; limit?
   if (o.mint) {
     where.push('mint = ?');
     args.push(o.mint);
+  }
+  if (o.mints) {
+    if (!o.mints.length) return [];
+    where.push(`mint IN (${o.mints.map(() => '?').join(',')})`);
+    args.push(...o.mints);
   }
   if (o.beforeSeq) {
     where.push('seq < ?');
@@ -499,4 +505,68 @@ export function investigatorNote(db: DB, f: { form: string; mint: string; event_
     .filter((c) => c.call_id && c.name !== 'final_label')
     .map((c) => ({ tool: String(c.name), call_id: String(c.call_id), path: (db.prepare(`SELECT path FROM calls WHERE id=?`).get(c.call_id) as { path: string } | undefined)?.path ?? null }));
   return { calls, model: r.model, tokens_in: r.tokens_in ?? null, tokens_out: r.tokens_out ?? null };
+}
+
+
+// ---------- "my docket" (P1d): stored wallet views, receipts, the count-me tally ----------
+export interface StoredHolding {
+  mint: string; symbol: string | null; name: string | null; token_type: string; balance: string; value_usd: string | null; reserve_usd: string | null;
+  index: number; status: string; pool: string | null; note: string | null; receipt: string | null;
+}
+export interface StoredWalletView {
+  wallet: string; call_id: string; at: string; indexed_at: string | null; total_value_usd: string | null; n_tokens: number; counts: Record<string, number>; summary: string; holdings: StoredHolding[];
+}
+export function latestWalletView(db: DB, wallet: string): StoredWalletView | null {
+  try {
+    const r = db.prepare(`SELECT result_json FROM wallet_views WHERE wallet=? ORDER BY id DESC LIMIT 1`).get(wallet) as { result_json: string } | undefined;
+    return r ? (JSON.parse(r.result_json) as StoredWalletView) : null;
+  } catch {
+    return null; // table not created yet (worker not restarted on P1d code): there is simply no stored view
+  }
+}
+/** mints a wallet's feed follows: the held tokens that are on the record or were admitted by that connect */
+export const walletMints = (v: StoredWalletView | null): string[] => (v ? v.holdings.filter((h) => h.status === 'on_record' || h.status === 'admitted_now').map((h) => h.mint) : []);
+
+export interface ReceiptView {
+  id: string; wallet: string; mint: string; pool: string; created_at: string; formula: string;
+  wallet_call: CallMeta | null; pool_call: CallMeta | null; wallet_pointer: string; pool_pointer: string;
+  held: string; reserve: string; ratio: string; held_fmt: string; reserve_fmt: string; ratio_fmt: string;
+  /** recomputed from the two stored bodies now, by this server */
+  recomputed: { held: string; reserve: string; ratio: string; ok: boolean } | null;
+  symbol: string | null;
+}
+export function receiptView(db: DB, id: string): ReceiptView | null {
+  let r: Record<string, string> | undefined;
+  try {
+    r = db.prepare(`SELECT * FROM receipts WHERE id=?`).get(id) as Record<string, string> | undefined;
+  } catch {
+    return null;
+  }
+  if (!r) return null;
+  const meta = callMeta(db, [r.wallet_call_id!, r.pool_call_id!]);
+  let recomputed: ReceiptView['recomputed'] = null;
+  try {
+    const held = sourcedFact(db, { id: 'held', type: 'cg', call_id: r.wallet_call_id!, pointer: r.wallet_pointer!, fmt: 'usd' });
+    const reserve = sourcedFact(db, { id: 'reserve', type: 'cg', call_id: r.pool_call_id!, pointer: r.pool_pointer!, fmt: 'usd' });
+    const ratio = derivedFact({ id: 'ratio', expr: 'pct_of', inputs: [held, reserve], fmt: 'pct_nz' });
+    if (ratio) recomputed = { held: String(held.raw), reserve: String(reserve.raw), ratio: String(ratio.raw), ok: held.raw === r.held_raw && reserve.raw === r.reserve_raw && ratio.raw === r.ratio_raw };
+  } catch {
+    recomputed = null;
+  }
+  const wv = latestWalletView(db, r.wallet!);
+  const sym = wv?.holdings.find((h) => h.mint === r.mint)?.symbol ?? null;
+  return {
+    id: r.id!, wallet: r.wallet!, mint: r.mint!, pool: r.pool!, created_at: r.created_at!, formula: r.formula!, wallet_call: meta.get(r.wallet_call_id!) ?? null, pool_call: meta.get(r.pool_call_id!) ?? null,
+    wallet_pointer: r.wallet_pointer!, pool_pointer: r.pool_pointer!, held: r.held_raw!, reserve: r.reserve_raw!, ratio: r.ratio_raw!,
+    held_fmt: format('usd', r.held_raw!), reserve_fmt: format('usd', r.reserve_raw!), ratio_fmt: format('pct_nz', r.ratio_raw!), recomputed, symbol: sym,
+  };
+}
+export function countStatsRo(db: DB): { counted: number; seen: number } {
+  try {
+    const c = db.prepare(`SELECT COUNT(*) n FROM seen_wallets WHERE sig_verified=1`).get() as { n: number };
+    const s = db.prepare(`SELECT COUNT(*) n FROM seen_wallets`).get() as { n: number };
+    return { counted: c.n, seen: s.n };
+  } catch {
+    return { counted: 0, seen: 0 };
+  }
 }

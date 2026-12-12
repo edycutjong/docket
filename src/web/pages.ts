@@ -18,6 +18,8 @@ export interface Ctx {
   audit: { unbound: number; filings: number; problems: number } | null;
   anchorWallet: string | null;
   now: () => Date;
+  /** the reserve band (USD) the clerk watches, from config/universe.json */
+  band?: { min: number; max: number };
 }
 
 const fmtInt = (n: number) => n.toLocaleString('en-US');
@@ -49,7 +51,7 @@ function lightHeadline(row: FilingRow, db: DB): string {
   return out + esc(tpl.slice(last));
 }
 
-function row(db: DB, r: FilingRow, o: { showToken?: boolean } = {}): string {
+export function row(db: DB, r: FilingRow, o: { showToken?: boolean } = {}): string {
   const a = anchorState(db, r);
   const chips = chipCount(db, r.no);
   const lvl = r.form === 'LIQ-1' ? `<span class="lvl" title="${esc(chainLevel(r.chain_check).text)}">${esc(chainLevel(r.chain_check).tag)}</span>` : '';

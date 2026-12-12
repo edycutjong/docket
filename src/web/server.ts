@@ -8,10 +8,11 @@ import type { DB } from '../lib/db.js';
 import { LiveAudit } from '../lib/audit.js';
 import {
   ATTRIBUTION, anchorState, paragraphs, filingView, integrationsView, investigatorNote, ledgerStats, listFilings, openRo, rawCall, readAuditFile, tokenSheet, verifyBundle,
-  withheldCounts, withheldList, chainLevel, type FilingRow,
+  withheldCounts, withheldList, chainLevel, latestWalletView, walletMints, type FilingRow,
 } from './data.js';
 import { callPage, filingPage, integrationsPage, ledgerPage, tokenPage, verifyPage, withheldPage, type Ctx } from './pages.js';
-import { esc, notFound, setOrigin } from './html.js';
+import { esc, notFound, setOrigin, shortMint } from './html.js';
+import { myPage, receiptPage } from './mypages.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -57,6 +58,7 @@ export function createApp(o: AppOpts): { server: Server; ctx: Ctx; audit: LiveAu
     audit: null,
     anchorWallet: o.anchorWallet ?? null,
     now,
+    band: o.universe?.megafilter ? { min: Number(o.universe.megafilter.reserve_in_usd_min), max: Number(o.universe.megafilter.reserve_in_usd_max) } : undefined,
   };
   const refreshAudit = () => {
     try {
@@ -137,25 +139,29 @@ export function createApp(o: AppOpts): { server: Server; ctx: Ctx; audit: LiveAu
     };
   };
 
-  async function proxyAdmit(req: IncomingMessage, res: ServerResponse) {
+  /** POST → the worker's control socket (the only write path). `fields` picks what the route accepts; the client IP is added here. */
+  async function proxyCtl(req: IncomingMessage, res: ServerResponse, route: '/admit' | '/my' | '/nonce' | '/count') {
     const ip = clientIp(req);
     let raw = '';
     for await (const chunk of req) {
       raw += chunk;
-      if (raw.length > 2048) return json(res, { error: 'too_large' }, 413);
+      if (raw.length > 4096) return json(res, { error: 'too_large' }, 413);
     }
-    let mint = '';
+    let inp: Json;
     try {
-      mint = String((raw.trim().startsWith('{') ? JSON.parse(raw) : Object.fromEntries(new URLSearchParams(raw))).mint ?? '').trim();
+      inp = raw.trim().startsWith('{') ? JSON.parse(raw) : Object.fromEntries(new URLSearchParams(raw));
     } catch {
       return json(res, { error: 'bad_json' }, 400);
     }
-    if (!BASE58.test(mint)) return json(res, { error: 'invalid_mint', message: 'That is not a Solana mint address (base58, 32–44 characters).' }, 400);
+    const mint = String(inp.mint ?? '').trim();
+    const wallet = String(inp.wallet ?? '').trim();
+    if (route === '/admit' && !BASE58.test(mint)) return json(res, { error: 'invalid_mint', message: 'That is not a Solana mint address (base58, 32–44 characters).' }, 400);
+    if (route !== '/admit' && !BASE58.test(wallet)) return json(res, { error: 'invalid_wallet', message: 'That is not a Solana address (base58, 32–44 characters).' }, 400);
     const sock = o.workerSocket;
-    if (!sock || !existsSync(sock)) return json(res, { error: 'worker_unavailable', message: 'The worker is not reachable, so nothing can be admitted right now. Nothing was spent.' }, 503);
-    const payload = JSON.stringify({ mint, ip });
+    if (!sock || !existsSync(sock)) return json(res, { error: 'worker_unavailable', message: 'The worker is not reachable, so nothing can be looked up or admitted right now. Nothing was spent.' }, 503);
+    const payload = JSON.stringify(route === '/admit' ? { mint, ip } : { wallet, ip, signature: String(inp.signature ?? '').slice(0, 200) });
     await new Promise<void>((done) => {
-      const r = httpRequest({ socketPath: sock, path: '/admit', method: 'POST', headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) }, timeout: 45_000 }, (wr) => {
+      const r = httpRequest({ socketPath: sock, path: route, method: 'POST', headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) }, timeout: 45_000 }, (wr) => {
         let b = '';
         wr.on('data', (d) => (b += d));
         wr.on('end', () => {
@@ -171,41 +177,40 @@ export function createApp(o: AppOpts): { server: Server; ctx: Ctx; audit: LiveAu
       });
       r.on('timeout', () => r.destroy(new Error('timeout')));
       r.on('error', () => {
-        json(res, { error: 'worker_unavailable', message: 'The worker did not answer in time. Nothing was admitted.' }, 503);
+        json(res, { error: 'worker_unavailable', message: 'The worker did not answer in time. Nothing was changed.' }, 503);
         done();
       });
       r.end(payload);
     });
   }
 
-  function feed(res: ServerResponse, kind: 'atom' | 'json', q: URLSearchParams, host: string) {
-    const token = q.get('token');
-    if (token && !BASE58.test(token)) return json(res, { error: 'invalid_mint' }, 400);
-    const rows = listFilings(o.db, { forms: ['LIQ-1', 'HOLD-1'], mint: token ?? undefined, limit: 50 });
+  /** Atom / JSON Feed of filings. `mints` restricts to those tokens (a wallet's holdings, one token); no mints = the whole ledger's event filings. */
+  function feed(res: ServerResponse, kind: 'atom' | 'json', f: { mints?: string[]; forms?: string[]; title: string; self: string; id: string; note?: string }, host: string) {
+    const rows = listFilings(o.db, { forms: f.forms, mints: f.mints, limit: 50 });
     const base = o.origin ?? `http://${host}`;
     const head = (r: FilingRow) => paragraphs(r.text_rendered)[0] ?? r.no;
     const body = (r: FilingRow) => paragraphs(r.text_rendered).slice(1).join('\n\n');
     if (kind === 'json') {
       const feedJson = {
-        version: 'https://jsonfeed.org/version/1.1', title: 'Docket — event filings', home_page_url: `${base}/`, feed_url: `${base}/feed.json`,
-        description: `${ATTRIBUTION.text} (${ATTRIBUTION.url}). Each item is a numbered filing; every figure is bound to a stored call.`,
+        version: 'https://jsonfeed.org/version/1.1', title: f.title, home_page_url: `${base}/`, feed_url: `${base}${f.self}.json`,
+        description: `${f.note ? f.note + ' ' : ''}${ATTRIBUTION.text} (${ATTRIBUTION.url}). Each item is a numbered filing; every figure is bound to a stored call.`,
         items: rows.map((r) => ({ id: r.no, url: `${base}/f/${r.no}`, title: head(r), content_text: body(r), date_published: r.filed_at, tags: [r.form], _docket: { filing_hash: r.filing_hash, mint: r.mint, verify: `${base}/verify/${r.no}` } })),
       };
-      return send(res, 200, 'application/feed+json; charset=utf-8', JSON.stringify(feedJson, null, 2), { 'cache-control': 'public, max-age=30' });
+      return send(res, 200, 'application/feed+json; charset=utf-8', JSON.stringify(feedJson, null, 2), { 'cache-control': 'public, max-age=30', 'access-control-allow-origin': '*' });
     }
     const updated = rows[0]?.filed_at ?? new Date().toISOString();
     const xml = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-<title>Docket — event filings</title>
-<subtitle>Numbered, cited reports about long-tail Solana liquidity. ${esc(ATTRIBUTION.text)}.</subtitle>
-<id>urn:docket:feed${token ? ':' + token : ''}</id>
-<link rel="self" href="${esc(base)}/feed.atom${token ? '?token=' + esc(token) : ''}"/>
+<title>${esc(f.title)}</title>
+<subtitle>${esc(f.note ? f.note + ' ' : '')}Numbered, cited reports about long-tail Solana liquidity. ${esc(ATTRIBUTION.text)}.</subtitle>
+<id>urn:docket:feed:${esc(f.id)}</id>
+<link rel="self" href="${esc(base)}${esc(f.self)}.atom"/>
 <link rel="alternate" href="${esc(base)}/"/>
 <updated>${esc(updated.replace(/\.\d+Z$/, 'Z'))}</updated>
 <rights>${esc(ATTRIBUTION.text)} — ${esc(ATTRIBUTION.url)}</rights>
 ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}</title><link rel="alternate" href="${esc(base)}/f/${esc(r.no)}"/><updated>${esc(r.filed_at.replace(/\.\d+Z$/, 'Z'))}</updated><category term="${esc(r.form)}"/><summary>${esc(body(r))}</summary></entry>`).join('\n')}
 </feed>`;
-    send(res, 200, 'application/atom+xml; charset=utf-8', xml, { 'cache-control': 'public, max-age=30' });
+    send(res, 200, 'application/atom+xml; charset=utf-8', xml, { 'cache-control': 'public, max-age=30', 'access-control-allow-origin': '*' });
   }
 
   async function handle(req: IncomingMessage, res: ServerResponse) {
@@ -222,7 +227,16 @@ ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}
     if (path.startsWith('/static/')) return serveStatic(res, path.slice('/static/'.length));
     if (path === '/favicon.ico') return serveStatic(res, 'favicon.svg');
 
-    if (method === 'POST' && path === '/api/v1/admit') return proxyAdmit(req, res);
+    if (method === 'POST' && path === '/api/v1/admit') return proxyCtl(req, res, '/admit');
+    if (method === 'POST' && path === '/api/v1/my') return proxyCtl(req, res, '/my');
+    if (method === 'POST' && path === '/api/v1/my/nonce') return proxyCtl(req, res, '/nonce');
+    if (method === 'POST' && path === '/api/v1/my/count') return proxyCtl(req, res, '/count');
+    if (path === '/api/v1/my' && method === 'GET') {
+      const w = q.get('wallet') ?? '';
+      if (!BASE58.test(w)) return json(res, { error: 'invalid_wallet' }, 400);
+      const v = latestWalletView(o.db, w);
+      return v ? json(res, { status: 'ok', view: v, feeds: { atom: `/feed/w/${w}.atom`, json: `/feed/w/${w}.json` } }) : json(res, { status: 'no_stored_view', message: 'No stored view for this address. A lookup is a POST to /api/v1/my — an explicit click, never a GET.' });
+    }
     if (path === '/api/v1/admit') return json(res, { error: 'method_not_allowed', message: 'Admission is a POST on an explicit click; a GET never admits.' }, 405, { allow: 'POST' });
     if (method !== 'GET' && method !== 'HEAD') return json(res, { error: 'method_not_allowed' }, 405, { allow: 'GET, HEAD, POST (admit only)' });
 
@@ -248,8 +262,33 @@ ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}
       const page = CALL_ID.test(m[1]!) ? callPage(ctx, m[1]!, p && p.startsWith('/') && p.length < 300 ? p : null, q.get('full') === '1') : null;
       return page ? html(res, page) : html(res, notFound(path, 'stored call'), 404);
     }
-    if (path === '/feed.atom') return feed(res, 'atom', q, req.headers.host ?? 'localhost');
-    if (path === '/feed.json') return feed(res, 'json', q, req.headers.host ?? 'localhost');
+    // feeds are pull-only and read the stored ledger: a GET never spends a CoinGecko call and never admits anything
+    if ((m = path.match(/^\/feed(?:\.(atom|json))$/))) {
+      const token = q.get('token');
+      if (token && !BASE58.test(token)) return json(res, { error: 'invalid_mint' }, 400);
+      return feed(res, m[1] as 'atom' | 'json', { forms: ['LIQ-1', 'HOLD-1'], mints: token ? [token] : undefined, title: 'Docket — event filings', self: '/feed', id: token ?? 'all' }, req.headers.host ?? 'localhost');
+    }
+    if ((m = path.match(/^\/feed\/t\/([^/.]+)\.(atom|json)$/))) {
+      if (!BASE58.test(m[1]!)) return json(res, { error: 'invalid_mint' }, 400);
+      const sh = tokenSheet(o.db, m[1]!, o.forms['LIQ-1'].liq_event_usd);
+      if (!sh) return json(res, { error: 'not_on_record', message: 'This token is not on the record, so it has no feed. Admission is a POST on an explicit click.' }, 404);
+      return feed(res, m[2] as 'atom' | 'json', { mints: [m[1]!], title: `Docket — ${sh.name ?? shortMint(m[1]!)}`, self: `/feed/t/${m[1]}`, id: `t:${m[1]}`, note: `Every filing on record for ${sh.name ?? m[1]}.` }, req.headers.host ?? 'localhost');
+    }
+    if ((m = path.match(/^\/feed\/w\/([^/.]+)\.(atom|json)$/))) {
+      if (!BASE58.test(m[1]!)) return json(res, { error: 'invalid_wallet' }, 400);
+      const v = latestWalletView(o.db, m[1]!);
+      if (!v) return json(res, { error: 'no_stored_view', message: 'No stored view for this wallet. Open /my and look the address up first (a click, because it spends a CoinGecko call); a feed read never does.' }, 404);
+      return feed(res, m[2] as 'atom' | 'json', { mints: walletMints(v), title: `Docket — wallet ${shortMint(m[1]!)}`, self: `/feed/w/${m[1]}`, id: `w:${m[1]}`, note: `Filings about the tokens this wallet held when it was last looked up (${v.at}).` }, req.headers.host ?? 'localhost');
+    }
+    if (path === '/my') {
+      const w = q.get('wallet');
+      if (w && !BASE58.test(w)) return html(res, notFound(path, 'wallet address'), 400);
+      return html(res, myPage(ctx, w));
+    }
+    if ((m = path.match(/^\/r\/([^/]+)$/))) {
+      const page = /^r_[0-9a-f]{16}$/.test(m[1]!) ? receiptPage(ctx, m[1]!) : null;
+      return page ? html(res, page) : html(res, notFound(path, 'view receipt'), 404);
+    }
 
     // ---------- API ----------
     if (path === '/api/v1/ledger') {

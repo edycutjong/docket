@@ -322,3 +322,24 @@ pre.json mark{background:rgba(29,62,145,.16);color:inherit;outline:2px solid var
 .note{border-left:3px solid var(--withheld);background:rgba(164,37,27,.05);padding:10px 14px;margin:14px 0;max-width:var(--measure);font-size:15.5px;line-height:1.5}
 .note strong{font-family:var(--font-body);letter-spacing:.04em}
 .banner--slim{padding:8px 14px;font-size:15px;line-height:1.4;margin-top:12px}
+
+/* ---- P1d: my docket, receipts ---- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.connect{margin:28px 0 8px;max-width:880px}
+.wallets{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px;min-height:46px}
+.btn--wallet{display:inline-flex;align-items:center;gap:8px}
+.btn--wallet img{border-radius:3px}
+.holds{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.hold{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr) minmax(0,1.6fr);gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.hold__val{font:600 18px/1.2 var(--font-data);text-align:right}
+.hold__note{grid-column:1 / -1;font-size:14px;line-height:1.45}
+.viewline{grid-column:1 / -1;margin:6px 0 0;font-size:15px;line-height:1.5;border-left:3px solid var(--after);padding:2px 0 2px 12px}
+.hold--on_record .hold__tok a,.hold--admitted_now .hold__tok a{font-weight:700}
+.tally{margin-top:40px;font-size:15px}
+.recipe{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px}
+.recipe th,.recipe td{border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.verdict{border:1.5px solid var(--ink);padding:10px 14px;margin:14px 0}
+.verdict--ok{border-color:var(--after)}
+.verdict--bad{border-color:var(--withheld);color:var(--withheld)}
+.ok{color:var(--after)} .err{color:var(--withheld)}
+@media (max-width:640px){.hold{grid-template-columns:1fr auto}.hold__st{grid-column:1 / -1}.hold__val{text-align:right}}
