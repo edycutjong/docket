@@ -1,18 +1,24 @@
 {
  "video": {
   "file": "docket demo video (YouTube upload of assets/docket_demo_final.mp4)",
-  "duration_s": 179.319,
+  "duration_s": 179.203,
   "fps": 60,
   "size": "1920x1080",
   "page_turn_wipe_s": 0.6
  },
- "method": "Every product pixel is a Chrome DevTools Protocol screencast (Page.startScreencast) of the running app at http://localhost:3103 (live ledger, worker filing), 1280x720 CSS px at device scale 2. Inside a \"play\" piece the source plays at 1x. A \"hold\" repeats one frame while nothing on screen changed. \"removed\" lists every span of capture time left out, with the number of frames the screen painted inside it: 0 means the screen did not change (a pause of the capture script). The one removed span with a painted frame is the admit wait, labelled on screen \"CUT · 56 S LATER, REAL TIME\".",
- "overlays": "kicker cards, the \"REAL APP · LIVE LEDGER · 1× · DATA BY COINGECKO API\" tag, underline marks, the cursor (drawn at each logged mouse position) and the end card are added in the edit",
+ "method": "Every product pixel is a Chrome DevTools Protocol screencast (Page.startScreencast) of the running app at http://localhost:3103 (live ledger, worker filing), 1280x720 CSS px at device scale 2. Inside a \"play\" piece the source plays at 1x. A \"hold\" repeats one frame while nothing on screen changed. \"removed\" lists every span of capture time left out, with the number of frames the screen painted inside it: 0 means the screen did not change (a pause of the capture script). The one removed span with a painted frame is the admit wait, labelled on screen \"CUT · 56 S LATER, REAL TIME\". A hold is a still kept under narration; it can last longer than the screen really stayed still before its next repaint: each hold lists held_s, real_static_s (time to the next repaint in the capture) and held_beyond_real_s. Nothing that moves is ever slowed or sped: the on-screen tag says \"motion 1×\".",
+ "overlays": "kicker cards, the \"REAL APP · LIVE LEDGER · MOTION 1× · DATA BY COINGECKO API\" tag, underline marks, the cursor (drawn at each logged mouse position) and the end card are added in the edit",
+ "totals": {
+  "product_footage_s": 176.203,
+  "held_s": 97.112,
+  "held_beyond_real_s": 59.677,
+  "removed_s": 81.901
+ },
  "segments": [
   {
    "name": "main",
    "start_s": 0.0,
-   "dur_s": 82.193,
+   "dur_s": 81.993,
    "capture": "cap-main-2026-12-12T1351",
    "pieces": [
     [
@@ -58,7 +64,7 @@
     [
      "hold",
      18.561,
-     7.842
+     7.642
     ],
     [
      "play",
@@ -102,21 +108,21 @@
      "frames_painted_in_skip": 0
     },
     {
-     "at": 51.643,
+     "at": 51.443,
      "src_from": 18.561,
      "src_to": 23.184,
      "skipped_s": 4.623,
      "frames_painted_in_skip": 0
     },
     {
-     "at": 67.792,
+     "at": 67.592,
      "src_from": 24.877,
      "src_to": 29.102,
      "skipped_s": 4.225,
      "frames_painted_in_skip": 0
     },
     {
-     "at": 73.131,
+     "at": 72.931,
      "src_from": 34.441,
      "src_to": 34.451,
      "skipped_s": 0.01,
@@ -125,53 +131,53 @@
    ],
    "holds": [
     {
-     "src": 1.726,
-     "d": 24.438,
-     "resume": 6.074,
-     "painted_between": 0
+     "src_s": 1.726,
+     "held_s": 24.438,
+     "real_static_s": 4.604,
+     "held_beyond_real_s": 19.834
     },
     {
-     "src": 10.964,
-     "d": 3.477,
-     "resume": 10.984,
-     "painted_between": 0
+     "src_s": 10.964,
+     "held_s": 3.477,
+     "real_static_s": 0.032,
+     "held_beyond_real_s": 3.445
     },
     {
-     "src": 12.119,
-     "d": 2.174,
-     "resume": 12.119,
-     "painted_between": 0
+     "src_s": 12.119,
+     "held_s": 2.174,
+     "real_static_s": 0.56,
+     "held_beyond_real_s": 1.614
     },
     {
-     "src": 18.561,
-     "d": 7.842,
-     "resume": 23.184,
-     "painted_between": 0
+     "src_s": 18.561,
+     "held_s": 7.642,
+     "real_static_s": 4.718,
+     "held_beyond_real_s": 2.924
     },
     {
-     "src": 24.877,
-     "d": 14.456,
-     "resume": 29.102,
-     "painted_between": 0
+     "src_s": 24.877,
+     "held_s": 14.456,
+     "real_static_s": 4.285,
+     "held_beyond_real_s": 10.171
     },
     {
-     "src": 35.695,
-     "d": 7.818,
-     "resume": 35.695,
-     "painted_between": 0
+     "src_s": 35.695,
+     "held_s": 7.818,
+     "real_static_s": null,
+     "held_beyond_real_s": null
     }
    ]
   },
   {
    "name": "tamper",
-   "start_s": 81.593,
-   "dur_s": 9.938,
+   "start_s": 81.393,
+   "dur_s": 11.638,
    "capture": "cap-tamper-2026-12-12T1356",
    "pieces": [
     [
      "play",
      1.2,
-     11.138
+     12.838
     ]
    ],
    "removed": [],
@@ -179,7 +185,7 @@
   },
   {
    "name": "strike",
-   "start_s": 90.931,
+   "start_s": 92.431,
    "dur_s": 41.201,
    "capture": "cap-strike-2026-12-12T1353",
    "pieces": [
@@ -280,50 +286,38 @@
    ],
    "holds": [
     {
-     "src": 2.482,
-     "d": 2.268,
-     "resume": 2.532,
-     "painted_between": 0
+     "src_s": 2.482,
+     "held_s": 2.268,
+     "real_static_s": 0.248,
+     "held_beyond_real_s": 2.02
     },
     {
-     "src": 5.479,
-     "d": 15.323,
-     "resume": 11.898,
-     "painted_between": 0
+     "src_s": 5.479,
+     "held_s": 15.323,
+     "real_static_s": 6.617,
+     "held_beyond_real_s": 8.706
     }
    ]
   },
   {
    "name": "withheld",
-   "start_s": 131.532,
-   "dur_s": 6.91,
+   "start_s": 133.032,
+   "dur_s": 5.434,
    "capture": "cap-withheld-2026-12-12T1354",
    "pieces": [
     [
      "play",
      0.3,
-     6.546
-    ],
-    [
-     "hold",
-     6.546,
-     0.664
+     5.734
     ]
    ],
    "removed": [],
-   "holds": [
-    {
-     "src": 6.546,
-     "d": 0.664,
-     "resume": 6.546,
-     "painted_between": 0
-    }
-   ]
+   "holds": []
   },
   {
    "name": "admit",
-   "start_s": 137.842,
-   "dur_s": 17.757,
+   "start_s": 137.866,
+   "dur_s": 18.017,
    "capture": "cap-admit-2026-12-12T1357",
    "pieces": [
     [
@@ -339,7 +333,7 @@
     [
      "hold",
      64.583,
-     7.812
+     8.072
     ]
    ],
    "removed": [
@@ -353,16 +347,16 @@
    ],
    "holds": [
     {
-     "src": 64.583,
-     "d": 7.812,
-     "resume": 64.583,
-     "painted_between": 0
+     "src_s": 64.583,
+     "held_s": 8.072,
+     "real_static_s": null,
+     "held_beyond_real_s": null
     }
    ]
   },
   {
    "name": "errata",
-   "start_s": 154.999,
+   "start_s": 155.283,
    "dur_s": 17.92,
    "capture": "cap-errata-2026-12-12T1354",
    "pieces": [
@@ -380,23 +374,23 @@
    "removed": [],
    "holds": [
     {
-     "src": 6.776,
-     "d": 11.444,
-     "resume": 6.776,
-     "painted_between": 0
+     "src_s": 6.776,
+     "held_s": 11.444,
+     "real_static_s": 0.481,
+     "held_beyond_real_s": 10.963
     }
    ]
   },
   {
    "name": "end",
-   "start_s": 172.319,
-   "dur_s": 7.0,
+   "start_s": 172.603,
+   "dur_s": 6.6,
    "capture": null,
    "pieces": [
     [
      "end",
      0,
-     7.0
+     6.6
     ]
    ],
    "removed": [],
