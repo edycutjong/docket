@@ -96,7 +96,7 @@ export function ledgerPage(c: Ctx, q: URLSearchParams): string {
   <div class="hero__grid">
     <div class="hero__main">
       <p class="eyebrow">The record · ran unattended <strong>${esc(unattended(s.running_hours))}</strong> since the ${esc(s.running_basis)}${s.first_anchor_at ? ` (<a href="${esc(c.anchorWallet ? solscanAcct(c.anchorWallet) : '/integrations/verify')}" rel="noopener">${esc(utc(s.first_anchor_at))}</a>)` : ''}</p>
-      <h1 id="h1" class="hero__title">Filed minutes after it happens. <em>Anchored on Solana.</em></h1>
+      <h1 id="h1" class="hero__title">Every figure filed with its call. <em>Anchored on Solana.</em></h1>
       <p class="lede">A clerk watches <span class="tag">${esc(String(s.universe.core + s.universe.admitted))} pools</span> and files a numbered report when long-tail liquidity moves; every figure links to the stored CoinGecko call it came from.</p>
     </div>
     <section class="admit" aria-labelledby="admit-h">
@@ -112,7 +112,7 @@ export function ledgerPage(c: Ctx, q: URLSearchParams): string {
   </div>
   <ul class="figs" aria-label="Headline figures">
     <li class="fig"><a href="#register"><span class="fig__v">${fmtInt(s.event_filings)}</span><span class="fig__l">event filings</span></a><span class="fig__s">liquidity events ≥ $${fmtInt(floor)} · ${fmtInt(s.opening_statements)} opening statements shown apart</span></li>
-    <li class="fig"><a href="/api/v1/ledger"><span class="fig__v">${p50 === null ? '—' : `${p50} s`}</span><span class="fig__l">p50 block time → filing${s.live_latency.n ? ` · n=${s.live_latency.n}` : ''}</span></a><span class="fig__s">${s.live_latency.n ? `filed live, max ${s.live_latency.max} s` : 'no live event filed yet — never estimated'}${s.late_event_filings ? ` · ${s.late_event_filings} late, counted apart` : ''}</span></li>
+    <li class="fig"><a href="/api/v1/ledger"><span class="fig__v">${p50 === null ? '—' : `${p50} s`}</span><span class="fig__l">p50 block time → filing${s.live_latency.n ? ` · n=${s.live_latency.n}` : ''}</span></a><span class="fig__s">${s.live_latency.n ? `filed live, max ${s.live_latency.max} s` : 'no live event filed yet — never estimated'}${s.late_event_filings ? ` · ${s.late_event_filings} late, counted apart` : ''}${s.all_latency.n ? ` · all ${s.all_latency.n} event filings: p50 ${s.all_latency.p50} s, p95 ${s.all_latency.p95} s` : ''}</span></li>
     <li class="fig"><a href="${lastAnchor ? esc(solscanTx(lastAnchor.memo_sig)) : '/integrations/verify'}" rel="noopener"><span class="fig__v">${fmtInt(s.anchors_confirmed)}</span><span class="fig__l">hourly anchors on mainnet</span></a><span class="fig__s">${fmtInt(s.filings_anchored)} of ${fmtInt(s.filings)} filings sealed in a Merkle root</span></li>
   </ul>
 </section>`;
@@ -330,7 +330,7 @@ export function withheldPage(c: Ctx): string {
   };
   const body = `<section class="sheet" aria-labelledby="w-h">
   <header class="sheet__head"><div><p class="eyebrow">The visible agency</p><h1 id="w-h" class="title">Withheld by the Clerk</h1></div></header>
-  <p class="lede">The drafting model writes sentences; the Clerk files only those that pass. Here are the drafts it struck — ${fmtInt(total)} organic so far, against ${fmtInt(filedDrafts)} model drafts it accepted. A struck draft never reaches the ledger; the filing shown instead was rendered from the Clerk’s own template.</p>
+  <p class="lede">The drafting model writes sentences; the Clerk files only those that pass. Here are the drafts it struck — ${fmtInt(total)} organic so far, against ${fmtInt(filedDrafts)} model drafts it accepted. A struck draft never reaches the ledger: the Clerk asks again with the reason, and only if no draft passes does it file from its own labelled template.</p>
   <ul class="reasons">${counts.map((x) => `<li><code>${esc(x.reason)}</code> <strong>${x.n}</strong><span class="muted"> ${esc(REASON_TEXT[x.reason] ?? '')}</span></li>`).join('') || '<li class="muted">Nothing withheld yet.</li>'}</ul>
   <h2 class="sect">Organic — real drafts from live filings</h2>
   <ol class="struck-list">${organic.map(draftOf).join('\n') || '<li class="empty">None.</li>'}</ol>

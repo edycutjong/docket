@@ -223,6 +223,8 @@ export interface LedgerStats {
   audited_filings: number | null;
   audit_problems: number | null;
   live_latency: { n: number; p50: number | null; p95: number | null; max: number | null };
+  /** every LIQ-1 with an event time, late ones included */
+  all_latency: { n: number; p50: number | null; p95: number | null };
   late_event_filings: number;
   last_filing: { no: string; filed_at: string; form: string } | null;
   anchors_confirmed: number;
@@ -249,6 +251,7 @@ export function ledgerStats(db: DB, o: { audit: { unbound: number; filings: numb
   const filings = n(`SELECT COUNT(*) n FROM filings`);
   const tpl = n(`SELECT COUNT(*) n FROM filings WHERE drafter='template'`);
   const lat = (db.prepare(`SELECT (julianday(filed_at) - julianday(event_time)) * 86400 AS s FROM filings WHERE form='LIQ-1' AND COALESCE(late_by_s,0)=0 AND event_time IS NOT NULL ORDER BY s`).all() as { s: number }[]).map((r) => Math.round(r.s));
+  const allLat = (db.prepare(`SELECT (julianday(filed_at) - julianday(event_time)) * 86400 AS s FROM filings WHERE form='LIQ-1' AND event_time IS NOT NULL ORDER BY s`).all() as { s: number }[]).map((r) => Math.round(r.s));
   const hb = kv(db, 'heartbeat') as Json;
   const st = kv(db, 'status') as Json;
   const hbAge = hb?.at ? Math.round((now.getTime() - Date.parse(hb.at)) / 1000) : null;
@@ -274,6 +277,7 @@ export function ledgerStats(db: DB, o: { audit: { unbound: number; filings: numb
     audited_filings: o.audit ? o.audit.filings : null,
     audit_problems: o.audit ? o.audit.problems : null,
     live_latency: { n: lat.length, p50: pctile(lat, 50), p95: pctile(lat, 95), max: lat.length ? lat[lat.length - 1]! : null },
+    all_latency: { n: allLat.length, p50: pctile(allLat, 50), p95: pctile(allLat, 95) },
     late_event_filings: n(`SELECT COUNT(*) n FROM filings WHERE form IN ('LIQ-1','HOLD-1') AND late_by_s > 0`),
     last_filing: last ?? null,
     anchors_confirmed: n(`SELECT COUNT(*) n FROM anchors WHERE status='confirmed'`),

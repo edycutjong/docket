@@ -1,6 +1,6 @@
 # Docket
 
-> Filed minutes after it happens. Anchored on Solana.
+> Every figure filed with its call. Anchored on Solana.
 
 Docket is an autonomous clerk for long-tail Solana tokens: it files only verified, cited facts about
 pool liquidity events — every figure bound to the CoinGecko API call it came from — and anchors the
