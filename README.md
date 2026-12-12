@@ -2,6 +2,8 @@
 
 > Every figure filed with its call. Anchored on Solana.
 
+<p align="center"><img src="docs/assets/readme-hero-animated.svg" alt="Docket — $196,193 removed from the Optimus pool — stamped 35 seconds after it happened, every figure tied to its call." width="100%"></p>
+
 Docket is an autonomous clerk for long-tail Solana tokens. It watches pools on PumpSwap and Meteora, and when
 liquidity moves it files a numbered report (`DKT-2026-000092`). **Every figure in a filing is bound to the stored
 CoinGecko API response it was read from; a draft containing a number the Clerk cannot trace to a stored call is
@@ -32,6 +34,19 @@ the late filings counted below — with amounts matched against the pool's own t
 step reads a public Solana RPC, so it needs network access; drop `--chain` for a fully offline check.
 
 The same checks run in the browser on `/verify/<filing no>` of the running app.
+
+## One filing, four pages (live app, 2026-12-12)
+
+All four pictures are of the same real filing, `DKT-2026-000088`, captured from the running app at 1280 px wide.
+The API state at capture time is pinned in [`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json),
+and the filing's offline proof bundle is [`evidence/verify/DKT-2026-000088.bundle.json`](evidence/verify/DKT-2026-000088.bundle.json).
+
+| | |
+|---|---|
+| <img src="docs/screenshots/filing-DKT-2026-000088.png" alt="Filing page DKT-2026-000088: Liquidity removed: $196,193 from the Optimus pool on pumpswap, every blue figure tagged with the call it came from, stamped FILED 04:02:20 UTC" width="100%"> | <img src="docs/screenshots/verify-DKT-2026-000088.png" alt="In-browser verification of DKT-2026-000088: five stored responses re-hashed, twelve cited values re-read, filing hash and the hour's Merkle root recomputed, matched byte for byte against the Solana memo" width="100%"> |
+| **`/f/DKT-2026-000088`** — the filed text. Each blue figure links to the stored call it was read from. | **`/verify/DKT-2026-000088`** — every check re-run in the browser, ending at the mainnet memo. |
+| <img src="docs/screenshots/call-c_01M9M6MJE143TYHYASDNDK695C.png" alt="Stored CoinGecko liquidity_events response c_01M9M6MJE143TYHYASDNDK695C cited by DKT-2026-000088, with the volume_in_usd value marked" width="100%"> | <img src="docs/screenshots/withheld.png" alt="The withheld register: drafts the Clerk struck before filing, with the reason for each and the digits masked" width="100%"> |
+| **`/c/c_01M9…695C`** — the stored CoinGecko response behind the `$196,193` in `DKT-2026-000088`, value marked. | **`/withheld`** — drafts struck before filing. Drafts #113 and #114 were the first two attempts at `DKT-2026-000088` ([`evidence/ledger/DKT-2026-000088-withheld.json`](evidence/ledger/DKT-2026-000088-withheld.json)). |
 
 ## Run it for real
 
