@@ -9,47 +9,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { openDb } from '../src/lib/db.js';
-import { auditRendered, joinTemplate, recomputeHash, render } from '../src/worker/clerk.js';
-import { verifyFact, type Fact } from '../src/worker/facts.js';
+import { auditRows } from '../src/lib/audit.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const path = process.argv[2] ?? 'data/docket.db';
 const db = openDb(path);
 const rows = db.prepare(`SELECT * FROM filings ORDER BY seq`).all() as Json[];
-const problems: { no: string; check: string; detail: string }[] = [];
-let digitRuns = 0;
-let factsChecked = 0;
-let expected = 1;
-for (const r of rows) {
-  if (r.seq !== expected) problems.push({ no: r.no, check: 'dense_seq', detail: `seq ${r.seq}, expected ${expected}` });
-  expected = r.seq + 1;
-  const t = JSON.parse(r.template_json);
-  const facts: Fact[] = JSON.parse(r.facts_json);
-  const map = new Map(facts.map((f) => [f.id, f]));
-  let text = '';
-  let spans: ReturnType<typeof render>['spans'] = [];
-  try {
-    ({ text, spans } = render(joinTemplate(t.template), map));
-  } catch (e) {
-    problems.push({ no: r.no, check: 'render', detail: (e as Error).message });
-    continue;
-  }
-  if (text !== r.text_rendered) problems.push({ no: r.no, check: 're_render', detail: 'stored text differs from re-render' });
-  digitRuns += [...text.matchAll(/\p{N}+/gu)].length;
-  const bad = auditRendered(text, spans);
-  if (bad.length) problems.push({ no: r.no, check: 'unbound_numeral', detail: bad.join(',') });
-  for (const f of facts) {
-    factsChecked++;
-    const v = verifyFact(db, f, map);
-    if (v) problems.push({ no: r.no, check: 'fact', detail: v });
-    if (f.call_id) {
-      const src = db.prepare(`SELECT source FROM calls WHERE id=?`).get(f.call_id) as { source: string } | undefined;
-      if (src?.source === 'recorded') problems.push({ no: r.no, check: 'recorded_on_judged_path', detail: f.id });
-    }
-  }
-  if (recomputeHash(r) !== r.filing_hash) problems.push({ no: r.no, check: 'hash', detail: 'filing_hash does not recompute' });
-}
-const unboundFilings = new Set(problems.filter((p) => p.check === 'unbound_numeral').map((p) => p.no)).size;
+const { problems, digitRuns, factsChecked, unbound: unboundFilings } = auditRows(db, rows);
 const out = {
   db: basename(path),
   audited_at: new Date().toISOString(),

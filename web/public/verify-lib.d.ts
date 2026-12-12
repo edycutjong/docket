@@ -1,0 +1,13 @@
+export function hex(buf: ArrayBuffer | Uint8Array): string;
+export function unhex(h: string): Uint8Array;
+export function sha256Hex(x: string | Uint8Array): Promise<string>;
+export function jcs(v: unknown): string;
+export function filingRecord(f: Record<string, unknown>): Record<string, unknown>;
+export function filingHash(f: Record<string, unknown>): Promise<string>;
+export const EMPTY_ROOT: string;
+export function merkleRoot(h: string[]): Promise<string>;
+export function memoText(a: { hour_utc: string; first_seq: number; last_seq: number; n_filings: number; root_hex: string }): string;
+export function getPointer(body: unknown, pointer: string): unknown;
+export function sameValue(stored: unknown, raw: string | null): boolean;
+export function diffSegments(a: string, b: string): { t: string; bad: boolean }[];
+export function memoFromTx(tx: unknown): string | null;

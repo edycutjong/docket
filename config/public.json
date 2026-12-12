@@ -1,0 +1,4 @@
+{
+  "_comment": "Public, judge-facing constants for the web UI. The anchor wallet is a PUBLIC address (the keypair stays in ~/.config/docket/ and is never read by the web process).",
+  "anchor_wallet": "Fwz43mQ78o8EzzAtFZjQQN1Sq9EFuwQwniFhSjeKLkjo"
+}
