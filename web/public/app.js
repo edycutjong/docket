@@ -113,8 +113,11 @@ if (form) {
 }
 
 // raw-call page: centre the cited value inside the scrolling body
+// The browser's own #hit jump scrolls every scroller so the mark sits at its top edge: the top line of the <pre>, under the
+// sticky header — the cited value was hidden right after a chip click. Centre it in the <pre> and in the window after load.
 const hit = $('#hit');
 if (hit) {
-  const pre = hit.closest('pre');
-  if (pre) pre.scrollTop = Math.max(0, hit.offsetTop - pre.clientHeight / 2);
+  const centre = () => hit.scrollIntoView({ block: 'center', inline: 'nearest' });
+  if (document.readyState === 'complete') requestAnimationFrame(centre);
+  else addEventListener('load', () => requestAnimationFrame(centre), { once: true });
 }
