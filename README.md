@@ -36,7 +36,7 @@ Data by [CoinGecko API](https://www.coingecko.com/en/api).
 **Status, stated plainly:** the pre-registered 6-hour kill test missed its bar on both runs (run 2 ended 16:30 WIB:
 10 events recorded, 6 detected within 5 minutes, 10 needed — [`docs/KILLTEST.md`](docs/KILLTEST.md)). The worker was
 stopped at 16:32 WIB on 2026-12-12 on that verdict and restarted at 18:58 WIB the same day, with the bar unchanged;
-the screenshots are dated snapshots (99-filing ledger, 13:27 UTC); the Engineering Rigor table is from the 104-filing ledger of 15:40 UTC. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
+the four screenshots are pinned to the 96-filing ledger of 07:17 UTC (`evidence/ledger/screens-2026-12-12.json`) and the hero image's figures to the ledger as of the 99th filing; the Engineering Rigor table is from the 104-filing ledger of 15:40 UTC. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
 quickest way to see the system work is the no-key check under [Getting Started](#-getting-started).
 
 ## 📸 See it in Action
@@ -83,7 +83,7 @@ from. An LLM asked to write that report will happily write a plausible number.
 
 ### The Solution
 
-Docket is an autonomous clerk for long-tail Solana tokens. It watches 50 PumpSwap pools, plus any pool a visitor admits (so far 4 tokens admitted, 3 still watched; no outside user has signed in);
+Docket is an autonomous clerk for long-tail Solana tokens. It watches 50 PumpSwap pools, plus any pool a visitor admits (so far 5 tokens admitted, 4 still watched, all by the team's own tests; no outside user has signed in);
 CoinGecko tracks liquidity events on PumpSwap and two Meteora pool types. When liquidity moves it files a numbered report (`DKT-2026-000092`). **Every
 dollar figure and date that comes from CoinGecko or from the chain, and every transaction, sender and slot, carries a pointer into
 the stored API response it was read from. Pool and token addresses shown as short identifiers in opening statements, and the
@@ -132,7 +132,7 @@ and the credits spent). Developer-experience notes from the spike: [`docs/DX-REP
 | `pools/{pool}/liquidity_events` | the event rows a liquidity-event filing is made from (amounts, sender, tx, block time) |
 | `tokens/{mint}/info` | token labels in opening statements |
 | `tokens/{mint}/top_holders` | holder facts for opening statements |
-| `pools/{pool}/trades`, `wallets/{addr}/trades`, `wallets/{addr}/transfers` | Investigator follow-up tools, fenced by code to the event's pool/sender and window. Wired; wallet tools are covered by eval E8, pool trades have no test. **Not usefully exercised on this ledger**: 0 pool-trade calls, and all 9 wallet-trade calls got HTTP 400 because our request window reached into the future (fixed in code with a regression test, `followUpWindow` in `test/review-r03.test.ts`; after the fix the one call made returned HTTP 200 with no rows) |
+| `pools/{pool}/trades`, `wallets/{addr}/trades`, `wallets/{addr}/transfers` | Investigator follow-up tools, fenced by code to the event's pool/sender and window. Wired; wallet tools are covered by eval E8, pool trades have no test. **Barely exercised on this ledger**: 0 pool-trade calls, and 9 of the 14 wallet-trade calls got HTTP 400 because our request window reached into the future (fixed in code with a regression test, `followUpWindow` in `test/review-r03.test.ts`; the 5 made after the fix returned HTTP 200: 2 empty, 3 with trades, and DKT-2026-000104's label rests on one of them) |
 | `tokens/{mint}/pools` | admission check when a visitor pastes a mint |
 | `onchain/wallets/{addr}/balances` (no `networks/solana` segment) | `/my`: a pasted or connected wallet's long-tail holdings |
 | `megafilter`, `dexes` | one-off universe selection and DEX coverage discovery, run as scripts (`scripts/pick_universe.ts`, `scripts/spike_coverage.ts`), not by the worker |
@@ -186,7 +186,7 @@ Numbers below come from scripts in `scripts/`; most write to `evidence/`. The Fi
 
 | Metric | Value | Source |
 |---|---|---|
-| Tests | 139 passing (vitest, 13 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
+| Tests | 140 passing (vitest, 13 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
 | Filings | 104 (78 opening statements, 26 liquidity-event filings) | `scripts/docket_status.ts` |
 | Unbound numerals | 0 of 104 filings; 2,302 facts re-verified | `evidence/audit/numerals-docket.json` |
 | Agent evals | 11 / 11 | `evidence/evals/eval-agents.json` |
@@ -222,19 +222,19 @@ Numbers below come from scripts in `scripts/`; most write to `evidence/`. The Fi
    12 live filings, p50 63 s; 14 of 26 were late and are shown as late.
 3. **The amount check covers only swaps that move the pool's own token accounts**; routed transactions stay at
    signature + block time.
-4. **The Investigator's follow-up tools produced no usable result on the ledger.** 9 of the 10 wallet-trade calls got HTTP
-   400 (our request window reached past now; fixed in code; the one call made after the fix returned HTTP 200 with no rows). Pool trades were never called and have no
+4. **The Investigator's follow-up tools are barely exercised.** 9 of the 14 wallet-trade calls got HTTP
+   400 (our request window reached past now; fixed in code); the 5 made after the fix returned HTTP 200 (2 empty, 3 with trades), and one filing's label (DKT-2026-000104) rests on one of them. Pool trades were never called and have no
    test. `DKT-2026-000088` did have an Investigator run (3 stored calls, label `unknown`) that its page and API did not
    show: the lookup compared `…:46Z` with `…:46.000Z` as strings. Fixed after the filings were captured, so the pinned
    `evidence/ledger/DKT-2026-000088.json` still says `"investigator": null`. The string compare hid the run on the page and API of the 21 liquidity-event filings made before the fix. A run with its tool calls is exported in `evidence/ledger/DKT-2026-000051.json` (`investigator_runs`).
 5. **Not every figure carries a pointer.** In `DKT-2026-000088`, 7 of 19 facts (detected and filed times, the derived
    share, latency, Investigator call count, form, event call id) point into no stored response; the hash seals them, nothing re-derives them.
 6. **Clock times are Docket's own clock**; the Solana memo proves only that the record existed by the anchor's block time.
-7. **A known bug, found by us while drawing the architecture figure and not fixed**: the `drafts` table's `CHECK`
-   (`src/lib/db.ts:33`) omits `UNANCHORED_SENTENCE`, which `clerk.ts` can return. That draft is still never filed, but
-   the job errors (caught and logged) instead of recording the strike on `/withheld`. One live hit: `data/worker.log`
-   2026-12-12T04:59:07Z. The fix is a schema migration on an append-only table; it was held while run 2 recorded and
-   then the worker stopped.
+7. **Fixed late (build 9c56489): a bug we found while drawing the architecture figure.** The `drafts` table's `CHECK`
+   omitted `UNANCHORED_SENTENCE`, which `clerk.ts` can return, so that draft was never filed and the job errored instead of
+   recording the strike on `/withheld`. One hit, in the local worker log (not in the repo) at 2026-12-12T04:59:07Z. `openDb`
+   now rebuilds the table in place, keeping rows and append-only triggers (`src/lib/db.ts`, `test/db.test.ts`); the worker ran
+   the old schema until its restart at 22:43 WIB.
 8. **Outside model review found real defects, kept as regressions** ([`test/review-r03.test.ts`](test/review-r03.test.ts)).
    Held, not fixed, among others: credit accounting scoped to the interactive caller, negative latency clamping to 0 s on a clock
    behind chain time, schema migrations (`user_version`), and a null `trigger_id` on Drafter run records.
@@ -262,7 +262,7 @@ npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.js
 # override with SOLANA_RPC_URL). Needs network. Last line printed: VERIFIED DKT-2026-000092: every step passed
 npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain
 # optional: the test suite and typecheck
-npm test && npx tsc --noEmit    # 139 tests (vitest)
+npm test && npx tsc --noEmit    # 140 tests (vitest)
 ```
 
 The check prints `PASS` for `bodies · pointers · filing_hash · merkle_root · memo_text` (and `chain_memo` with `--chain`) and
@@ -278,7 +278,7 @@ is `DKT-2026-000088` ([`evidence/verify/DKT-2026-000088.check.txt`](evidence/ver
 # (PORT, DOCKET_DB, SOLANA_RPC_URL, ANCHOR_KEYPAIR) and the keys below. Keys are never stored in the repo:
 export COINGECKO_API_KEY=...        # a CoinGecko Pro API key; the worker caps itself at 21,000 credits/day
 export ANTHROPIC_API_KEY=...        # the Drafter/Investigator; (with none, or `DOCKET_LLM=off`, filings are template-only)
-npx tsx src/worker/main.ts          # the always-on loop (one SQLite writer, data/docket.db)
+npx tsx src/worker/main.ts          # the long-running loop, restart-looped by `scripts/worker-launch.sh` and not continuous: stopped 02:25–03:30 and 09:32–11:58 UTC on 12 Dec (one SQLite writer, data/docket.db)
 # start the worker first: it creates data/docket.db, and the web UI exits with "ledger not found" until that file exists
 PORT=3103 npx tsx src/web/server.ts # the read-only web UI; it holds no keys. Open http://localhost:3103
 ```
@@ -291,7 +291,7 @@ PORT=3103 npx tsx src/web/server.ts # the read-only web UI; it holds no keys. Op
 ## 🧪 Testing & CI
 
 ```bash
-npm test                                            # 139 tests, vitest
+npm test                                            # 140 tests, vitest
 npm run typecheck                                   # tsc --noEmit
 npx tsx scripts/eval_agents.ts                      # 11 agent evals on recorded fixtures: no key, no network, no ledger
 # the next two need a ledger (data/docket.db, created by the worker); on a fresh clone they report 0 filings
@@ -305,7 +305,7 @@ npx tsx scripts/anchor_status.ts data/docket.db --chain
 ## 📁 Project Structure
 
 ```
-src/worker/   the always-on loop: Differ → events → Investigator → Drafter → Clerk (gate) → anchorer
+src/worker/   the long-running loop: Differ → events → Investigator → Drafter → Clerk (gate) → anchorer
 src/web/      read-only server-rendered UI + JSON/Atom API (no build step, no keys)
 src/lib/      cg.ts (the one CoinGecko choke point) · rpc.ts · merkle.ts · anchor.ts · audit.ts
 web/public/   verify-lib.js (the same code the browser and verify_filing.ts run) · fonts · og.png
@@ -323,7 +323,7 @@ ARCHITECTURE.md   the system as Mermaid diagrams, from the code as built
 - [x] Amount-level chain check for swaps that move the pool's own token accounts
 - [x] Wallet view (`/my`) with a free `signMessage` "count me"
 - [ ] Public URL and outside users
-- [ ] `drafts` schema migration (honest limit 7)
+- [x] `drafts` schema migration (build 9c56489; was honest limit 7)
 - [ ] Holder-concentration filings, push notifications
 
 ## 📄 License

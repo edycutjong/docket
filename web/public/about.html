@@ -436,7 +436,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
       <div class="r r--red"><span class="r__n" data-count="33">33</span><span class="r__l">recorded drafts struck</span><span class="r__s">15 claim mismatches, 9 digits, 8 number words, 1 off-vocabulary, each listed in the app</span><span class="r__src">/withheld · README · Engineering Rigor</span></div>
       <div class="r r--blue"><span class="r__n" data-count="14">14</span><span class="r__l">Solana mainnet transactions</span><span class="r__s">13 hourly Merkle roots + 1 heartbeat; 104 of 104 filings sealed</span><span class="r__src">docs/PROOF.md</span></div>
     </div>
-    <p class="fine"><b>139</b> tests · <b>11 of 11</b> agent evals (<code>evidence/evals</code>) · of <b>26</b> event filings, <b>12</b> were filed within 5 minutes of the block (<b>p50 63 s</b>) and <b>14</b> later, shown as late, not left out (<code>evidence/bench/latency.json</code>).</p>
+    <p class="fine"><b>140</b> tests · <b>11 of 11</b> agent evals (<code>evidence/evals</code>) · of <b>26</b> event filings, <b>12</b> were filed within 5 minutes of the block (<b>p50 63 s</b>) and <b>14</b> later, shown as late, not left out (<code>evidence/bench/latency.json</code>).</p>
   </div>
 </section>
 
@@ -598,7 +598,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
       <article class="card"><span class="card__no">05 · Investigator</span>
         <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="17" cy="17" r="10"/><path d="M24.5 24.5L35 35"/><path d="M12 15h10M12 19h7"/></g></svg>
         <h3>Asks the follow-up questions</h3>
-        <p>Picks up to 6 allow-listed, read-only calls in 45 s. No usable result yet (README, limit 4).</p>
+        <p>Picks up to 6 allow-listed, read-only calls in 45 s. Its wallet-trades follow-up has verified one label so far; pool trades and transfers were never called (README, limit 4).</p>
         <div class="chips"><code>claude-sonnet-5-5</code></div>
       </article>
       <article class="card card--tree"><span class="card__no">06 · The root</span>
@@ -616,7 +616,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
   <div class="wrap">
     <h2 class="h2" id="hf">Questions a judge <em>would ask.</em></h2>
     <div class="faq">
-      <details><summary>Can the model put a number into a filing?</summary><div class="a"><p>No. The Drafter gets fact slots, never values; a digit, number word or ordinal in its prose withholds the draft (17 of the 33 struck: 9 digits, 8 number words). The audit found 0 unbound numerals in 98 filings.</p></div></details>
+      <details><summary>Can the model put a number into a filing?</summary><div class="a"><p>No. The Drafter gets fact slots, never values; a digit, number word or ordinal in its prose withholds the draft (17 of the 33 struck: 9 digits, 8 number words). The audit found 0 unbound numerals in 104 filings.</p></div></details>
       <details><summary>What does the Solana memo prove — and what doesn’t it?</summary><div class="a"><p>That this exact set of filings existed by the anchor’s block time: change one figure and the hour’s root stops matching (try Tamper above). It does not prove CoinGecko’s response was true.</p></div></details>
       <details><summary>How hard does it lean on CoinGecko?</summary><div class="a"><p>Every market figure is read from CoinGecko’s onchain API; slot and block time come from a public Solana RPC; the rest is Docket’s clock and arithmetic. Kill-test run 1 projected 10,792 credits a day; the worker stops at 23,000 minus a 2,000 credit ringfence for visitors’ admissions.</p></div></details>
       <details><summary>What is staged?</summary><div class="a"><p>The clip’s inputs are scripted; the wallet flow is tested against a scripted stand-in, not a real wallet; no outside user has signed a “count me” message, and there is no public URL yet. The filings, struck drafts and Solana memos are real.</p></div></details>
