@@ -17,6 +17,8 @@ export interface Verified {
   label: Label;
   proposed: Label;
   evidence_call_id: string | null;
+  /** a2a r03 (Kimi P1.1): JSON pointer to the exact row in the evidence body that verifies the label */
+  evidence_pointer?: string | null;
   why: string;
 }
 
@@ -36,8 +38,9 @@ export function verifyLabel(db: DB, proposedRaw: unknown, ev: EventRef, cfg: { r
       .get(`%/tokens/${ev.mint}/top_holders%`, new Date(ev.block_timestamp).toISOString()) as { id: string } | undefined;
     if (!row) return down('no top-holder list stored before the event');
     const b = loadBody(db, row.id).body as { data?: { attributes?: { holders?: { address?: string }[] } } };
-    const hit = (b.data?.attributes?.holders ?? []).some((h) => h.address === ev.tx_from_address);
-    return hit ? { label: proposed, proposed, evidence_call_id: row.id, why: 'sender found in pre-event top-holder list' } : down('sender absent from the pre-event top-holder list');
+    const k = (b.data?.attributes?.holders ?? []).findIndex((h) => h.address === ev.tx_from_address);
+    const hit = k >= 0;
+    return hit ? { label: proposed, proposed, evidence_call_id: row.id, evidence_pointer: `/data/attributes/holders/${k}`, why: 'sender found in pre-event top-holder list' } : down('sender absent from the pre-event top-holder list');
   }
 
   if (proposed === 'readd_within_window') {
@@ -49,11 +52,11 @@ export function verifyLabel(db: DB, proposedRaw: unknown, ev: EventRef, cfg: { r
       .all(`%/pools/${ev.pool}/liquidity_events%`, new Date(ev.block_timestamp).toISOString()) as { id: string }[];
     for (const r of rows) {
       const b = loadBody(db, r.id).body as { data?: { attributes?: { kind?: string; block_timestamp?: string; volume_in_usd?: string } }[] };
-      for (const d of b.data ?? []) {
+      for (const [i, d] of (b.data ?? []).entries()) {
         const a = d.attributes ?? {};
         const t = Date.parse(a.block_timestamp ?? '');
         if (a.kind === 'add' && t > t0 && t - t0 <= cfg.readd_window_s * 1000 && Number(a.volume_in_usd) >= need) {
-          return { label: proposed, proposed, evidence_call_id: r.id, why: 'stored add row inside the window' };
+          return { label: proposed, proposed, evidence_call_id: r.id, evidence_pointer: `/data/${i}/attributes`, why: 'stored add row inside the window' };
         }
       }
     }

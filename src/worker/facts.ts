@@ -136,6 +136,7 @@ export function verifyFact(db: DB, f: Fact, all: Map<string, Fact>): string | nu
     if (f.type === 'cg' || f.type === 'chain') {
       const again = sourcedFact(db, { id: f.id, type: f.type, call_id: f.call_id!, pointer: f.pointer!, fmt: f.fmt });
       if (again.body_sha256 !== f.body_sha256) return `${f.id}: body sha256 differs`;
+      if (again.raw !== f.raw) return `${f.id}: raw value differs from its stored body`; // a2a r03 (Kimi P1.1): not just the rounding
       if (again.formatted !== f.formatted) return `${f.id}: value differs (${again.formatted} ≠ ${f.formatted})`;
       return null;
     }

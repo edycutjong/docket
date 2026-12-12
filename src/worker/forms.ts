@@ -115,7 +115,7 @@ export interface Liq1Args {
   /** newest stored snapshot containing the pool — cited only for the DEX id when no bracketing snapshot exists */
   nearest?: PoolRef | null;
   tokenInfoCall: string | null;
-  verified: { label: Label; proposed: Label | null; evidence_call_id: string | null };
+  verified: { label: Label; proposed: Label | null; evidence_call_id: string | null; evidence_pointer?: string | null };
   readd: { readd_window_s: number; readd_min_frac: number };
   investigatorCalls?: string[];
   detected_at: string;
@@ -169,6 +169,21 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
   }
   if (a.verified.proposed && a.verified.proposed !== a.verified.label) facts.push(idFact('proposed_label', a.verified.proposed, 'id', 'label proposed by the Investigator'));
   if (a.verified.evidence_call_id) facts.push(idFact('label_call', a.verified.evidence_call_id, 'id', 'call that verified the label'));
+  // a2a r03 (Kimi P1.1): the row that verifies the label is itself cited by pointer, so the generic verifier re-checks it
+  const ep = a.verified.evidence_pointer;
+  if (a.verified.evidence_call_id && ep) {
+    const ev = (id: string, ptr: string, fmt: Parameters<typeof sourcedFact>[1]['fmt'], label: string) => {
+      try {
+        facts.push(sourcedFact(db, { id, type: 'cg', call_id: a.verified.evidence_call_id!, pointer: ptr, fmt, label }));
+      } catch { /* absent field: the label_call id still points at the body */ }
+    };
+    if (a.verified.label === 'readd_within_window') {
+      ev('readd_vol', `${ep}/volume_in_usd`, 'usd', 'the re-add row: value in USD');
+      ev('readd_time', `${ep}/block_timestamp`, 'utc', 'the re-add row: block time');
+    } else if (a.verified.label === 'sender_in_top_holders') {
+      ev('holder_pct', `${ep}/percentage`, 'pct_nz', 'the sender in the pre-event top-holder list: share of supply');
+    }
+  }
 
   const claim = claimFor('LIQ-1', at.kind ?? null, a.verified.label);
   const kindWord = claim.direction === 'removed' ? 'remove' : 'add';
