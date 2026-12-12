@@ -35,18 +35,21 @@ step reads a public Solana RPC, so it needs network access; drop `--chain` for a
 
 The same checks run in the browser on `/verify/<filing no>` of the running app.
 
-## One filing, four pages (live app, 2026-12-12)
+## One filing, four pages (running app, 2026-12-12)
 
-All four pictures are of the same real filing, `DKT-2026-000088`, captured from the running app at 1280 px wide.
+All four pictures are of the same real filing, `DKT-2026-000088`, captured from a local instance of the running app (no public URL yet) at 1280 px wide.
 The API state at capture time is pinned in [`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json),
 and the filing's offline proof bundle is [`evidence/verify/DKT-2026-000088.bundle.json`](evidence/verify/DKT-2026-000088.bundle.json).
 
 | | |
 |---|---|
-| <img src="docs/screenshots/filing-DKT-2026-000088.png" alt="Filing page DKT-2026-000088: Liquidity removed: $196,193 from the Optimus pool on pumpswap, every blue figure tagged with the call it came from, stamped FILED 04:02:20 UTC" width="100%"> | <img src="docs/screenshots/verify-DKT-2026-000088.png" alt="In-browser verification of DKT-2026-000088: five stored responses re-hashed, twelve cited values re-read, filing hash and the hour's Merkle root recomputed, matched byte for byte against the Solana memo" width="100%"> |
-| **`/f/DKT-2026-000088`** — the filed text. Each blue figure links to the stored call it was read from. | **`/verify/DKT-2026-000088`** — every check re-run in the browser, ending at the mainnet memo. |
-| <img src="docs/screenshots/call-c_01M9M6MJE143TYHYASDNDK695C.png" alt="Stored CoinGecko liquidity_events response c_01M9M6MJE143TYHYASDNDK695C cited by DKT-2026-000088, with the volume_in_usd value marked" width="100%"> | <img src="docs/screenshots/withheld.png" alt="The withheld register: drafts the Clerk struck before filing, with the reason for each and the digits masked" width="100%"> |
-| **`/c/c_01M9…695C`** — the stored CoinGecko response behind the `$196,193` in `DKT-2026-000088`, value marked. | **`/withheld`** — drafts struck before filing. Drafts #113 and #114 were the first two attempts at `DKT-2026-000088` ([`evidence/ledger/DKT-2026-000088-withheld.json`](evidence/ledger/DKT-2026-000088-withheld.json)). |
+| <img src="docs/screenshots/filing-DKT-2026-000088.png" alt="Filing page DKT-2026-000088: Liquidity removed: $196,193 from the Optimus pool on pumpswap; blue figures open the stored call they were read from, the one derived share is marked derived; stamped FILED 04:02:20 UTC" width="100%"> | <img src="docs/screenshots/verify-DKT-2026-000088.png" alt="In-browser verification of DKT-2026-000088: five stored responses re-hashed, twelve cited values re-read, filing hash and the hour's Merkle root recomputed, matched byte for byte against the Solana memo" width="100%"> |
+| **`/f/DKT-2026-000088`** — the filed text. Blue figures open the stored call they were read from; the two clock times and the one derived share are labelled as such. | **`/verify/DKT-2026-000088`** — every check re-run in the browser, ending at the mainnet memo. |
+| <img src="docs/screenshots/call-c_01M9M6MJE143TYHYASDNDK695C.png" alt="Stored CoinGecko liquidity_events response c_01M9M6MJE143TYHYASDNDK695C cited by DKT-2026-000088, with the volume_in_usd value marked" width="100%"> | <img src="docs/screenshots/withheld-DKT-2026-000088.png" alt="The withheld register: 29 organic drafts struck against 95 accepted, then the two drafts struck at 04:02:19 (NUMBER_WORD, first) and 04:02:18 (CLAIM_MISMATCH, change) before DKT-2026-000088 was filed, with the reason for each and the digits masked" width="100%"> |
+| **`/c/c_01M9…695C`** — the stored CoinGecko response behind the `$196,193` in `DKT-2026-000088`, value marked. | **`/withheld`** — drafts struck before filing. The 04:02:18 and 04:02:19 cards (drafts #113 and #114) were the first two attempts at `DKT-2026-000088`; the third passed and was filed at 04:02:20 ([`evidence/ledger/DKT-2026-000088-withheld.json`](evidence/ledger/DKT-2026-000088-withheld.json)). |
+
+`35 s` is this one filing's time from block (04:01:46) to stamp (04:02:20.843), rounded. Across the 7 live filings in
+[`evidence/bench/latency.json`](evidence/bench/latency.json) the median is 61 s and the maximum 73 s.
 
 ## Run it for real
 

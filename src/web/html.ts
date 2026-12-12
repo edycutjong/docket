@@ -144,12 +144,12 @@ export function layout(o: LayoutOpts): string {
 <meta property="og:image" content="${esc(ORIGIN)}/static/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A docket slip from the live ledger: two AI drafts struck in red, the third (Liquidity removed: $196,193) stamped FILED DKT-2026-000088 in blue. Every figure filed with its call. Data by CoinGecko API.">
+<meta property="og:image:alt" content="A docket slip drawn from a real filing: two AI drafts struck in red, the third (Liquidity removed: $196,193) stamped FILED DKT-2026-000088 in blue. Each cited figure is filed with its stored call. Data by CoinGecko API.">
 <meta property="og:site_name" content="Docket">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(o.ogTitle ?? o.title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image:alt" content="A docket slip from the live ledger: two AI drafts struck in red, the third (Liquidity removed: $196,193) stamped FILED DKT-2026-000088 in blue. Every figure filed with its call. Data by CoinGecko API.">
+<meta name="twitter:image:alt" content="A docket slip drawn from a real filing: two AI drafts struck in red, the third (Liquidity removed: $196,193) stamped FILED DKT-2026-000088 in blue. Each cited figure is filed with its stored call. Data by CoinGecko API.">
 <meta name="twitter:image" content="${esc(ORIGIN)}/static/og.png">
 <meta name="theme-color" content="#F3EEDF">
 <link rel="preload" href="/static/fonts/old-standard-tt-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>

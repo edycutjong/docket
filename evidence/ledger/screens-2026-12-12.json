@@ -1,5 +1,5 @@
 {
- "captured_at": "2026-12-12T06:02:13.595Z",
+ "captured_at": "2026-12-12T06:55:19.378Z",
  "base": "http://localhost:3103",
  "note": "API state at the moment the README screenshots were captured (assets/tools/screens.cjs)",
  "shots": [
@@ -9,10 +9,10 @@
   "/withheld"
  ],
  "ledger": {
-  "now": "2026-12-12T06:02:13.610Z",
+  "now": "2026-12-12T06:55:19.396Z",
   "epoch": "2026-12-11T20:46:01.639Z",
   "first_anchor_at": "2026-12-12T03:30:52.000Z",
-  "running_hours": 2.5226694444444444,
+  "running_hours": 3.40761,
   "running_basis": "first anchor",
   "filings": 96,
   "event_filings": 19,
@@ -45,8 +45,8 @@
   "anchors_total": 7,
   "filings_anchored": 95,
   "heartbeat": {
-   "at": "2026-12-12T06:02:04.967Z",
-   "age_s": 9,
+   "at": "2026-12-12T06:54:54.621Z",
+   "age_s": 25,
    "state": "ok",
    "reason": ""
   },
@@ -81,7 +81,7 @@
    "unbound": 0,
    "filings": 96,
    "problems": 0,
-   "at": "2026-12-12T06:01:44.817Z",
+   "at": "2026-12-12T06:54:47.026Z",
    "scope": "every filing re-rendered, every fact re-read from its stored body (sha256 checked), every hash recomputed"
   },
   "attribution": {
@@ -213,7 +213,7 @@
     "word": null,
     "at": "2026-12-12T03:33:44.722Z",
     "key": "OPEN-0|3MXXXkrhzRqxLoBoa6bYuzZR2RhJ5aZHvv91qv1zpump",
-    "context": "As of {{fact:filed_at}}, the observed state of {{fact:token}} shows a price of {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a \u2588\u2588-hour volume of {{fact:vol_day}}. Holder count stands at {{fact:holders}}, with the largest holders bucket of {{fact:top_n}} holding {{fact:top_bucket}}, and mint authority is {{fact:mint_auth}} while freeze authority is {{fact:freeze_auth}}. This entry records the state only and makes no further statement about the token.",
+    "context": "As of {{fact:filed_at}}, the observed state of {{fact:token}} shows a price of {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a ██-hour volume of {{fact:vol_day}}. Holder count stands at {{fact:holders}}, with the largest holders bucket of {{fact:top_n}} holding {{fact:top_bucket}}, and mint authority is {{fact:mint_auth}} while freeze authority is {{fact:freeze_auth}}. This entry records the state only and makes no further statement about the token.",
     "subject_form": "OPEN-0",
     "subject_mint": "3MXXXkrhzRqxLoBoa6bYuzZR2RhJ5aZHvv91qv1zpump"
    },
@@ -297,7 +297,7 @@
     "word": null,
     "at": "2026-12-11T20:51:31.763Z",
     "key": "OPEN-0|5Bdd8N9foZVxyGzreu5Zx76JQzs53Umd6ApycLRkpump",
-    "context": "As of {{fact:filed_at}}, the pool at {{fact:pool}} for {{fact:token}} (mint {{fact:mint}}) was reported on {{fact:dex}} with a pool reserve of {{fact:reserve}} and a token price of {{fact:price}}. CoinGecko lists a \u2588\u2588-hour volume of {{fact:vol_day}}, a fully diluted value of {{fact:fdv}}, and a holder count of {{fact:holders}}, with the largest holders bucket of {{fact:top_n}} accounts holding {{fact:top_bucket}}. The mint authority is recorded as {{fact:mint_auth}} and the freeze authority as {{fact:freeze_auth}}.",
+    "context": "As of {{fact:filed_at}}, the pool at {{fact:pool}} for {{fact:token}} (mint {{fact:mint}}) was reported on {{fact:dex}} with a pool reserve of {{fact:reserve}} and a token price of {{fact:price}}. CoinGecko lists a ██-hour volume of {{fact:vol_day}}, a fully diluted value of {{fact:fdv}}, and a holder count of {{fact:holders}}, with the largest holders bucket of {{fact:top_n}} accounts holding {{fact:top_bucket}}. The mint authority is recorded as {{fact:mint_auth}} and the freeze authority as {{fact:freeze_auth}}.",
     "subject_form": "OPEN-0",
     "subject_mint": "5Bdd8N9foZVxyGzreu5Zx76JQzs53Umd6ApycLRkpump"
    },
@@ -309,7 +309,7 @@
     "word": null,
     "at": "2026-12-11T20:51:13.448Z",
     "key": "OPEN-0|9nD7XR5oMTmgYTNhoRDDtpEyzvA3TtedwFd5EUi7pump",
-    "context": "As of {{fact:filed_at}}, the token {{fact:token}} was observed in a pool at {{fact:pool}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}}, a token price of {{fact:price}}, and a \u2588\u2588-hour volume of {{fact:vol_day}}. The pool was created at {{fact:created}}, and the mint authority is {{fact:mint_auth}} while the freeze authority is {{fact:freeze_auth}}. Holder data shows {{fact:holders}} holders, with the {{fact:top_n}} largest holders together holding {{fact:top_bucket}} of supply.",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} was observed in a pool at {{fact:pool}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}}, a token price of {{fact:price}}, and a ██-hour volume of {{fact:vol_day}}. The pool was created at {{fact:created}}, and the mint authority is {{fact:mint_auth}} while the freeze authority is {{fact:freeze_auth}}. Holder data shows {{fact:holders}} holders, with the {{fact:top_n}} largest holders together holding {{fact:top_bucket}} of supply.",
     "subject_form": "OPEN-0",
     "subject_mint": "9nD7XR5oMTmgYTNhoRDDtpEyzvA3TtedwFd5EUi7pump"
    },
@@ -369,7 +369,7 @@
     "word": null,
     "at": "2026-12-11T20:47:35.194Z",
     "key": "OPEN-0|3ec7yetFxWQU8ZwK7L36VusD3qwsvweMF1S6Abezpump",
-    "context": "This open-\u2588 filing records the state observed at {{fact:filed_at}} for the token {{fact:token}}, with the pool at {{fact:pool}} and the token mint at {{fact:mint}}. The pool reserve stands at {{fact:reserve}} on {{fact:dex}}, with a token price of {{fact:price}} and a last-day volume of {{fact:vol_day}}. Holder data shows {{fact:holders}} holders, the largest bucket of {{fact:top_n}} holders holding {{fact:top_bucket}}, and the mint authority is {{fact:mint_auth}} while the freeze authority is {{fact:freeze_auth}}.",
+    "context": "This open-█ filing records the state observed at {{fact:filed_at}} for the token {{fact:token}}, with the pool at {{fact:pool}} and the token mint at {{fact:mint}}. The pool reserve stands at {{fact:reserve}} on {{fact:dex}}, with a token price of {{fact:price}} and a last-day volume of {{fact:vol_day}}. Holder data shows {{fact:holders}} holders, the largest bucket of {{fact:top_n}} holders holding {{fact:top_bucket}}, and the mint authority is {{fact:mint_auth}} while the freeze authority is {{fact:freeze_auth}}.",
     "subject_form": "OPEN-0",
     "subject_mint": "3ec7yetFxWQU8ZwK7L36VusD3qwsvweMF1S6Abezpump"
    },
@@ -405,7 +405,7 @@
     "word": null,
     "at": "2026-12-11T20:46:21.749Z",
     "key": "OPEN-0|rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump",
-    "context": "This opening entry records the observed state of {{fact:token}} on {{fact:dex}} as of {{fact:filed_at}}, with the pool at {{fact:pool}}. The pool reserve was {{fact:reserve}} and the token price was {{fact:price}}, with a \u2588\u2588-hour volume of {{fact:vol\u2588\u2588}} and a fully diluted value of {{fact:fdv}}. Holder data shows {{fact:holders}} holders, with the {{fact:top_n}} largest holders together holding {{fact:top\u2588\u2588}} and the largest unlabelled holder at {{fact:top_holder}}.",
+    "context": "This opening entry records the observed state of {{fact:token}} on {{fact:dex}} as of {{fact:filed_at}}, with the pool at {{fact:pool}}. The pool reserve was {{fact:reserve}} and the token price was {{fact:price}}, with a ██-hour volume of {{fact:vol██}} and a fully diluted value of {{fact:fdv}}. Holder data shows {{fact:holders}} holders, with the {{fact:top_n}} largest holders together holding {{fact:top██}} and the largest unlabelled holder at {{fact:top_holder}}.",
     "subject_form": "OPEN-0",
     "subject_mint": "rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump"
    },
@@ -417,7 +417,7 @@
     "word": null,
     "at": "2026-12-11T20:46:20.332Z",
     "key": "OPEN-0|rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump",
-    "context": "As of {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a \u2588\u2588-hour volume of {{fact:vol\u2588\u2588}}. The pool was created at {{fact:created}}, and the holder count stood at {{fact:holders}}, with the largest holder bucket of {{fact:top_n}} holders holding {{fact:top\u2588\u2588}}. Mint authority is {{fact:mint_auth}} and freeze authority is {{fact:freeze_auth}}.",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a ██-hour volume of {{fact:vol██}}. The pool was created at {{fact:created}}, and the holder count stood at {{fact:holders}}, with the largest holder bucket of {{fact:top_n}} holders holding {{fact:top██}}. Mint authority is {{fact:mint_auth}} and freeze authority is {{fact:freeze_auth}}.",
     "subject_form": "OPEN-0",
     "subject_mint": "rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump"
    },
@@ -429,7 +429,7 @@
     "word": null,
     "at": "2026-12-11T20:46:13.299Z",
     "key": "OPEN-0|HrXVHg2C2ckdaKtVL9N1Ls8BjTi5v9gkV4XhXErcETCH",
-    "context": "As of {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a \u2588\u2588-hour volume of {{fact:vol\u2588\u2588}}. The pool was created at {{fact:created}}, and its locked liquidity stands at {{fact:locked}}. Mint authority is {{fact:mint_auth}} and freeze authority is {{fact:freeze_auth}}.",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a ██-hour volume of {{fact:vol██}}. The pool was created at {{fact:created}}, and its locked liquidity stands at {{fact:locked}}. Mint authority is {{fact:mint_auth}} and freeze authority is {{fact:freeze_auth}}.",
     "subject_form": "OPEN-0",
     "subject_mint": "HrXVHg2C2ckdaKtVL9N1Ls8BjTi5v9gkV4XhXErcETCH"
    },
@@ -441,7 +441,7 @@
     "word": null,
     "at": "2026-12-11T20:46:09.577Z",
     "key": "OPEN-0|NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
-    "context": "As of {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a \u2588\u2588-hour volume of {{fact:vol\u2588\u2588}}. Its holder count stood at {{fact:holders}}, and the largest holders bucket {{fact:top_n}} held {{fact:top\u2588\u2588}} of supply. The pool, {{fact:pool}}, was created at {{fact:created}}, and the mint carries mint authority {{fact:mint_auth}} and freeze authority {{fact:freeze_auth}}.",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a ██-hour volume of {{fact:vol██}}. Its holder count stood at {{fact:holders}}, and the largest holders bucket {{fact:top_n}} held {{fact:top██}} of supply. The pool, {{fact:pool}}, was created at {{fact:created}}, and the mint carries mint authority {{fact:mint_auth}} and freeze authority {{fact:freeze_auth}}.",
     "subject_form": "OPEN-0",
     "subject_mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump"
    },
@@ -453,7 +453,7 @@
     "word": null,
     "at": "2026-12-11T20:46:04.938Z",
     "key": "OPEN-0|Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
-    "context": "This opening filing records the state of {{fact:token}} as observed at {{fact:filed_at}}, with a token price of {{fact:price}} and a fully diluted value of {{fact:fdv}}. The pool at {{fact:pool}} on {{fact:dex}} reports a reserve of {{fact:reserve}}, a \u2588\u2588-hour volume of {{fact:vol\u2588\u2588}}, and a holder count of {{fact:holders}}, with {{fact:top\u2588\u2588}} held by the largest holders bucket. Mint authority is {{fact:mint_auth}} and freeze authority is {{fact:freeze_auth}}, and the backfill window contains {{fact:bf_rows}} liquidity events at or above the {{fact:floor}} floor across {{fact:bf_hours}} hours.",
+    "context": "This opening filing records the state of {{fact:token}} as observed at {{fact:filed_at}}, with a token price of {{fact:price}} and a fully diluted value of {{fact:fdv}}. The pool at {{fact:pool}} on {{fact:dex}} reports a reserve of {{fact:reserve}}, a ██-hour volume of {{fact:vol██}}, and a holder count of {{fact:holders}}, with {{fact:top██}} held by the largest holders bucket. Mint authority is {{fact:mint_auth}} and freeze authority is {{fact:freeze_auth}}, and the backfill window contains {{fact:bf_rows}} liquidity events at or above the {{fact:floor}} floor across {{fact:bf_hours}} hours.",
     "subject_form": "OPEN-0",
     "subject_mint": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH"
    }
