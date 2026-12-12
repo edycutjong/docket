@@ -83,6 +83,15 @@ PORT=3103 npx tsx src/web/server.ts # the read-only web UI; it holds no keys. Op
   `deploy/` holds the systemd units and a Caddyfile for a VPS.
 - Instrument panel for a running ledger: `npx tsx scripts/docket_status.ts`.
 
+## How it works
+
+<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" alt="Docket architecture as built. The CoinGecko On-Chain API feeds the Differ every 60 s and the Investigator's tool calls. The Differ sends liquidity events to the Investigator (claude-sonnet-5-5), which proposes a label, and opening statements straight to the Clerk. The Clerk gives the Drafter (claude-haiku-5-5) fact ids only, takes back a slot template, strikes any draft that fails its gate, and appends filings to the append-only ledger. The Anchorer writes each hour's Merkle root to Solana mainnet as a Memo; the Clerk reads event transactions back with getTransaction. Below, filing DKT-2026-000088 is recomputed from stored bytes to the on-chain memo." width="100%"></a></p>
+
+Each box names the file and function that does the work, drawn from the code as built ([`docs/architecture.html`](docs/architecture.html)
+is the source of the PNG). Models only propose: the Investigator's label is re-checked by `verifyLabel()`, and the Drafter never
+sees a value: it writes `{{fact:id}}` slots and the Clerk fills them. The bottom strip is the check `/verify` runs in your browser
+(seven steps; 6 and 7 drawn as one), shown for one real filing; `evidence/verify/DKT-2026-000088.check.txt` is the same check run offline.
+
 ## How CoinGecko API is used
 
 CoinGecko is the engine, not decoration: the Differ, the facts, the claims and the verification all hang on stored
@@ -157,7 +166,7 @@ web/public/   verify-lib.js (the same code the browser and verify_filing.ts run)
 config/       forms.json (pre-registered thresholds) · universe.json · public.json
 scripts/      status, audit, evals, benches, offline verifier, launchers
 evidence/     machine-written results: audit · evals · bench · verify bundles · kill tests
-docs/         PROOF.md (mainnet txs) · KILLTEST.md · SPIKE.md
+docs/         architecture.{html,png} · PROOF.md (mainnet txs) · KILLTEST.md · SPIKE.md
 ```
 
 MIT licensed (`LICENSE`).

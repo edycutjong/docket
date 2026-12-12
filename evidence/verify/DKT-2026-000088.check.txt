@@ -1,0 +1,9 @@
+# 2026-12-12T07:27:42Z — npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000088.bundle.json --chain
+PASS bodies — 5 stored bodies: SHA-256 recomputed, equal to the hash each cited fact committed to
+PASS pointers — 12 cited values read out of their stored bodies and equal to the filing
+PASS filing_hash — 60dd537d14137f573465baa7778eec48d5d36fbf54899d3407458467c4e5d2ad
+PASS merkle_root — 6 leaves → 9e6bcc557562d8acb168bd80df2c7b8efb956d803de9fa2720d9cc0792ebb244
+PASS memo_text — docket:v1|root|2026-12-12T04|seq=88-93|n=6|9e6bcc557562d8acb168bd80df2c7b8efb956d803de9fa2720d9cc0792ebb244
+PASS chain_memo — the memo in 3CYuGwhsbi7p… equals the memo recomputed here, byte for byte (slot 480479863)
+VERIFIED DKT-2026-000088: every step passed
+# exit 0
