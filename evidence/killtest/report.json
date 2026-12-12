@@ -1,0 +1,89 @@
+{
+  "final": true,
+  "written_at": "2026-12-12T02:23:56.880Z",
+  "started_at": "2026-12-11T20:23:55.417Z",
+  "ends_at": "2026-12-12T02:23:55.417Z",
+  "elapsed_h": 6,
+  "universe": {
+    "pools": 50,
+    "picked_at": "2026-12-11T20:17:10.547Z",
+    "dexes": "pumpswap,meteora-damm-v2,meteora-dlmm-pro"
+  },
+  "pre_registered": {
+    "floor_usd": 1000,
+    "pass_events": 10,
+    "pass_latency_s": 300,
+    "max_credits_day": 25000,
+    "snapshot_s": 60,
+    "sweep_min": 15,
+    "recheck_s": [
+      60,
+      120,
+      240
+    ],
+    "cooldown_s": 180
+  },
+  "event_time_branch": "a (CoinGecko block_timestamp; cross-checked against RPC blockTime in the spike)",
+  "events_recorded": 3,
+  "events_within_latency": 2,
+  "latency_s": {
+    "p50": 163,
+    "p90": 804,
+    "max": 804,
+    "min": 64
+  },
+  "by_via": {
+    "sweep": 2,
+    "trigger": 1
+  },
+  "by_kind": {
+    "remove": 3
+  },
+  "credits_docket_local": 2698,
+  "credits_per_day_projected": 10792,
+  "credits_by_family": {
+    "pools_multi": {
+      "calls": 360,
+      "credits": 360
+    },
+    "liquidity_events": {
+      "calls": 2314,
+      "credits": 2314
+    },
+    "key": {
+      "calls": 24,
+      "credits": 24
+    }
+  },
+  "account_key_context": [
+    {
+      "at": "2026-12-12T01:39:18.534Z",
+      "account_used": 19449
+    },
+    {
+      "at": "2026-12-12T01:54:19.761Z",
+      "account_used": 19836
+    },
+    {
+      "at": "2026-12-12T02:09:16.859Z",
+      "account_used": 20225
+    }
+  ],
+  "counters": {
+    "snapshots": 360,
+    "trigger_checks": 308,
+    "rechecks": 647,
+    "sweep_checks": 1200,
+    "diag_probes": 159,
+    "diag_sub_floor_rows": 0,
+    "errors": 0,
+    "http_non_2xx": 0,
+    "budget_skips": 333,
+    "trigger_candidates": 308
+  },
+  "pass": false,
+  "pass_so_far": {
+    "events_within_latency": "2/10",
+    "credits_ok": true
+  }
+}

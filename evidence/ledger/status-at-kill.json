@@ -1,0 +1,62 @@
+{
+  "db": "data/docket.db",
+  "measured_at": "2026-12-12T02:24:40.985Z",
+  "ledger_epoch": "2026-12-11T20:46:01.639Z",
+  "running_hours": 5,
+  "heartbeat_age_s": 2,
+  "worker_status": {
+    "state": "ok",
+    "reason": "",
+    "since": "2026-12-11T20:55:53.939Z"
+  },
+  "filings": 53,
+  "by_form": {
+    "LIQ-1": 3,
+    "OPEN-0": 50
+  },
+  "drafter": {
+    "model": 53
+  },
+  "withheld_organic": {
+    "CLAIM_MISMATCH": 10,
+    "DIGIT_IN_PROSE": 8,
+    "NUMBER_WORD": 1
+  },
+  "withheld_drill": 0,
+  "liq1_latency_s": {
+    "n": 3,
+    "p50": 61,
+    "p95": 72
+  },
+  "events_seen": {
+    "backfill": 9,
+    "trigger": 3
+  },
+  "checks": {
+    "events_found": 3,
+    "no_event_row": 31
+  },
+  "anchors": {
+    "no_key": 4
+  },
+  "calls": {
+    "coingecko": 2655,
+    "solana_rpc": 6
+  },
+  "credits_today": 1016,
+  "sanitised": 6,
+  "agent_runs": {
+    "drafter": 72,
+    "investigator": 3
+  },
+  "first_filing": {
+    "no": "DKT-2026-000001",
+    "form": "OPEN-0",
+    "filed_at": "2026-12-11T20:46:06.629Z"
+  },
+  "last_filing": {
+    "no": "DKT-2026-000053",
+    "form": "LIQ-1",
+    "filed_at": "2026-12-12T01:22:53.714Z"
+  }
+}

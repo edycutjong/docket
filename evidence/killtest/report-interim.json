@@ -1,9 +1,9 @@
 {
   "final": false,
-  "written_at": "2026-12-11T20:24:12.483Z",
+  "written_at": "2026-12-12T02:09:16.471Z",
   "started_at": "2026-12-11T20:23:55.417Z",
   "ends_at": "2026-12-12T02:23:55.417Z",
-  "elapsed_h": 0.005,
+  "elapsed_h": 5.756,
   "universe": {
     "pools": 50,
     "picked_at": "2026-12-11T20:17:10.547Z",
@@ -24,44 +24,66 @@
     "cooldown_s": 180
   },
   "event_time_branch": "a (CoinGecko block_timestamp; cross-checked against RPC blockTime in the spike)",
-  "events_recorded": 0,
-  "events_within_latency": 0,
+  "events_recorded": 3,
+  "events_within_latency": 2,
   "latency_s": {
-    "p50": null,
-    "p90": null,
-    "max": null,
-    "min": null
+    "p50": 163,
+    "p90": 804,
+    "max": 804,
+    "min": 64
   },
-  "by_via": {},
-  "by_kind": {},
-  "credits_docket_local": 51,
-  "credits_per_day_projected": 258198,
+  "by_via": {
+    "sweep": 2,
+    "trigger": 1
+  },
+  "by_kind": {
+    "remove": 3
+  },
+  "credits_docket_local": 2644,
+  "credits_per_day_projected": 11025,
   "credits_by_family": {
     "pools_multi": {
-      "calls": 1,
-      "credits": 1
+      "calls": 346,
+      "credits": 346
     },
     "liquidity_events": {
-      "calls": 50,
-      "credits": 50
+      "calls": 2275,
+      "credits": 2275
+    },
+    "key": {
+      "calls": 23,
+      "credits": 23
     }
   },
-  "account_key_context": [],
+  "account_key_context": [
+    {
+      "at": "2026-12-12T01:24:13.962Z",
+      "account_used": 19026
+    },
+    {
+      "at": "2026-12-12T01:39:18.534Z",
+      "account_used": 19449
+    },
+    {
+      "at": "2026-12-12T01:54:19.761Z",
+      "account_used": 19836
+    }
+  ],
   "counters": {
-    "snapshots": 1,
-    "trigger_checks": 0,
-    "rechecks": 0,
-    "sweep_checks": 50,
-    "diag_probes": 0,
+    "snapshots": 346,
+    "trigger_checks": 296,
+    "rechecks": 625,
+    "sweep_checks": 1200,
+    "diag_probes": 154,
     "diag_sub_floor_rows": 0,
     "errors": 0,
     "http_non_2xx": 0,
-    "budget_skips": 0,
-    "trigger_candidates": 0
+    "budget_skips": 324,
+    "trigger_candidates": 296
   },
   "pass": null,
   "pass_so_far": {
-    "events_within_latency": "0/10",
-    "credits_ok": false
+    "events_within_latency": "2/10",
+    "credits_ok": true
   }
 }

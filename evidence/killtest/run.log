@@ -1,1 +1,5 @@
 2026-12-11T20:23:55.418Z START pid=56423 window 2026-12-11T20:23:55.417Z → 2026-12-12T02:23:55.417Z; 50 pools; floor $1000; resumed=false
+2026-12-11T21:39:05.438Z EVENT CARDCUDDLE remove $50637 onchain 2026-12-11T21:25:41Z latency 804s via sweep
+2026-12-12T00:39:00.238Z EVENT TENEO remove $15623 onchain 2026-12-12T00:36:17Z latency 163s via sweep
+2026-12-12T01:22:56.864Z EVENT TOWN remove $53276 onchain 2026-12-12T01:21:53Z latency 64s via trigger
+2026-12-12T02:23:56.882Z FINISHED events=3 within=2 credits/day=10792 pass=false

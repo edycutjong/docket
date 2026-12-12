@@ -1,8 +1,36 @@
 # KILLTEST — can Docket see real liquidity events within 5 minutes, on budget?
 
-**Result: PENDING.** The 6-hour window runs 2026-12-11 20:23:55 → 2026-12-12 02:23:55 UTC (03:23:55 → 09:23:55 WIB).
-The verdict is written here from `evidence/killtest/report.json` once the window closes. It is never written ahead of the
-data.
+**Result: FAIL — 2 of the required 10 events were detected within 5 minutes of their onchain time.** Credits were within
+budget. Under the pre-registered rule, Docket is dropped (see "Consequence" below).
+
+Window: 2026-12-11 20:23:55 → 2026-12-12 02:23:55 UTC (03:23:55 → 09:23:55 WIB), 6.0 h, 50 PumpSwap pools.
+Source: `evidence/killtest/report.json` (written by the recorder at 02:23:56 UTC) and `evidence/killtest/events.jsonl`.
+
+| Measure | Pre-registered bar | Measured |
+|---|---|---|
+| Events (liquidity_events rows ≥ $1,000) recorded | — | **3** (all `remove`) |
+| …of which detected ≤ 300 s after `block_timestamp` | **≥ 10** | **2** ✗ |
+| Detection latency p50 / max | — | 163 s / 804 s (the 804 s one came via the 15-min sweep) |
+| Credits/day, Docket's own local count (projected) | ≤ 25,000 | **10,792** ✓ |
+| HTTP non-2xx / errors | — | 0 / 0 |
+
+The three events: CARDCUDDLE remove $50,637 (block 21:25:41 UTC), TENEO remove $15,623 (00:36:17 UTC), TOWN remove
+$53,276 (01:21:53 UTC). The recorder made 308 trigger checks, 647 rechecks, 1,200 sweep checks and 159 diagnostic probes;
+333 trigger/recheck slots were skipped by the paced 4,000/day budget (documented above, a pacing of the registered cap).
+
+**What failed:** the event rate, not the latency or the budget. The 50-pool universe (amended once, before H2, to the 3 DEXes
+where CoinGecko indexes `liquidity_events`) produced about one $1,000+ event every two hours. The look-back recorded
+before the window (6 events in the prior 6 h) had already flagged this. No threshold was tuned and the run was not repeated.
+The widen-once retry (reserve 10K–5M, floor $500) needed a human yes before the deadline, and none was given.
+
+**Filed half (context only, not part of the verdict):** the product worker running beside the recorder (its own ledger since
+2026-12-11 20:46:01 UTC) filed all three as LIQ-1: CARDCUDDLE 45 s, TENEO 72 s and TOWN 61 s after the block time. Its own trigger path saw CARDCUDDLE
+in time, while the recorder only caught it on the sweep at 804 s. Counting the worker's detections instead would still give 3 events, not 10,
+so the verdict stands either way. Its numbers:
+`evidence/ledger/status-at-kill.json`, first filing `evidence/ledger/DKT-2026-000051.json`.
+
+**Consequence:** under the decided kill rule (autopilot rule 13), docket is dropped. The worker is stopped and the repo is kept.
+The drop itself (`hack set … dropped`) is left to the human.
 
 ## Pre-registered before any data (config/forms.json `kill_test`, config/universe.json)
 
