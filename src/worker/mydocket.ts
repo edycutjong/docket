@@ -2,6 +2,7 @@
 // call here passes cg.fetch() and its credit fence. Nothing signs, nothing moves funds: the wallet address is public and the
 // balances are CoinGecko's, stored as one call. The only signature in the product is the optional "count me" message
 // (no transaction, no fee), verified here with ed25519.
+import { walletSummary } from '../lib/walletsummary.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { verifyWalletSignature } from '../lib/base58.js';
 import type { CallResult } from '../lib/cg.js';
@@ -25,7 +26,7 @@ export interface WalletDeps extends CtlDeps {
   walletViewsPerDay?: number;
 }
 
-export type HoldingStatus = 'on_record' | 'admitted_now' | 'preview' | 'not_indexed' | 'out_of_band' | 'native' | 'no_value' | 'slots_full' | 'limit' | 'error';
+export type HoldingStatus = 'on_record' | 'admitted_now' | 'preview' | 'not_indexed' | 'out_of_band' | 'native' | 'filed_once' | 'no_value' | 'slots_full' | 'limit' | 'error';
 export interface Holding {
   mint: string;
   symbol: string | null;
@@ -117,12 +118,14 @@ export async function myDocket(d: WalletDeps, wallet: string, ip: string): Promi
   const watched = new Set<string>();
   const holdings: Holding[] = rows.map((b, index) => {
     const mint = String(b.address ?? '');
-    const onRecord = !!mint && (d.isWatched(mint) || !!d.db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${mint}`));
+    const onRecord = !!mint && d.isWatched(mint);
+    const filedOnce = !onRecord && !!mint && !!d.db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${mint}`);
     if (onRecord) watched.add(mint);
     const value = b.value_usd == null ? null : String(b.value_usd);
     const base: Holding = { mint, symbol: b.symbol ?? null, name: b.name ?? null, token_type: String(b.token_type ?? ''), balance: String(b.balance ?? ''), value_usd: value, reserve_usd: b.total_reserve_in_usd == null ? null : String(b.total_reserve_in_usd), index, status: 'no_value', pool: null, note: null, receipt: null };
     if (base.token_type === 'native') return { ...base, status: 'native', note: 'Native SOL is never admitted.' };
     if (onRecord) return { ...base, status: 'on_record', pool: d.poolForMint(mint) };
+    if (filedOnce) return { ...base, status: 'filed_once', note: 'The clerk filed an opening statement for this token and is not watching it now (its pool sits outside the reserve band). The filing stays: the ledger is append-only.' };
     if (value == null || Number(value) <= 0) return { ...base, status: 'no_value', note: 'CoinGecko returns no price for this token, so there is no pool to put on the record.' };
     return { ...base, status: 'not_indexed' };
   });
@@ -167,19 +170,11 @@ export async function myDocket(d: WalletDeps, wallet: string, ip: string): Promi
   }
   for (const x of holdings) if (x.status === 'on_record' || x.status === 'admitted_now') x.receipt = makeReceipt(d, wallet, x, r.id, iso);
 
-  const counts: Record<string, number> = {};
-  for (const x of holdings) counts[x.status] = (counts[x.status] ?? 0) + 1;
-  const n = holdings.length - (counts.native ?? 0); // native SOL is never a candidate and is not listed, so it is not counted either
-  const rec = (counts.on_record ?? 0) + (counts.admitted_now ?? 0);
-  const bits = [`${rec} of your ${n} token${n === 1 ? '' : 's'} ${rec === 1 ? 'is' : 'are'} on the record`];
-  if (counts.admitted_now) bits.push(`${counts.admitted_now} admitted now`);
-  const nopool = (counts.no_value ?? 0) + (counts.out_of_band ?? 0);
-  if (nopool) bits.push(`${nopool} ${nopool === 1 ? 'has' : 'have'} no price or ${nopool === 1 ? 'sits' : 'sit'} outside the band the clerk watches`);
-  const other = (counts.slots_full ?? 0) + (counts.limit ?? 0) + (counts.preview ?? 0) + (counts.error ?? 0);
-  if (other) bits.push(`${other} could not be admitted`);
+  const sm = walletSummary(holdings.map((x) => x.status));
+  const { n, counts } = sm;
   const view: WalletView = {
     wallet, call_id: r.id, at: iso, indexed_at: attrs.networks?.[0]?.last_updated_at ?? null, total_value_usd: attrs.total_value_usd == null ? null : String(attrs.total_value_usd),
-    n_tokens: n, counts, summary: bits.join('; '), holdings,
+    n_tokens: n, counts, summary: sm.text, holdings,
   };
   d.db.prepare(`INSERT INTO wallet_views (wallet, call_id, at, ip_h, indexed_at, result_json) VALUES (?,?,?,?,?,?)`).run(wallet, r.id, iso, h, view.indexed_at, JSON.stringify(view));
   d.log(`MY ${wallet.slice(0, 6)} ${view.summary} (call ${r.id})`);

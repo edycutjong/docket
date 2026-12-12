@@ -75,7 +75,7 @@ document.addEventListener('click', async (e) => {
       say(`<p class="muted">Waiting for ${esc(w.name)}… (public key only)</p>`);
       const { address } = await w.connect();
       active = { w, address };
-      try { sessionStorage.setItem('docket-wallet', address); } catch { /* private mode */ }
+      try { sessionStorage.setItem('docket-wallet-name', w.name); sessionStorage.setItem('docket-wallet', address); } catch { /* private mode */ }
       lookup(address, false);
     } catch (err) {
       say(`<div class="admit__card admit__card--err"><p>${esc(w.name)} did not connect (${esc((err && err.message) || 'declined')}). Nothing was requested beyond the public key.</p></div>`);
@@ -105,7 +105,10 @@ if (cm && page) {
   $('#count-me').addEventListener('click', async () => {
     const o = $('#count-out');
     const show = (t, bad) => { o.innerHTML = `<p class="${bad ? 'err' : 'ok'}">${esc(t)}</p>`; };
-    const list = [...found.values()];
+    // after a page load `active` is gone: try only the wallet the visitor chose before, so a second extension is not prompted
+    let pref = null; try { pref = sessionStorage.getItem('docket-wallet-name'); } catch { /* private mode */ }
+    const all = [...found.values()];
+    const list = pref && all.some((x) => x.name === pref) ? all.filter((x) => x.name === pref) : all;
     if (!list.length) return show('No wallet extension in this browser, so there is nothing to sign with. Looking up a pasted address needs no signature.', true);
     try {
       let w = active && active.address === wallet ? active.w : null;

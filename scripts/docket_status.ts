@@ -1,5 +1,6 @@
 // docket_status — the ledger's own numbers, read from the DB (the README / video / form quote THIS, never a guess).
 // Usage: tsx scripts/docket_status.ts [db] [--json]
+import { readFileSync } from 'node:fs';
 import { openDb } from '../src/lib/db.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -23,6 +24,7 @@ const s = {
   running_hours: epoch ? Math.floor((now - Date.parse(epoch)) / 3600_000) : 0,
   heartbeat_age_s: hb ? Math.round((now - Date.parse(hb.at)) / 1000) : null,
   worker_status: hb?.status ?? null,
+  n_pools_watched: (JSON.parse(readFileSync('config/universe.json', 'utf8')).pools as unknown[]).length + one(`SELECT COUNT(*) n FROM tokens WHERE tracked=1`).n, // seed universe + user-admitted
   filings: one(`SELECT COUNT(*) n FROM filings`).n,
   by_form: Object.fromEntries(all(`SELECT form, COUNT(*) n FROM filings GROUP BY form`).map((r) => [r.form, r.n])),
   drafter: Object.fromEntries(all(`SELECT CASE WHEN drafter='template' THEN 'template' ELSE 'model' END d, COUNT(*) n FROM filings GROUP BY d`).map((r) => [r.d, r.n])),

@@ -1,5 +1,6 @@
 // /my (the holder's docket) and /r/<id> (the view receipt). Server-rendered from the STORED wallet view; the page never spends a
 // CoinGecko call on a GET. Looking a wallet up is an explicit POST (the Connect / Look up button), handled by the worker.
+import { walletSummary } from '../lib/walletsummary.js';
 import { format } from '../worker/format.js';
 import { countStatsRo, latestWalletView, listFilings, receiptView, walletMints, type StoredHolding, type StoredWalletView } from './data.js';
 import { esc, hhmmss, layout, notFound, shortId, shortMint, solscanAcct, utc } from './html.js';
@@ -16,12 +17,13 @@ const STATUS_WORDS: Record<string, string> = {
   slots_full: 'watch list full',
   limit: 'not admitted (3 per connect)',
   error: 'not admitted',
+  filed_once: 'filed once, not watched',
 };
 
 const usd = (v: string | null) => (v == null ? '—' : format('usd', v));
 
 function holdingRow(c: Ctx, v: StoredWalletView, h: StoredHolding): string {
-  const watched = h.status === 'on_record' || h.status === 'admitted_now';
+  const watched = h.status === 'on_record' || h.status === 'admitted_now' || h.status === 'filed_once';
   const n = watched ? (c.db.prepare(`SELECT COUNT(*) n FROM filings WHERE mint=?`).get(h.mint) as { n: number }).n : 0;
   const rc = h.receipt ? receiptView(c.db, h.receipt) : null;
   const name = esc(h.symbol ?? h.name ?? shortMint(h.mint));
@@ -40,7 +42,7 @@ function holdingRow(c: Ctx, v: StoredWalletView, h: StoredHolding): string {
 
 export function myPage(c: Ctx, wallet: string | null): string {
   const stats = countStatsRo(c.db);
-  const v = wallet ? latestWalletView(c.db, wallet) : null;
+  let v = wallet ? latestWalletView(c.db, wallet) : null;
   const intro = `<p class="lede">Connect a wallet or paste a public address. The clerk reads what the address holds <span class="tag">as indexed by CoinGecko</span>, puts the in-band tokens on the record, and shows only the filings about them — each with the raw call behind every figure. <strong>No signature is requested</strong>; balances are public.</p>`;
   const connect = `<section class="connect" aria-labelledby="c-h">
     <h2 id="c-h" class="sect sect--tight">Look up a wallet</h2>
@@ -67,6 +69,12 @@ export function myPage(c: Ctx, wallet: string | null): string {
     return layout({ title: 'My docket · Docket', path: '/my', description: 'Connect or paste a Solana wallet: the filings about the tokens you hold, each figure tied to its stored CoinGecko call.', body, scripts: ['/static/my.js'], head: `<meta name="robots" content="noindex">` });
   }
 
+  // a stored view keeps what was true at lookup time; the headline and the on-the-record status are re-derived here from the current registry
+  // seed-universe pools have no `tokens` row (always watched); a user-admitted token is untracked only when its row says tracked=0
+  const tracked = (m: string) => (c.db.prepare(`SELECT tracked FROM tokens WHERE mint=?`).get(m) as { tracked: number } | undefined)?.tracked !== 0;
+  v = { ...v, holdings: v.holdings.map((h) => ((h.status === 'on_record' || h.status === 'admitted_now') && !tracked(h.mint) ? { ...h, status: 'filed_once', note: 'The clerk filed an opening statement for this token and is not watching it now (its pool sits outside the reserve band). The filing stays: the ledger is append-only.' } : h)) };
+  const sm = walletSummary(v.holdings.map((h) => h.status));
+  v = { ...v, n_tokens: sm.n, counts: sm.counts, summary: sm.text };
   const mints = walletMints(v);
   const filings = listFilings(c.db, { mints, limit: 60 });
   const wl = v.holdings.filter((h) => h.status !== 'native');

@@ -370,7 +370,7 @@ export function integrationsPage(c: Ctx): string {
     <div><dt>rechecks after</dt><dd>${c.forms.cadence.recheck_lag_s.join(' · ')} s</dd></div>
     <div><dt>trigger cooldown</dt><dd>${c.forms['LIQ-1'].cooldown_s} s per pool</dd></div>
     <div><dt>trigger budget</dt><dd>${fmtInt(c.forms['LIQ-1'].trigger_budget_per_day)} calls/day, paced</dd></div>
-    <div><dt>admission</dt><dd>${c.forms.admission.user_slots} user slots · ${c.forms.admission.per_ip_per_hour}/IP/h · ${c.forms.admission.global_per_day}/day · pasted-pool cap $${fmtInt(c.forms.admission.paste_reserve_max_usd)}</dd></div>
+    <div><dt>admission</dt><dd>${c.forms.admission.user_slots} user slots (${(c.forms.admission as { wallet_slots?: number }).wallet_slots ?? 0} shared with wallet lookups) · ${c.forms.admission.per_ip_per_hour}/IP/h · ${c.forms.admission.global_per_day}/day · pasted-pool cap $${fmtInt(c.forms.admission.paste_reserve_max_usd)}</dd></div>
   </dl>
   <h2 class="sect">Checks that filed nothing</h2>
   <p class="muted">${v.check_counts.map((x) => `<code>${esc(x.result)}</code> ${fmtInt(x.n)}`).join(' · ') || 'None yet.'} — a reserve move with no event row is re-checked and, if still empty, files nothing; it is listed here, not hidden.</p>

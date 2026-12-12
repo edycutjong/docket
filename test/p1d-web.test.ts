@@ -40,6 +40,7 @@ beforeAll(async () => {
   await file(db, input, null);
   put(db, 'c_pm', fx('pools_multi.json').body, 'pools_multi', '/onchain/networks/solana/pools/multi/x');
   db.prepare(`INSERT INTO snapshots (kind, subject, call_id, taken_at, state_json) VALUES ('pools_multi','universe','c_pm',?,'{}')`).run(new Date().toISOString());
+  db.prepare(`INSERT INTO tokens (mint, symbol, name, pool, first_seen_at, tracked) VALUES (?,?,?,?,?,1)`).run(TOWN, 'TOWN', 'TOWN', POOL, '2026-12-11T20:00:00.000Z');
   const walletBody = fx('wallet_balances-spike.json').body;
   const d: WalletDeps = {
     db, cfg: FORMS.admission, log: () => {}, isWatched: (m) => m === TOWN, addPool: () => {}, poolForMint: (m) => (m === TOWN ? POOL : null), band: { min: 10_000, max: 5_000_000 },
@@ -73,6 +74,13 @@ describe('/my', () => {
     expect(h).toMatch(/No signature is requested/);
     expect(h).toContain('Data by CoinGecko API');
     expect(h).toContain('/static/my.js');
+  });
+  it('a stored view is re-derived at render time: an untracked token reads "filed once", the headline is recomputed', async () => {
+    db.prepare(`UPDATE tokens SET tracked=0 WHERE mint=?`).run(TOWN);
+    const h = await (await get(`/my?wallet=${WALLET}`)).text();
+    db.prepare(`UPDATE tokens SET tracked=1 WHERE mint=?`).run(TOWN);
+    expect(h).toMatch(/0 of your 3 tokens are on the record; 1 filed once and no longer watched/);
+    expect(h).toContain('filed once, not watched');
   });
   it('a stored view renders: summary, the held token as a link, the view-time line with its receipt, the filing, the feed links', async () => {
     const h = await (await get(`/my?wallet=${WALLET}`)).text();
