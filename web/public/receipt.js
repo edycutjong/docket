@@ -4,8 +4,9 @@ const btn = $('#rc-go');
 const get = (o, ptr) => ptr.split('/').slice(1).reduce((x, k) => (x == null ? x : x[k.replace(/~1/g, '/').replace(/~0/g, '~')]), o);
 if (btn) {
   btn.addEventListener('click', async () => {
+    if (btn.getAttribute('aria-busy') === 'true') return;
     const out = $('#rc-out');
-    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true'); // not `disabled`: a disabled button drops keyboard focus mid-task
     out.textContent = 'fetching the two stored bodies…';
     try {
       const [a, b] = await Promise.all([fetch(btn.dataset.heldUrl).then((r) => r.json()), fetch(btn.dataset.poolUrl).then((r) => r.json())]);
@@ -18,7 +19,7 @@ if (btn) {
     } catch (e) {
       out.textContent = 'could not fetch the stored bodies: ' + e.message;
     } finally {
-      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
     }
   });
 }
