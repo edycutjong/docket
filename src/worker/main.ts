@@ -83,7 +83,11 @@ const counters = { snapshots: 0, trigger_checks: 0, rechecks: 0, recheck_deferre
 
 // ---- snapshot state ----
 let prev = new Map<string, PoolSnap>();
-let lastSnap: { call_id: string; index: Map<string, number>; at: string } | null = null;
+/** newest stored pools/multi row for each pool: which call + index holds it (pools/multi takes at most 50 addresses per call,
+ *  so a watch list of 50 core + admitted pools is read in chunks, each stored as its own snapshot) */
+type PoolSnapRef = { call_id: string; index: number; at: string };
+const snapRef = new Map<string, PoolSnapRef>();
+const MULTI_MAX = 50;
 const open0Cooldown = new Map<string, number>();
 const lastChecked = new Map<string, number>();
 const budget = new TokenBucket(forms['LIQ-1'].trigger_budget_per_day, 120, Date.now());
@@ -105,32 +109,53 @@ function snapOf(data: Json[], at: string): { idx: Map<string, number>; next: Poo
   return { idx, next };
 }
 
-/** a2a r03 (P1-2): after a restart the reserve-move trigger is not blind — `prev` comes back from the newest stored
- *  snapshot if it is fresh (≤ SNAP_STALE_S); an older one would compare against stale reserves, so it is not used. */
+/** a2a r03 (P1-2): after a restart the reserve-move trigger is not blind — `prev` and the per-pool snapshot refs come back
+ *  from the newest stored snapshots if they are fresh (≤ SNAP_STALE_S); an older one would compare against stale reserves. */
 function rehydrate() {
-  const s = db.prepare(`SELECT call_id, taken_at FROM snapshots WHERE kind='pools_multi' AND taken_at >= ? ORDER BY taken_at DESC LIMIT 1`).get(new Date(Date.now() - SNAP_STALE_S * 1000).toISOString()) as { call_id: string; taken_at: string } | undefined;
-  if (!s) return;
-  const { idx, next } = snapOf(((loadBody(db, s.call_id).body as Json).data ?? []) as Json[], s.taken_at);
+  const rows = db.prepare(`SELECT call_id, taken_at FROM snapshots WHERE kind='pools_multi' AND taken_at >= ? ORDER BY taken_at DESC LIMIT 12`).all(new Date(Date.now() - SNAP_STALE_S * 1000).toISOString()) as { call_id: string; taken_at: string }[];
+  const seen = new Set<string>();
+  const next: PoolSnap[] = [];
+  for (const s of rows) {
+    const { idx, next: n } = snapOf(((loadBody(db, s.call_id).body as Json).data ?? []) as Json[], s.taken_at);
+    for (const x of n) {
+      if (seen.has(x.pool)) continue;
+      seen.add(x.pool);
+      next.push(x);
+      snapRef.set(x.pool, { call_id: s.call_id, index: idx.get(x.pool)!, at: s.taken_at });
+    }
+  }
+  if (!next.length) return;
   prev = new Map(next.map((n) => [n.pool, n]));
-  lastSnap = { call_id: s.call_id, index: idx, at: s.taken_at };
-  log(`REHYDRATE prev from snapshot ${s.taken_at} (${next.length} pools)`);
+  log(`REHYDRATE prev from stored snapshots (${next.length} pools)`);
 }
 
 async function snapshot() {
-  const r = await cg.poolsMulti(pools.map((p) => p.pool));
-  if (!r.ok) {
-    setStatus('degraded', `pools/multi ${r.status}`);
-    return;
+  const watch = pools.map((p) => p.pool);
+  const next: PoolSnap[] = [];
+  let failed = '';
+  for (let i = 0; i < watch.length; i += MULTI_MAX) {
+    const r = await cg.poolsMulti(watch.slice(i, i + MULTI_MAX));
+    if (!r.ok) {
+      failed = `pools/multi ${r.status}`;
+      continue;
+    }
+    counters.snapshots++;
+    const data = ((r.body as Json).data ?? []) as Json[];
+    const { idx, next: n } = snapOf(data, r.fetchedAt);
+    db.prepare(`INSERT INTO snapshots (kind, subject, call_id, taken_at, state_json) VALUES (?,?,?,?,?)`).run('pools_multi', i === 0 ? 'universe' : `chunk-${i / MULTI_MAX}`, r.id, r.fetchedAt, JSON.stringify({ n: data.length }));
+    for (const x of n) snapRef.set(x.pool, { call_id: r.id, index: idx.get(x.pool)!, at: r.fetchedAt });
+    next.push(...n);
   }
-  counters.snapshots++;
-  const data = ((r.body as Json).data ?? []) as Json[];
-  const { idx, next } = snapOf(data, r.fetchedAt);
-  db.prepare(`INSERT INTO snapshots (kind, subject, call_id, taken_at, state_json) VALUES (?,?,?,?,?)`).run('pools_multi', 'universe', r.id, r.fetchedAt, JSON.stringify({ n: data.length }));
-  lastSnap = { call_id: r.id, index: idx, at: r.fetchedAt };
-  if (status.state === 'degraded' && status.reason.startsWith('pools/multi')) setStatus('ok');
+  if (failed) {
+    setStatus('degraded', failed);
+    if (!next.length) return;
+  } else if (status.state === 'degraded' && status.reason.startsWith('pools/multi')) setStatus('ok');
   const now = Date.now();
   const tr = triggers(prev, next, lastChecked, now, { liqEventUsd: FLOOR, cooldownS: COOLDOWN_S, budgetLeft: budget.available(now) });
-  prev = new Map(next.map((n) => [n.pool, n]));
+  // a failed chunk keeps its pools' previous snapshot, so the next successful read still compares against it
+  const merged = new Map(prev);
+  for (const n of next) merged.set(n.pool, n);
+  prev = merged;
   for (const t of tr) {
     if (!budget.take(Date.now())) break;
     lastChecked.set(t.pool, Date.now());
@@ -291,12 +316,13 @@ function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string
 async function open0(pool: string) {
   const mint = mintOf.get(pool)!;
   if (db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${mint}`)) return;
-  if (!lastSnap?.index.has(pool)) return;
+  const ref = snapRef.get(pool);
+  if (!ref) return;
   // a2a r03 (Kimi P1.3): OPEN-0 is filed once per mint, so it is never spent on a stale snapshot or on failed inputs —
   // it waits (per-mint cooldown) and is retried instead
-  if (Date.now() - Date.parse(lastSnap.at) > SNAP_STALE_S * 1000) return;
+  if (Date.now() - Date.parse(ref.at) > SNAP_STALE_S * 1000) return;
   if (Date.now() < (open0Cooldown.get(mint) ?? 0)) return;
-  const snap = { call_id: lastSnap.call_id, index: lastSnap.index.get(pool)! };
+  const snap = { call_id: ref.call_id, index: ref.index };
   const ti = await cg.tokenInfo(mint);
   const th = await cg.topHolders(mint, { holders: '40' });
   if (!ti.ok || !th.ok) {
@@ -480,14 +506,14 @@ async function main() {
     // opening statements: ≤ 10 per 15 min, core pools in megafilter order
     await stage('open0-queue', () => {
       // admitted-by-request tokens first, bypassing the 10/15 min bucket — but only once a snapshot contains their pool
-      const pri = priorityOpen0.find((pl) => lastSnap?.index.has(pl));
+      const pri = priorityOpen0.find((pl) => snapRef.has(pl));
       if (pri && !filingBusy) {
         priorityOpen0.splice(priorityOpen0.indexOf(pri), 1);
         filingQueue.push(() => open0(pri));
         return;
       }
       const unopened = pools.find((p) => Date.now() >= (open0Cooldown.get(p.base_mint) ?? 0) && !db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${p.base_mint}`));
-      if (unopened && lastSnap && !filingBusy && open0Bucket.take(Date.now())) filingQueue.push(() => open0(unopened.pool));
+      if (unopened && snapRef.has(unopened.pool) && !filingBusy && open0Bucket.take(Date.now())) filingQueue.push(() => open0(unopened.pool));
     });
     void pumpFilings();
     if (Date.now() >= nextAnchor) {
