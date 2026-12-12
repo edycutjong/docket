@@ -52,3 +52,14 @@ describe('a2a r03 static Clerk sentences pass their own gates', () => {
     }
   });
 });
+
+describe('snapshotsAround: the edge cache (a2a r03 P1-7)', () => {
+  it('does not take an "after" snapshot fetched inside the cache TTL of the block time', () => {
+    const db = openDb(':memory:');
+    snap(db, 'b', '2026-12-12T00:00:00.000Z', ['A']);
+    snap(db, 'cached', '2026-12-12T00:00:35.000Z', ['A']); // 5 s after the block: may be a pre-event cached body
+    snap(db, 'fresh', '2026-12-12T00:01:30.000Z', ['A']);
+    const r = snapshotsAround(db, 'A', '2026-12-12T00:00:30.000Z', 300, 10);
+    expect(r.after).toEqual({ call_id: 'fresh', index: 0 });
+  });
+});

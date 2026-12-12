@@ -25,6 +25,10 @@ export function poolIndex(db: DB, callId: string, pool: string): number {
   return (b.data ?? []).findIndex((d) => d.attributes?.address === pool);
 }
 
+/** CoinGecko's documented edge cache for pools/multi on paid plans — changelog, August 18, 2025: "Edge cache durations for the
+ *  following onchain endpoints have been reduced from 30s to 10s", incl. "Multiple Pools Data by Pool Addresses" (Sept 3, 2025). */
+export const ONCHAIN_CACHE_S = 10;
+
 /**
  * The stored universe snapshots that bracket a block time FOR THIS POOL: the last one before it and the first one
  * after it that actually contain the pool, each at most `maxGapS` from the block time. A snapshot further away is
@@ -34,7 +38,7 @@ export function poolIndex(db: DB, callId: string, pool: string): number {
  * "unknown" and lost their reserve facts; after a worker gap the "before" reserve could be an hour old.)
  * `nearest` = the newest stored snapshot that contains the pool at all — cited only for immutable attributes (DEX id).
  */
-export function snapshotsAround(db: DB, pool: string, eventTime: string, maxGapS: number): { before: PoolRef | null; after: PoolRef | null; nearest: PoolRef | null } {
+export function snapshotsAround(db: DB, pool: string, eventTime: string, maxGapS: number, cacheS = ONCHAIN_CACHE_S): { before: PoolRef | null; after: PoolRef | null; nearest: PoolRef | null } {
   const t = new Date(eventTime).getTime();
   const iso = (ms: number) => new Date(ms).toISOString();
   const first = (rows: { call_id: string }[]): PoolRef | null => {
@@ -46,7 +50,8 @@ export function snapshotsAround(db: DB, pool: string, eventTime: string, maxGapS
   };
   const q = (sql: string, ...args: string[]) => db.prepare(sql).all(...args) as { call_id: string }[];
   const before = first(q(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at < ? AND taken_at >= ? ORDER BY taken_at DESC LIMIT 30`, iso(t), iso(t - maxGapS * 1000)));
-  const after = first(q(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at > ? AND taken_at <= ? ORDER BY taken_at ASC LIMIT 30`, iso(t), iso(t + maxGapS * 1000)));
+  // "after" must be fetched at least one edge-cache TTL after the block time, or it can be a cached PRE-event body (a2a r03 P1-7)
+  const after = first(q(`SELECT call_id FROM snapshots WHERE kind='pools_multi' AND taken_at > ? AND taken_at <= ? ORDER BY taken_at ASC LIMIT 30`, iso(t + cacheS * 1000), iso(t + maxGapS * 1000)));
   const nearest = before ?? after ?? first(q(`SELECT call_id FROM snapshots WHERE kind='pools_multi' ORDER BY taken_at DESC LIMIT 5`));
   return { before, after, nearest };
 }
