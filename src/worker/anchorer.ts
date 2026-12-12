@@ -40,9 +40,10 @@ export async function anchorTick(db: DB, now = new Date(), log: (m: string) => v
   const conn = new Connection(process.env.ANCHOR_RPC_URL ?? RPC_URL, 'confirmed');
   const todo = db.prepare(`SELECT * FROM anchors WHERE status IN ('pending','no_key','failed') ORDER BY hour_utc`).all() as { id: number; hour_utc: string; first_seq: number; last_seq: number; n_filings: number; root_hex: string; status: string }[];
   for (const a of todo) {
-    // re-verify the root from the ledger before signing anything — with the SAME leaf set sealHour used (filings filed in
-    // that UTC hour, seq order); a seq range would differ from it after a backward clock step (a2a r03 P1-5)
-    const rows = db.prepare(`SELECT filing_hash FROM filings WHERE substr(filed_at,1,13) = ? ORDER BY seq`).all(a.hour_utc) as { filing_hash: string }[];
+    // re-verify the root from the ledger before signing anything — with EXACTLY the set sealHour sealed: filings filed in
+    // that UTC hour AND inside its seq range (a2a r03 P1-5: a seq range alone could pull in another hour's filing after a
+    // backward clock step; an hour alone could pull in a filing written into the hour after it was sealed)
+    const rows = db.prepare(`SELECT filing_hash FROM filings WHERE substr(filed_at,1,13) = ? AND seq BETWEEN ? AND ? ORDER BY seq`).all(a.hour_utc, a.first_seq, a.last_seq) as { filing_hash: string }[];
     if (merkleRoot(rows.map((r) => r.filing_hash)) !== a.root_hex) {
       log(`ANCHOR root mismatch for ${a.hour_utc} — not posted`);
       db.prepare(`UPDATE anchors SET status='root_mismatch' WHERE id=?`).run(a.id);

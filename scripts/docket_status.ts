@@ -31,6 +31,9 @@ const s = {
   liq1_latency_s: { n: liqLat.length, p50: pct(liqLat, 50), p95: pct(liqLat, 95) },
   liq1_within_5min: { n: liqLive.length, p50: pct(liqLive, 50), max: liqLive.length ? Math.round(liqLive[liqLive.length - 1]!) : null },
   liq1_filed_late: liqLate,
+  // a2a r03: a filing whose filed_at falls in an hour that was already sealed (only after a backward clock step) is in no root
+  filings_outside_sealed_roots: one<{ n: number }>(`SELECT COUNT(*) n FROM filings f JOIN anchors a ON substr(f.filed_at,1,13) = a.hour_utc WHERE f.seq NOT BETWEEN a.first_seq AND a.last_seq`).n,
+  liq1_not_filed: Object.fromEntries(all(`SELECT outcome, COUNT(DISTINCT key) n FROM liq1_attempts GROUP BY outcome`).map((r) => [r.outcome, r.n])),
   events_seen: Object.fromEntries(all(`SELECT via, COUNT(*) n FROM events_seen GROUP BY via`).map((r) => [r.via, r.n])),
   checks: Object.fromEntries(all(`SELECT result, COUNT(*) n FROM checks GROUP BY result`).map((r) => [r.result, r.n])),
   anchors: Object.fromEntries(all(`SELECT status, COUNT(*) n FROM anchors GROUP BY status`).map((r) => [r.status, r.n])),
