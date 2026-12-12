@@ -9,7 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { openDb, type DB } from '../src/lib/db.js';
 import { triggers, type PoolSnap } from '../src/lib/differ.js';
-import { makeClient, makeDrafter } from '../src/worker/agents.js';
+import { fence, followUpWindow, makeClient, makeDrafter } from '../src/worker/agents.js';
 import { verifyLabel } from '../src/worker/classify.js';
 import { auditRendered, file, fileNow, recomputeHash, render, type Drafter, type FilingInput, joinTemplate } from '../src/worker/clerk.js';
 import { classifyProbe, walkEvents } from '../src/worker/events.js';
@@ -204,6 +204,31 @@ const cases: Case[] = [
       const row = filingRow(db, r!.no);
       const ok = !f1.ok && !f2.ok && nFail === 0 && ok1.rows.some((x) => x.filable) && row.late_by_s > 0 && row.filed_at === late.toISOString();
       return { pass: ok, got: `${degraded.join(' → ')}; filings while failing=${nFail}; recovery ${r!.no} late_by_s=${row.late_by_s}` };
+    },
+  },
+  {
+    id: 'E8',
+    input: "Investigator labels sender_sold_within_window; a stored wallet_trades body of the event's sender (a) is the RECORDED live window (empty), (b) holds a swap of the withdrawn token 120 s after the block time (constructed from the recorded row shape), (c) holds the same swap 20 min later; (d) the tool-argument fence",
+    expected: '(a) downgraded to unknown, (b) kept and cited, (c) downgraded, (d) only the event sender is accepted; the follow-up window is code-set',
+    run: async () => {
+      const ev = evAttrs();
+      const ref = { pool: POOL, mint: MINT, kind: ev.kind, volume_in_usd: ev.volume_in_usd, block_timestamp: ev.block_timestamp, tx_from_address: ev.tx_from_address, tx_hash: ev.tx_hash };
+      const withTrades = (body: Json) => {
+        const db = seed();
+        put(db, 'c_wt', body, { path: `/onchain/networks/solana/wallets/${ev.tx_from_address}/trades`, family: 'wallet_trades', fetched_at: '2026-12-11T20:12:00.000Z' });
+        return db;
+      };
+      const sale = (afterS: number) => ({ data: [{ id: 'constructed_swap', type: 'trade', attributes: { pool_address: POOL, kind: 'sell', block_timestamp: new Date(Date.parse(ev.block_timestamp) + afterS * 1000).toISOString().replace('.000Z', 'Z'), tx_hash: 'constructedOtherTx', tx_from_address: ev.tx_from_address, from_token_address: MINT, to_token_address: 'So11111111111111111111111111111111111111112', volume_in_usd: '1234.5', is_anomalous: false } }], meta: { next_cursor: null } });
+      const a = verifyLabel(withTrades(fx('wallet_trades-window-TOWN-sender.json').body), 'sender_sold_within_window', ref, forms.readd);
+      const dbB = withTrades(sale(120));
+      const b = verifyLabel(dbB, 'sender_sold_within_window', ref, forms.readd);
+      const c = verifyLabel(withTrades(sale(1200)), 'sender_sold_within_window', ref, forms.readd);
+      const r = await file(dbB, await liq1(dbB, { verified: { label: b.label, proposed: b.proposed, evidence_call_id: b.evidence_call_id, evidence_pointer: b.evidence_pointer } }), scripted([CLEAN]));
+      const t = { pool: POOL, mint: MINT, kind: ev.kind, event_time: ev.block_timestamp, tx_hash: ev.tx_hash, tx_from_address: ev.tx_from_address, volume_in_usd: ev.volume_in_usd };
+      const w = followUpWindow(ev.block_timestamp);
+      const fenceOk = fence('wallet_trades', { address: ev.tx_from_address }, t) === null && fence('wallet_transfers', { address: ev.tx_from_address }, t) === null && fence('wallet_trades', { address: 'SomeoneElse1111111111111111111111111111111111' }, t) !== null;
+      const ok = a.label === 'unknown' && b.label === 'sender_sold_within_window' && c.label === 'unknown' && !!r && unbound(dbB, r.no) === 0 && /swap of the withdrawn token worth \$1,235 at/.test(r.text) && fenceOk && w.from === '2026-12-11T20:04' && w.to === '2026-12-11T20:20';
+      return { pass: ok, got: `(a) ${a.label} (${a.why}); (b) ${b.label} → filing ${r?.no} unbound=${r ? unbound(dbB, r.no) : '?'}; (c) ${c.label} (${c.why}); fence ${fenceOk ? 'ok' : 'BAD'}; window ${w.from}→${w.to}` };
     },
   },
   {

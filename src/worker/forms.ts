@@ -4,6 +4,7 @@
 import type { DB } from '../lib/db.js';
 import { getTransaction } from '../lib/rpc.js';
 import { claimFor, type Label } from './claims.js';
+import { SOLD_WINDOW_S } from './classify.js';
 import type { FilingInput } from './clerk.js';
 import { clockFact, countFact, derivedFact, idFact, loadBody, sourcedFact, type Fact } from './facts.js';
 import { format } from './format.js';
@@ -238,6 +239,10 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
     if (a.verified.label === 'readd_within_window') {
       ev('readd_vol', `${ep}/volume_in_usd`, 'usd', 'the re-add row: value in USD');
       ev('readd_time', `${ep}/block_timestamp`, 'utc', 'the re-add row: block time');
+    } else if (a.verified.label === 'sender_sold_within_window') {
+      ev('sold_usd', `${ep}/volume_in_usd`, 'usd', "the sender's swap of the withdrawn token: value in USD");
+      ev('sold_time', `${ep}/block_timestamp`, 'utc', "the sender's swap of the withdrawn token: block time");
+      facts.push(countFact('sold_window', SOLD_WINDOW_S, 'seconds', 'pre-registered follow-up window'));
     } else if (a.verified.label === 'sender_in_top_holders') {
       ev('holder_pct', `${ep}/percentage`, 'pct_nz', 'the sender in the pre-event top-holder list: share of supply');
     }

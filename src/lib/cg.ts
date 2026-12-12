@@ -235,6 +235,13 @@ export class Cg {
   dexes(page = 1) {
     return this.call('dexes', (c) => c.onchain.networks.dexes.get('solana', { page }), '/onchain/networks/solana/dexes');
   }
+  /** Trades of one wallet (Investigator follow-up). `from`/`to` are set by the caller from the trigger, never by the model. */
+  walletTrades(address: string, params: { token?: string; from?: string; to?: string; per_page?: number } = {}) {
+    return this.call('wallet_trades', (c) => c.onchain.networks.wallets.trades.get(address, { network: 'solana', ...params } as never), `/onchain/networks/solana/wallets/${address}/trades`);
+  }
+  walletTransfers(address: string, params: { token?: string; direction?: 'in' | 'out'; from?: string; to?: string; per_page?: number } = {}) {
+    return this.call('wallet_transfers', (c) => c.onchain.networks.wallets.transfers.get(address, { network: 'solana', ...params } as never), `/onchain/networks/solana/wallets/${address}/transfers`);
+  }
   walletBalances(wallet: string, params: Record<string, unknown> = {}) {
     return this.call('wallet_balances', (c) => c.onchain.wallets.balances.get(wallet, params as never));
   }

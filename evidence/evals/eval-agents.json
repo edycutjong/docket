@@ -1,7 +1,7 @@
 {
-  "ran_at": "2026-12-12T04:42:56.241Z",
-  "pass": 10,
-  "total": 10,
+  "ran_at": "2026-12-12T04:44:37.236Z",
+  "pass": 11,
+  "total": 11,
   "results": [
     {
       "id": "E1",
@@ -51,6 +51,13 @@
       "expected": "NO filing while failing (DEGRADED with endpoint + status); recovery files with late_by_s > 0",
       "pass": true,
       "got": "DEGRADED · liquidity_events 429 → DEGRADED · liquidity_events 500; filings while failing=0; recovery DKT-2026-000001 late_by_s=900"
+    },
+    {
+      "id": "E8",
+      "input": "Investigator labels sender_sold_within_window; a stored wallet_trades body of the event's sender (a) is the RECORDED live window (empty), (b) holds a swap of the withdrawn token 120 s after the block time (constructed from the recorded row shape), (c) holds the same swap 20 min later; (d) the tool-argument fence",
+      "expected": "(a) downgraded to unknown, (b) kept and cited, (c) downgraded, (d) only the event sender is accepted; the follow-up window is code-set",
+      "pass": true,
+      "got": "(a) unknown (no stored sender trade of the withdrawn token inside the window); (b) sender_sold_within_window → filing DKT-2026-000001 unbound=0; (c) unknown (no stored sender trade of the withdrawn token inside the window); fence ok; window 2026-12-11T20:04→2026-12-11T20:20"
     },
     {
       "id": "E9",

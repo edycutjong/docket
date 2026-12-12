@@ -1,0 +1,34 @@
+{
+ "path": "/onchain/networks/solana/wallets/4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL/trades",
+ "status": 200,
+ "body": {
+  "data": [
+   {
+    "id": "solana_479992364_2NYAhQWCX5FQHP4XTMZzdAiS2nRPuCJ2XwWFqK71NUCy7DAKWirxYSH6VwuXNJayhSf8BrXoaXeRwPpYZE5dePhQ_40_1796947194",
+    "type": "trade",
+    "attributes": {
+     "pool_address": "H6mEba4nimucnq42bctW7HXEYwHD4zPKjcqjkjCwZvsP",
+     "pool_dex": "meteora-dbc",
+     "block_number": 479992364,
+     "block_timestamp": "2026-12-10T23:57:35Z",
+     "tx_hash": "2NYAhQWCX5FQHP4XTMZzdAiS2nRPuCJ2XwWFqK71NUCy7DAKWirxYSH6VwuXNJayhSf8BrXoaXeRwPpYZE5dePhQ",
+     "tx_from_address": "4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL",
+     "kind": "buy",
+     "from_token_address": "So11111111111111111111111111111111111111112",
+     "to_token_address": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+     "from_token_amount": "0.000000442",
+     "to_token_amount": "19999366195.2965",
+     "price_from_in_usd": "57.914237387443676959907165292557543901320626826",
+     "price_to_in_usd": "0.00000000000000127415360075101647415779457525822356880596337318433305007851274",
+     "price_from_in_currency_token": "1.0",
+     "price_to_in_currency_token": "0.0000000000000000220006972072685",
+     "volume_in_usd": "0.000025598092925250105216278967059310434404383717057092",
+     "is_anomalous": false
+    }
+   }
+  ],
+  "meta": {
+   "next_cursor": null
+  }
+ }
+}

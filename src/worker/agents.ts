@@ -7,6 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { Cg, CallResult } from '../lib/cg.js';
 import type { DB } from '../lib/db.js';
 import { getTransaction } from '../lib/rpc.js';
+import { SOLD_WINDOW_S } from './classify.js';
 import { LABELS, type Claim, type Label } from './claims.js';
 import type { Drafter, GateFail } from './clerk.js';
 import type { Fact } from './facts.js';
@@ -90,19 +91,28 @@ export interface TriggerCtx {
   volume_in_usd: string;
 }
 
+/** Follow-up window for wallet calls: from the event's minute to SOLD_WINDOW_S later (pre-registered in classify.ts); ISO minutes, set by code. */
+export function followUpWindow(eventTime: string): { from: string; to: string } {
+  const t0 = Date.parse(eventTime);
+  const iso = (ms: number) => new Date(ms).toISOString().slice(0, 16);
+  return { from: iso(t0), to: iso(t0 + SOLD_WINDOW_S * 1000 + 60_000) };
+}
+
 export const INVESTIGATOR_TOOLS: Anthropic.Tool[] = [
   { name: 'pool_liquidity_events', description: "Recent add/remove liquidity events for THIS trigger's pool (CoinGecko). Use to see whether liquidity was re-added soon after a removal.", input_schema: { type: 'object', properties: { pool: { type: 'string' }, kind: { type: 'string', enum: ['add', 'remove'] } }, required: ['pool'] } },
   { name: 'pool_trades', description: "Recent trades in THIS trigger's pool (CoinGecko), newest first.", input_schema: { type: 'object', properties: { pool: { type: 'string' } }, required: ['pool'] } },
   { name: 'top_holders', description: "Top holders of THIS trigger's token (CoinGecko, up to 40 rows). The Clerk only accepts a top-holder label against a list fetched BEFORE the event.", input_schema: { type: 'object', properties: { mint: { type: 'string' } }, required: ['mint'] } },
   { name: 'token_info', description: "Token info for THIS trigger's token: authorities, holder distribution (CoinGecko).", input_schema: { type: 'object', properties: { mint: { type: 'string' } }, required: ['mint'] } },
   { name: 'chain_tx', description: "Confirm THIS trigger's transaction signature on Solana mainnet (slot, block time, error flag).", input_schema: { type: 'object', properties: { signature: { type: 'string' } }, required: ['signature'] } },
+  { name: 'wallet_trades', description: "Trades by THIS trigger's transaction sender in the token, from the event's block time forward (CoinGecko; the window is fixed by the system, not by you). Use it to see whether the sender sold the withdrawn token. Only trades already indexed when you call are visible.", input_schema: { type: 'object', properties: { address: { type: 'string' } }, required: ['address'] } },
+  { name: 'wallet_transfers', description: "Outgoing transfers of the token by THIS trigger's transaction sender, from the event's block time forward (CoinGecko; window fixed by the system). Context only: a transfer is not a label.", input_schema: { type: 'object', properties: { address: { type: 'string' } }, required: ['address'] } },
   { name: 'final_label', description: 'Finish: return exactly one classification label from the closed set. The Clerk verifies it against stored calls and downgrades anything it cannot verify to unknown.', input_schema: { type: 'object', properties: { label: { type: 'string', enum: [...LABELS] }, hypothesis_trail: { type: 'array', items: { type: 'string', enum: [...LABELS] } } }, required: ['label'] } },
 ];
 
 export const INVESTIGATOR_SYSTEM = `You are the Investigator for Docket. A liquidity event was detected on a Solana pool. You may make at most ${MAX_CALLS} read-only tool calls to decide which ONE label from this closed set is best supported:
 - sender_in_top_holders: the event transaction's sender appears in the token's top-holder list
 - readd_within_window: after a removal, an add of a similar size followed on the same pool within about two minutes
-- sender_sold_within_window: the sender sold the withdrawn token soon after (wallet tools are not available yet; do not pick this)
+- sender_sold_within_window: the sender sold the withdrawn token soon after the event (use wallet_trades; it needs a stored trade row of the sender swapping the token away after the block time)
 - unknown: nothing above is supported
 Tool arguments are fenced to this trigger's pool, token and signature; anything else is rejected. Results are projections with a call_id.
 You never write prose for the filing. Call final_label exactly once when done (include the labels you considered, in order, as hypothesis_trail).`;
@@ -123,6 +133,10 @@ export function project(name: string, r: CallResult | { id: string; body: Json; 
       const a = b?.data?.attributes ?? {};
       return { call_id: r.id, mint_authority: a.mint_authority, freeze_authority: a.freeze_authority, holders: a.holders?.count, top_10_pct: a.holders?.distribution_percentage?.top_10 };
     }
+    case 'wallet_trades':
+      return { call_id: r.id, rows: (b?.data ?? []).slice(0, 20).map((d: Json) => ({ kind: d.attributes.kind, from_token: String(d.attributes.from_token_address ?? '').slice(0, 6), usd: Math.round(Number(d.attributes.volume_in_usd)), time: d.attributes.block_timestamp })) };
+    case 'wallet_transfers':
+      return { call_id: r.id, rows: (b?.data ?? []).slice(0, 20).map((d: Json) => ({ direction: d.attributes.direction, time: d.attributes.block_timestamp, to: String(d.attributes.to_address ?? '').slice(0, 6) })) };
     case 'chain_tx':
       return { call_id: r.id, found: !!b?.result, slot: b?.result?.slot, blockTime: b?.result?.blockTime, err: b?.result?.meta?.err ?? null };
   }
@@ -147,6 +161,9 @@ export function fence(name: string, input: Json, t: TriggerCtx): string | null {
     case 'top_holders':
     case 'token_info':
       return input?.mint === t.mint ? null : 'mint must be the trigger token';
+    case 'wallet_trades':
+    case 'wallet_transfers':
+      return t.tx_from_address && input?.address === t.tx_from_address ? null : 'address must be the trigger transaction sender';
     case 'chain_tx':
       return t.tx_hash && input?.signature === t.tx_hash ? null : 'signature must be the trigger transaction';
     case 'final_label':
@@ -208,6 +225,8 @@ export async function investigate(ai: Anthropic, cg: Cg, db: DB, t: TriggerCtx, 
         else if (u.name === 'pool_trades') r = await cg.poolTrades(t.pool, { per_page: 50 });
         else if (u.name === 'top_holders') r = await cg.topHolders(t.mint, { holders: '40' });
         else if (u.name === 'token_info') r = await cg.tokenInfo(t.mint);
+        else if (u.name === 'wallet_trades') r = await cg.walletTrades(t.tx_from_address!, { token: t.mint, ...followUpWindow(t.event_time), per_page: 50 });
+        else if (u.name === 'wallet_transfers') r = await cg.walletTransfers(t.tx_from_address!, { token: t.mint, direction: 'out', ...followUpWindow(t.event_time), per_page: 50 });
         else r = await getTransaction(db, t.tx_hash!, 5000);
         out.call_ids.push(r.id);
         out.tool_calls.push({ name: u.name, input, call_id: r.id });

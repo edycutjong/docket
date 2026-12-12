@@ -82,7 +82,7 @@ export function labelSentence(label: Label, downgradedFrom: Label | null): strin
     case 'readd_within_window':
       return 'Observed: an add on the same pool of at least {{fact:readd_min}} of the removed value followed within {{fact:readd_window}}.';
     case 'sender_sold_within_window':
-      return "Observed: the sender's stored wallet trades show a sale of the withdrawn token within the follow-up window.";
+      return "Observed: the sender's stored wallet trades show a swap of the withdrawn token worth {{fact:sold_usd}} at {{fact:sold_time}}, within {{fact:sold_window}} of the block time. Only trades CoinGecko had indexed when the call was made are covered.";
     case 'unknown':
       return downgradedFrom
         ? 'Classification: unknown. The Investigator proposed {{fact:proposed_label}}; the Clerk could not verify it against the stored calls, so it is not stated.'

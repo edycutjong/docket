@@ -266,7 +266,7 @@ function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string
     } else {
       invCalls = await baselineFollowUps(cg, db, ctx).catch(() => []);
     }
-    const verified = verifyLabel(db, proposed, { pool, mint, kind: a.kind, volume_in_usd: a.volume_in_usd, block_timestamp: a.block_timestamp, tx_from_address: a.tx_from_address ?? null }, READD);
+    const verified = verifyLabel(db, proposed, { pool, mint, kind: a.kind, volume_in_usd: a.volume_in_usd, block_timestamp: a.block_timestamp, tx_from_address: a.tx_from_address ?? null, tx_hash: a.tx_hash ?? null }, READD);
     const around = snapshotsAround(db, pool, a.block_timestamp, SNAP_STALE_S);
     const input = await buildLiq1(db, {
       pool, mint, event: ref, before: around.before, after: around.after, nearest: around.nearest,

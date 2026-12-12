@@ -1,0 +1,10 @@
+{
+ "path": "/onchain/networks/solana/wallets/4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL/trades",
+ "status": 200,
+ "body": {
+  "data": [],
+  "meta": {
+   "next_cursor": null
+  }
+ }
+}

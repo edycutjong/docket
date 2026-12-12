@@ -4,6 +4,9 @@ import type { DB } from '../lib/db.js';
 import { LABELS, type Label } from './claims.js';
 import { loadBody } from './facts.js';
 
+/** Pre-registered follow-up window for sender_sold_within_window (agents.md §7 E8: 15 minutes after the block time). */
+export const SOLD_WINDOW_S = 900;
+
 export interface EventRef {
   pool: string;
   mint: string;
@@ -11,6 +14,8 @@ export interface EventRef {
   volume_in_usd: string;
   block_timestamp: string;
   tx_from_address: string | null;
+  /** the event's own signature: a sale in the same transaction is not a follow-up */
+  tx_hash?: string | null;
 }
 
 export interface Verified {
@@ -63,6 +68,24 @@ export function verifyLabel(db: DB, proposedRaw: unknown, ev: EventRef, cfg: { r
     return down('no stored add row of the required size inside the window');
   }
 
-  // sender_sold_within_window: verified only from a stored wallet_trades body (E8, wallet follow-ups) — not built yet
-  return down('wallet follow-up not available: label cannot be verified');
+  // sender_sold_within_window (E8): a STORED wallet_trades body of the event's sender, fetched at/after the block time, with a row that
+  // swaps the withdrawn token AWAY (from_token_address = mint) after the block time and ≤ SOLD_WINDOW_S later, in another transaction.
+  // A sale later than the window, or not yet indexed when the call was made, is never claimed.
+  if (!ev.tx_from_address) return down('event row has no tx_from_address');
+  const t0 = Date.parse(ev.block_timestamp);
+  const calls = db
+    .prepare(`SELECT id FROM calls WHERE source IN ('coingecko','recorded') AND family='wallet_trades' AND status=200 AND path LIKE ? AND fetched_at >= ? ORDER BY fetched_at`)
+    .all(`%/wallets/${ev.tx_from_address}/trades%`, new Date(ev.block_timestamp).toISOString()) as { id: string }[];
+  if (!calls.length) return down('no stored wallet_trades call for the sender after the event');
+  for (const c of calls) {
+    const b = loadBody(db, c.id).body as { data?: { attributes?: { from_token_address?: string; block_timestamp?: string; tx_hash?: string; is_anomalous?: boolean } }[] };
+    for (const [i, d] of (b.data ?? []).entries()) {
+      const a = d.attributes ?? {};
+      const t = Date.parse(a.block_timestamp ?? '');
+      if (a.from_token_address === ev.mint && !a.is_anomalous && a.tx_hash !== ev.tx_hash && t >= t0 && t - t0 <= SOLD_WINDOW_S * 1000) {
+        return { label: proposed, proposed, evidence_call_id: c.id, evidence_pointer: `/data/${i}/attributes`, why: 'stored sender trade swapping the withdrawn token away inside the window' };
+      }
+    }
+  }
+  return down('no stored sender trade of the withdrawn token inside the window');
 }

@@ -1,0 +1,11 @@
+{
+ "recorded_from": "CoinGecko /onchain/networks/solana/wallets/{event sender}/trades (token=TOWN, from 2026-12-11T20:04 to 20:19), live probe 2026-12-12 via scripts/probe_wallet.ts",
+ "fetched_at": "2026-12-12T04:50:00.000Z",
+ "path": "/onchain/networks/solana/wallets/4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL/trades",
+ "body": {
+  "data": [],
+  "meta": {
+   "next_cursor": null
+  }
+ }
+}
