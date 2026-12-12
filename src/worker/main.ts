@@ -11,7 +11,7 @@ import { baselineFollowUps, investigate, makeClient, makeDrafter } from './agent
 import { verifyLabel } from './classify.js';
 import { file } from './clerk.js';
 import { loadBody } from './facts.js';
-import { startCtl } from './ctl.js';
+import { startCtl, type CtlDeps } from './ctl.js';
 import { buildLiq1, buildOpen0, latestCall, snapshotsAround, type EventRowRef } from './forms.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -453,14 +453,25 @@ async function main() {
   };
   let nextReconcile = Date.now();
   rehydrate();
-  const ctl = startCtl(`${DATA}/worker.sock`, {
+  const interactive = cg.interactive(forms.credits.worker_daily_cap);
+  const ctlDeps: CtlDeps = {
     db,
-    cg: cg.interactive(forms.credits.worker_daily_cap),
+    cg: interactive,
     cfg: forms.admission,
     isWatched: (mint) => [...mintOf.values()].includes(mint),
     addPool: (pool, mint, symbol) => addPool(pool, mint, symbol),
     log,
-  });
+  };
+  ctlDeps.wallet = {
+    ...ctlDeps,
+    cg: interactive,
+    poolForMint: (mint) => [...mintOf.entries()].find(([, m]) => m === mint)?.[0] ?? null,
+    band: { min: uni.megafilter.reserve_in_usd_min, max: uni.megafilter.reserve_in_usd_max },
+    perWallet: forms.admission.wallet_per_connect ?? 3,
+    walletSlots: forms.admission.wallet_slots ?? 15,
+  };
+  const ctl = startCtl(`${DATA}/worker.sock`, ctlDeps);
+
   while (!stopping) {
     const now = Date.now();
     if (now >= nextSnapAt) {

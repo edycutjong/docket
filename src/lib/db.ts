@@ -57,6 +57,12 @@ CREATE INDEX IF NOT EXISTS snapshots_kind_taken ON snapshots (kind, taken_at);
 CREATE TABLE IF NOT EXISTS admissions (id INTEGER PRIMARY KEY, mint TEXT NOT NULL, ip_h TEXT NOT NULL, at TEXT NOT NULL, outcome TEXT NOT NULL, pool TEXT, note TEXT);
 CREATE INDEX IF NOT EXISTS admissions_at ON admissions (at);
 CREATE TABLE IF NOT EXISTS seen_wallets (wallet TEXT PRIMARY KEY, first_seen_at TEXT, signed_at TEXT, nonce TEXT, signature TEXT, sig_verified INTEGER CHECK (sig_verified IN (0,1)));
+-- P1d: "my docket". The worker is the only writer. A wallet view = one stored wallet-balances call + what the Clerk did with it;
+-- a receipt = the view-time line (wallet value ÷ pool reserve) with the two stored calls behind it, recomputable from /r/<id>.
+CREATE TABLE IF NOT EXISTS wallet_views (id INTEGER PRIMARY KEY, wallet TEXT NOT NULL, call_id TEXT NOT NULL, at TEXT NOT NULL, ip_h TEXT, indexed_at TEXT, result_json TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS wallet_views_wallet ON wallet_views (wallet, id);
+CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, wallet TEXT NOT NULL, mint TEXT NOT NULL, pool TEXT NOT NULL, wallet_call_id TEXT NOT NULL, wallet_pointer TEXT NOT NULL, held_raw TEXT NOT NULL, pool_call_id TEXT NOT NULL, pool_pointer TEXT NOT NULL, reserve_raw TEXT NOT NULL, ratio_raw TEXT NOT NULL, formula TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS receipts_wallet ON receipts (wallet, created_at);
 `;
 
 const APPEND_ONLY = ['calls', 'filings', 'drafts', 'filing_keys', 'events_seen', 'liq1_attempts', 'admissions'] as const;

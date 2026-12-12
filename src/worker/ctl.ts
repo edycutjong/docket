@@ -7,6 +7,7 @@ import { createServer, type Server } from 'node:http';
 import type { Cg, CallResult } from '../lib/cg.js';
 import type { DB } from '../lib/db.js';
 import { format } from './format.js';
+import { countMe, issueNonce, myDocket, type WalletDeps } from './mydocket.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -25,6 +26,8 @@ export interface CtlDeps {
   addPool: (pool: string, mint: string, symbol: string) => void;
   log: (m: string) => void;
   now?: () => Date;
+  /** "my docket" dependencies (P1d); absent in older tests */
+  wallet?: WalletDeps;
 }
 
 export interface Figure {
@@ -64,23 +67,24 @@ function figures(r: CallResult, idx: number, row: Json): Figure[] {
   return out;
 }
 
-export async function admit(d: CtlDeps, mint: string, ip: string): Promise<AdmitReply> {
+export async function admit(d: CtlDeps, mint: string, ip: string, opts: { via?: 'paste' | 'wallet' } = {}): Promise<AdmitReply> {
   const now = (d.now ?? (() => new Date()))();
   const iso = now.toISOString();
+  const via = opts.via === 'wallet' ? ' via wallet' : '';
   const rec = (outcome: string, pool: string | null, note: string | null) =>
-    d.db.prepare(`INSERT INTO admissions (mint, ip_h, at, outcome, pool, note) VALUES (?,?,?,?,?,?)`).run(mint, ipHash(ip), iso, outcome, pool, note);
+    d.db.prepare(`INSERT INTO admissions (mint, ip_h, at, outcome, pool, note) VALUES (?,?,?,?,?,?)`).run(mint, ipHash(ip), iso, outcome, pool, `${note ?? ''}${via}`.trim() || null);
 
   if (d.isWatched(mint) || d.db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${mint}`)) return { code: 200, body: { status: 'already_on_record', mint } };
 
   // limits (spec feature 8): per IP per hour, global per day — counted from the admissions log, so a restart cannot reset them
   const h = ipHash(ip);
   const perIp = (d.db.prepare(`SELECT COUNT(*) n FROM admissions WHERE ip_h=? AND at >= ? AND outcome NOT IN ('rate_limited')`).get(h, new Date(now.getTime() - 3600_000).toISOString()) as { n: number }).n;
-  if (perIp >= d.cfg.per_ip_per_hour) {
+  if (opts.via !== 'wallet' && perIp >= d.cfg.per_ip_per_hour) {
     rec('rate_limited', null, 'per-ip');
     return { code: 429, body: { error: 'rate_limited', message: `Admission is limited to ${d.cfg.per_ip_per_hour} per hour per visitor. Nothing was spent; try again later.` } };
   }
-  const perDay = (d.db.prepare(`SELECT COUNT(*) n FROM admissions WHERE at >= ? AND outcome IN ('admitted','preview','no_pool')`).get(new Date(now.getTime() - 86400_000).toISOString()) as { n: number }).n;
-  if (perDay >= d.cfg.global_per_day) {
+  const perDay = (d.db.prepare(`SELECT COUNT(*) n FROM admissions WHERE at >= ? AND outcome IN ('admitted','preview','no_pool') AND COALESCE(note,'') NOT LIKE '%via wallet%'`).get(new Date(now.getTime() - 86400_000).toISOString()) as { n: number }).n;
+  if (opts.via !== 'wallet' && perDay >= d.cfg.global_per_day) {
     rec('rate_limited', null, 'global');
     return { code: 429, body: { error: 'rate_limited', message: `The daily admission budget (${d.cfg.global_per_day}) is spent. Nothing was spent; it resets at 00:00 UTC.` } };
   }
@@ -144,17 +148,25 @@ export function startCtl(socketPath: string, d: CtlDeps): Server {
       res.writeHead(code, { 'content-type': 'application/json' });
       res.end(JSON.stringify(body));
     };
-    if (req.method !== 'POST' || req.url !== '/admit') return send(404, { error: 'not_found' });
+    if (req.method !== 'POST' || !['/admit', '/my', '/nonce', '/count'].includes(req.url ?? '')) return send(404, { error: 'not_found' });
+    const route = req.url as string;
     let raw = '';
     req.on('data', (c) => {
       raw += c;
-      if (raw.length > 2048) req.destroy();
+      if (raw.length > 4096) req.destroy();
     });
     req.on('end', async () => {
       try {
-        const { mint, ip } = JSON.parse(raw) as { mint: string; ip: string };
-        if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint ?? '')) return send(400, { error: 'invalid_mint' });
-        const out = await admit(d, mint, String(ip ?? 'unknown'));
+        const j = JSON.parse(raw) as { mint?: string; wallet?: string; ip?: string; signature?: string };
+        let out: AdmitReply;
+        if (route === '/admit') {
+          if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(j.mint ?? '')) return send(400, { error: 'invalid_mint' });
+          out = await admit(d, j.mint!, String(j.ip ?? 'unknown'));
+        } else {
+          if (!d.wallet) return send(503, { error: 'unavailable' });
+          if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(j.wallet ?? '')) return send(400, { error: 'invalid_wallet', message: 'That is not a Solana address (base58, 32–44 characters).' });
+          out = route === '/my' ? await myDocket(d.wallet, j.wallet!, String(j.ip ?? 'unknown')) : route === '/nonce' ? issueNonce(d, j.wallet!) : countMe(d, j.wallet!, String(j.signature ?? ''));
+        }
         send(out.code, out.body);
       } catch (e) {
         d.log(`CTL error ${(e as Error).message}`);

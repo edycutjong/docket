@@ -28,7 +28,10 @@
     "paste_reserve_max_usd": 20000000,
     "user_slots": 25,
     "per_ip_per_hour": 3,
-    "global_per_day": 20
+    "global_per_day": 20,
+    "wallet_slots": 15,
+    "wallet_per_connect": 3,
+    "_wallet_note": "P1d 2026-12-12: of the 25 user slots, 15 are shared with wallet admissions (the top 3 in-band holdings per connect); 10 stay reserved for pasted mints (spec feature 8). Not a detection parameter."
   },
   "credits": {
     "worker_daily_cap": 23000,

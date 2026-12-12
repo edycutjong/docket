@@ -1,0 +1,86 @@
+{
+ "recorded_from": "CoinGecko /onchain/wallets/{address}/balances?networks=solana (live, P1a spike item j, a public wallet)",
+ "fetched_at": "2026-12-11T20:11:19.788Z",
+ "path": "/onchain/wallets/4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL/balances",
+ "body": {
+  "data": {
+   "id": "4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL",
+   "type": "wallet_balance",
+   "attributes": {
+    "wallet_address": "4BihHHPZJsvs2L9MqdAXbJfY4GUfsLg3gGhyVcjK1ZaL",
+    "total_value_usd": "401.3962716477",
+    "total_holdings": 4,
+    "networks": [
+     {
+      "network": "solana",
+      "value_usd": "401.3962716477",
+      "holdings": 4,
+      "last_updated_at": "2026-12-11T20:10:43Z"
+     }
+    ],
+    "balances": [
+     {
+      "network": "solana",
+      "address": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+      "token_type": "spl",
+      "name": "townsquare",
+      "symbol": "TOWN",
+      "decimals": 6,
+      "coingecko_coin_id": null,
+      "balance_raw": "120112366419086",
+      "balance": "120112366.419086",
+      "price_usd": "0.00000300029462",
+      "value_usd": "360.372486762652",
+      "h24_price_change_percentage": "125.189000363",
+      "total_reserve_in_usd": "29212.805"
+     },
+     {
+      "network": "solana",
+      "address": "11111111111111111111111111111111",
+      "token_type": "native",
+      "name": "Solana",
+      "symbol": "SOL",
+      "decimals": 9,
+      "coingecko_coin_id": "solana",
+      "balance_raw": "720095763",
+      "balance": "0.720095763",
+      "price_usd": "56.9699017727",
+      "value_usd": "41.0237848850475",
+      "h24_price_change_percentage": "-4.43786661345876",
+      "total_reserve_in_usd": "15654845000.0"
+     },
+     {
+      "network": "solana",
+      "address": "21HrR5GrMkd2LnLXVpA1jzX1MfHm7MjzXsB1SU8etDt8",
+      "token_type": "spl",
+      "name": null,
+      "symbol": null,
+      "decimals": 0,
+      "coingecko_coin_id": null,
+      "balance_raw": "1",
+      "balance": "1.0",
+      "price_usd": null,
+      "value_usd": null,
+      "h24_price_change_percentage": null,
+      "total_reserve_in_usd": null
+     },
+     {
+      "network": "solana",
+      "address": "CYtavJUzZvQ27Z7bA5f36i5JdZ93jX5Ds5iRjCLAxWNZ",
+      "token_type": "spl",
+      "name": null,
+      "symbol": null,
+      "decimals": 9,
+      "coingecko_coin_id": null,
+      "balance_raw": "37395471057834",
+      "balance": "37395.471057834",
+      "price_usd": null,
+      "value_usd": null,
+      "h24_price_change_percentage": null,
+      "total_reserve_in_usd": null
+     }
+    ]
+   }
+  }
+ }
+}
