@@ -93,6 +93,26 @@ export const COVERAGE_SENTENCE = {
   window: `Liquidity events at or above {{fact:floor}} over the prior {{fact:bf_hours}} hours: {{fact:bf_rows}}.`,
 } as const;
 
+const places = (x: string) => (x.split('.')[1] ?? '').length;
+/** exact decimal → BigInt scaled by 10^scale (half-up) */
+function scaled(x: string, scale: number): bigint {
+  const neg = x.startsWith('-');
+  const [i, f = ''] = x.replace('-', '').split('.');
+  const frac = (f + '0'.repeat(scale + 1)).slice(0, scale + 1);
+  let n = BigInt(i + frac.slice(0, scale)) * 1n;
+  if (Number(frac[scale]) >= 5) n += 1n;
+  return neg ? -n : n;
+}
+/** |pre − post| (remove) or |post − pre| (add) equals `amount`, digit for digit at the coarser precision */
+export function decEqualExact(pre: string, post: string, kind: 'add' | 'remove', amount: string): boolean {
+  const sc = Math.max(places(pre), places(post), places(amount));
+  const move = kind === 'remove' ? scaled(pre, sc) - scaled(post, sc) : scaled(post, sc) - scaled(pre, sc);
+  const coarse = Math.min(places(amount), Math.max(places(pre), places(post)));
+  const q = 10n ** BigInt(sc - coarse);
+  const round = (v: bigint) => (v + q / 2n) / q;
+  return move > 0n && round(move) === round(scaled(amount, sc));
+}
+
 /** What the event row claims, for the amount-level check (P1d): the pool's own token accounts must move by exactly these amounts. */
 export interface AmountClaim {
   pool: string;
@@ -132,8 +152,9 @@ export function amountCheck(db: DB, r: { id: string; body: any }, c: AmountClaim
     const mb = derivedFact({ id: 'moved_base', expr: 'diff', inputs: ord(bp, bq), fmt: 'amount', label: 'base token moved in the pool (Solana RPC)' });
     const mq = derivedFact({ id: 'moved_quote', expr: 'diff', inputs: ord(qp, qq), fmt: 'amount', label: 'quote token moved in the pool (Solana RPC)' });
     if (!mb || !mq) return unchecked('the balance changes could not be computed');
-    const rel = (x: string, y: string) => Math.abs(Number(x) - Number(y)) / Math.max(Math.abs(Number(y)), 1e-12);
-    const ok = rel(mb.raw as string, c.base.amount) <= 1e-6 && rel(mq.raw as string, c.quote.amount) <= 1e-6;
+    // exact decimal comparison of the pool's balance change with the row's amount, at the precision of the less precise of the two
+    // (no relative tolerance: a "✓" means the digits CoinGecko lists are the digits the chain moved)
+    const ok = decEqualExact(bp.raw as string, bq.raw as string, c.kind, c.base.amount) && decEqualExact(qp.raw as string, qq.raw as string, c.kind, c.quote.amount);
     const verb = c.kind === 'remove' ? 'left' : 'entered';
     return {
       facts: [bp, bq, qp, qq, mb, mq],

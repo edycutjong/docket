@@ -40,7 +40,7 @@ export function chainLevel(chainCheck: string | null, form = 'LIQ-1'): ChainLeve
   const call_id = c?.call_id ?? null;
   switch (c?.status) {
     case 'amounts_match':
-      return { rank: 3, tag: 'amounts ✓', text: 'The signature is confirmed on Solana mainnet, its block time equals CoinGecko’s, and the pool’s own token accounts changed by exactly the base and quote amounts CoinGecko lists.', call_id };
+      return { rank: 3, tag: 'amounts ✓', text: 'The signature is confirmed on Solana mainnet, its block time equals CoinGecko’s, and the pool’s own token accounts changed by exactly the base and quote amounts CoinGecko lists (digit for digit).', call_id };
     case 'amounts_mismatch':
       return { rank: 2, tag: 'signature + block time ✓ · amounts differ', text: 'The signature and block time are confirmed on Solana mainnet; the pool’s token-account changes in the transaction do not equal the amounts CoinGecko lists.', call_id };
     case 'amounts_unchecked':

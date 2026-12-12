@@ -66,3 +66,18 @@ describe('amounts ✓ (P1d)', () => {
     expect(JSON.parse(chainFromStored(db, { id: 'r', ok: true, body: rpc }, BT).check).status).toBe('match');
   });
 });
+
+import { decEqualExact } from '../src/worker/forms.js';
+describe('decEqualExact — no relative tolerance', () => {
+  it('equal to the listed digits → true; off in the last listed digit → false; wrong direction → false', () => {
+    expect(decEqualExact('9700510524.134724', '7458283987.112065', 'remove', '2242226537.022659')).toBe(true);
+    expect(decEqualExact('9700510524.134724', '7458283987.112065', 'remove', '2242226537.022660')).toBe(false);
+    expect(decEqualExact('9700510524.134724', '7458283987.112065', 'add', '2242226537.022659')).toBe(false);
+    expect(decEqualExact('1000000000', '0.5', 'remove', '999999999.5')).toBe(true);
+    expect(decEqualExact('1000000000', '0.5', 'remove', '999999999')).toBe(false); // 1e9-scale slack is gone
+  });
+  it('a row listed to fewer decimals than the chain is compared at the row’s precision', () => {
+    expect(decEqualExact('520.662125794', '400.313510527', 'remove', '120.3486')).toBe(true); // 120.348615267 rounds to 120.3486 at 4 dp
+    expect(decEqualExact('520.662125794', '400.313510527', 'remove', '120.3487')).toBe(false);
+  });
+});

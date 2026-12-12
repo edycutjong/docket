@@ -26,12 +26,12 @@
   },
   "admission": {
     "paste_reserve_max_usd": 20000000,
-    "user_slots": 25,
+    "user_slots": 60,
     "per_ip_per_hour": 3,
     "global_per_day": 20,
-    "wallet_slots": 15,
+    "wallet_slots": 40,
     "wallet_per_connect": 3,
-    "_wallet_note": "P1d 2026-12-12: of the 25 user slots, 15 are shared with wallet admissions (the top 3 in-band holdings per connect); 10 stay reserved for pasted mints (spec feature 8). Not a detection parameter."
+    "_wallet_note": "P1d 2026-12-12 (qa-judgment HIGH: slots never release, so 25 would fill before judging): 60 user slots, 40 shared with wallet admissions (top 3 in-band holdings per connect), 20 reserved for pasted mints (spec feature 8 said 25/15/10). Idle release is NOT built. Not a detection parameter: admitted pools are excluded from kill-test counts; cost = 1 pools/multi chunk call per 50 pools."
   },
   "credits": {
     "worker_daily_cap": 23000,

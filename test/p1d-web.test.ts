@@ -76,7 +76,7 @@ describe('/my', () => {
   });
   it('a stored view renders: summary, the held token as a link, the view-time line with its receipt, the filing, the feed links', async () => {
     const h = await (await get(`/my?wallet=${WALLET}`)).text();
-    expect(h).toMatch(/1 of your 4 tokens are on the record/);
+    expect(h).toMatch(/1 of your 3 tokens is on the record/);
     expect(h).toContain(`href="/t/${TOWN}"`);
     expect(h).toContain('computed now, not filed');
     expect(h).toContain(`/r/${receipt}`);
@@ -131,7 +131,7 @@ describe('POST /api/v1/my', () => {
     expect((await fetch(`${base}/api/v1/my`, { method: 'POST', body: JSON.stringify({ wallet: WALLET }) })).status).toBe(503);
     const j = await (await get(`/api/v1/my?wallet=${WALLET}`)).json();
     expect(j.status).toBe('ok');
-    expect(j.view.n_tokens).toBe(4);
+    expect(j.view.n_tokens).toBe(3);
     expect(j.attribution.text).toBe('Data by CoinGecko API');
   });
 });

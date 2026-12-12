@@ -90,9 +90,11 @@ export async function myDocket(d: WalletDeps, wallet: string, ip: string): Promi
   const iso = now.toISOString();
   if (!BASE58.test(wallet)) return { code: 400, body: { error: 'invalid_wallet', message: 'That is not a Solana address (base58, 32–44 characters).' } };
   const h = ipHash(ip);
-  const perIp = (d.db.prepare(`SELECT COUNT(*) n FROM wallet_views WHERE ip_h=? AND at >= ?`).get(h, new Date(now.getTime() - 3600_000).toISOString()) as { n: number }).n;
+  const failedSince = (t: number) => (d.db.prepare(`SELECT COUNT(*) n FROM admissions WHERE ip_h=? AND outcome='wallet_lookup_failed' AND at >= ?`).get(h, new Date(now.getTime() - t).toISOString()) as { n: number }).n;
+  const perIp = (d.db.prepare(`SELECT COUNT(*) n FROM wallet_views WHERE ip_h=? AND at >= ?`).get(h, new Date(now.getTime() - 3600_000).toISOString()) as { n: number }).n + failedSince(3600_000);
   if (perIp >= (d.walletViewsPerIpHour ?? 8)) return { code: 429, body: { error: 'rate_limited', message: 'Wallet lookups are limited per visitor per hour. Nothing was spent; the stored view is still readable.' } };
-  const perDay = (d.db.prepare(`SELECT COUNT(*) n FROM wallet_views WHERE at >= ?`).get(new Date(now.getTime() - 86400_000).toISOString()) as { n: number }).n;
+  const perDay = (d.db.prepare(`SELECT COUNT(*) n FROM wallet_views WHERE at >= ?`).get(new Date(now.getTime() - 86400_000).toISOString()) as { n: number }).n
+    + (d.db.prepare(`SELECT COUNT(*) n FROM admissions WHERE outcome='wallet_lookup_failed' AND at >= ?`).get(new Date(now.getTime() - 86400_000).toISOString()) as { n: number }).n;
   if (perDay >= (d.walletViewsPerDay ?? 80)) return { code: 429, body: { error: 'rate_limited', message: 'The daily wallet-lookup budget is spent; it resets at 00:00 UTC. Stored views are still readable.' } };
   // a stored view under a minute old is returned as is (a double click spends nothing)
   const last = d.db.prepare(`SELECT result_json, at FROM wallet_views WHERE wallet=? ORDER BY id DESC LIMIT 1`).get(wallet) as { result_json: string; at: string } | undefined;
@@ -103,9 +105,11 @@ export async function myDocket(d: WalletDeps, wallet: string, ip: string): Promi
     r = await d.cg.walletBalances(wallet, { networks: 'solana', per_page: 100 });
   } catch (e) {
     d.log(`MY ${wallet.slice(0, 6)} cg error ${(e as Error).message}`);
+    d.db.prepare(`INSERT INTO admissions (mint, ip_h, at, outcome, pool, note) VALUES (?,?,?,?,?,?)`).run('wallet', h, iso, 'wallet_lookup_failed', null, 'credit fence');
     return { code: 503, body: { error: 'credit_fence', message: 'The interactive credit budget for today is spent, so the balances cannot be read right now. Nothing was admitted.' } };
   }
   d.db.prepare(`INSERT OR IGNORE INTO seen_wallets (wallet, first_seen_at) VALUES (?,?)`).run(wallet, iso);
+  if (!r.ok) d.db.prepare(`INSERT INTO admissions (mint, ip_h, at, outcome, pool, note) VALUES (?,?,?,?,?,?)`).run('wallet', h, iso, 'wallet_lookup_failed', null, `HTTP ${r.status}`);
   if (!r.ok) return { code: 502, body: { error: 'coingecko', message: `CoinGecko answered HTTP ${r.status} for this wallet (the call is stored: ${r.id}). Nothing was admitted.`, call_id: r.id } };
 
   const attrs = ((r.body as Json)?.data?.attributes ?? {}) as Json;
@@ -165,11 +169,12 @@ export async function myDocket(d: WalletDeps, wallet: string, ip: string): Promi
 
   const counts: Record<string, number> = {};
   for (const x of holdings) counts[x.status] = (counts[x.status] ?? 0) + 1;
-  const n = holdings.length;
-  const bits = [`${(counts.on_record ?? 0) + (counts.admitted_now ?? 0)} of your ${n} tokens are on the record`];
+  const n = holdings.length - (counts.native ?? 0); // native SOL is never a candidate and is not listed, so it is not counted either
+  const rec = (counts.on_record ?? 0) + (counts.admitted_now ?? 0);
+  const bits = [`${rec} of your ${n} token${n === 1 ? '' : 's'} ${rec === 1 ? 'is' : 'are'} on the record`];
   if (counts.admitted_now) bits.push(`${counts.admitted_now} admitted now`);
-  const nopool = (counts.no_value ?? 0) + (counts.out_of_band ?? 0) + (counts.native ?? 0);
-  if (nopool) bits.push(`${nopool} are native, unpriced or outside the watched band`);
+  const nopool = (counts.no_value ?? 0) + (counts.out_of_band ?? 0);
+  if (nopool) bits.push(`${nopool} ${nopool === 1 ? 'has' : 'have'} no price or ${nopool === 1 ? 'sits' : 'sit'} outside the band the clerk watches`);
   const other = (counts.slots_full ?? 0) + (counts.limit ?? 0) + (counts.preview ?? 0) + (counts.error ?? 0);
   if (other) bits.push(`${other} could not be admitted`);
   const view: WalletView = {
@@ -186,17 +191,26 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
 // ---------- optional "count me" (signMessage; no transaction, no fee) ----------
 export const countMessage = (wallet: string, nonce: string) => `Docket: count wallet ${wallet} as an outside user. nonce ${nonce}. This is a message, not a transaction: no fee, no funds move.`;
 
+const NONCE_TTL_S = 600;
 export function issueNonce(d: Pick<CtlDeps, 'db' | 'now'>, wallet: string): AdmitReply {
   if (!BASE58.test(wallet)) return { code: 400, body: { error: 'invalid_wallet' } };
-  const iso = (d.now ?? (() => new Date()))().toISOString();
-  const nonce = randomBytes(12).toString('hex');
-  d.db.prepare(`INSERT INTO seen_wallets (wallet, first_seen_at, nonce, sig_verified) VALUES (?,?,?,0) ON CONFLICT(wallet) DO UPDATE SET nonce=excluded.nonce`).run(wallet, iso, nonce);
-  return { code: 200, body: { wallet, nonce, message: countMessage(wallet, nonce) } };
+  const nowMs = (d.now ?? (() => new Date()))().getTime();
+  // only a wallet that was looked up (a rate-limited, credit-costing click) can be counted: /nonce cannot be used to fill the table with arbitrary strings
+  if (!d.db.prepare(`SELECT 1 FROM wallet_views WHERE wallet=? LIMIT 1`).get(wallet)) return { code: 400, body: { error: 'look_up_first', message: 'Look this address up first, then ask to be counted.' } };
+  const cur = d.db.prepare(`SELECT nonce FROM seen_wallets WHERE wallet=?`).get(wallet) as { nonce: string | null } | undefined;
+  let nonce = cur?.nonce ?? null;
+  const fresh = nonce && nowMs - parseInt(nonce.split('-')[0]!, 36) * 1000 < NONCE_TTL_S * 1000;
+  if (!fresh) {
+    nonce = `${Math.floor(nowMs / 1000).toString(36)}-${randomBytes(12).toString('hex')}`; // a pending, unexpired nonce is kept, so a third party cannot overwrite it
+    d.db.prepare(`INSERT INTO seen_wallets (wallet, first_seen_at, nonce, sig_verified) VALUES (?,?,?,0) ON CONFLICT(wallet) DO UPDATE SET nonce=excluded.nonce`).run(wallet, new Date(nowMs).toISOString(), nonce);
+  }
+  return { code: 200, body: { wallet, nonce, expires_in_s: NONCE_TTL_S, message: countMessage(wallet, nonce!) } };
 }
 
 export function countMe(d: Pick<CtlDeps, 'db' | 'now' | 'log'>, wallet: string, signatureB64: string): AdmitReply {
   const row = d.db.prepare(`SELECT nonce, sig_verified FROM seen_wallets WHERE wallet=?`).get(wallet) as { nonce: string | null; sig_verified: number | null } | undefined;
   if (!row?.nonce) return { code: 400, body: { error: 'no_nonce', message: 'Ask for a message to sign first.' } };
+  if ((d.now ?? (() => new Date()))().getTime() - parseInt(row.nonce.split('-')[0]!, 36) * 1000 > NONCE_TTL_S * 1000) return { code: 400, body: { error: 'nonce_expired', message: 'That message expired. Ask for a new one.' } };
   const sig = Buffer.from(signatureB64, 'base64');
   const ok = verifyWalletSignature(wallet, Buffer.from(countMessage(wallet, row.nonce), 'utf8'), sig);
   if (!ok) return { code: 400, body: { error: 'bad_signature', message: 'The signature does not verify for this address and message. Nothing was recorded.' } };

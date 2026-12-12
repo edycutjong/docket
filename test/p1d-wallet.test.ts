@@ -56,12 +56,12 @@ describe('myDocket (P1d)', () => {
     const r = await myDocket(d, WALLET, '1.2.3.4');
     expect(r.code).toBe(200);
     const v = (r.body as any).view; // eslint-disable-line @typescript-eslint/no-explicit-any
-    expect(v.n_tokens).toBe(4);
+    expect(v.n_tokens).toBe(3); // native SOL is not counted
     const by = Object.fromEntries(v.holdings.map((h: any) => [h.symbol ?? h.mint.slice(0, 4), h])); // eslint-disable-line @typescript-eslint/no-explicit-any
     expect(by.TOWN.status).toBe('on_record');
     expect(by.SOL.status).toBe('native');
     expect(v.holdings.filter((h: any) => h.status === 'no_value').length).toBe(2); // eslint-disable-line @typescript-eslint/no-explicit-any
-    expect(v.summary).toMatch(/^1 of your 4 tokens are on the record; 3 are native, unpriced or outside the watched band/);
+    expect(v.summary).toMatch(/^1 of your 3 tokens is on the record; 2 have no price or sit outside the band the clerk watches/);
     // receipt: held ÷ reserve, recomputable from the two stored calls
     const rc = db.prepare(`SELECT * FROM receipts WHERE id=?`).get(by.TOWN.receipt) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
     expect(rc.pool).toBe(POOL);
@@ -115,6 +115,8 @@ describe('count me (signMessage, no transaction)', () => {
   const wallet = b58encode(raw);
   it('a real ed25519 signature over the issued message counts; a wrong one does not', () => {
     const { d, db } = deps();
+    expect(issueNonce(d, wallet).code).toBe(400); // not looked up yet: no nonce is minted for arbitrary strings
+    db.prepare(`INSERT INTO wallet_views (wallet, call_id, at, ip_h, result_json) VALUES (?,?,?,?,?)`).run(wallet, 'c', '2026-12-12T05:00:00.000Z', 'h', '{}');
     const nonce = (issueNonce(d, wallet).body as any).nonce as string; // eslint-disable-line @typescript-eslint/no-explicit-any
     const msg = Buffer.from(countMessage(wallet, nonce), 'utf8');
     const bad = sign(null, Buffer.from('something else'), kp.privateKey).toString('base64');
