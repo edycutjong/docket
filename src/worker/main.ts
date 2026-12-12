@@ -10,6 +10,7 @@ import { classifyProbe, walkEvents } from './events.js';
 import { baselineFollowUps, investigate, makeClient, makeDrafter } from './agents.js';
 import { verifyLabel } from './classify.js';
 import { file } from './clerk.js';
+import { loadBody } from './facts.js';
 import { buildLiq1, buildOpen0, latestCall, snapshotsAround, type EventRowRef } from './forms.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -30,7 +31,10 @@ const mintOf = new Map(pools.map((p) => [p.pool, p.base_mint]));
 const DATA = process.env.DOCKET_DATA ?? 'data';
 mkdirSync(DATA, { recursive: true });
 const db = openDb(process.env.DOCKET_DB ?? `${DATA}/docket.db`);
-const cg = new Cg({ apiKey: loadApiKey(), db, dailyCap: forms.credits.worker_daily_cap, minGapMs: 300 });
+// a2a r03 (P1-1): 500 ms spacing = ≤ 120 rpm, the share this entry keeps of the 500 rpm key the builder's 4 entries share;
+// the worker cap leaves the interactive ringfence (forms.json) free for the web UI's admissions.
+const WORKER_CAP: number = forms.credits.worker_daily_cap - forms.credits.interactive_ringfence_daily;
+const cg = new Cg({ apiKey: loadApiKey(), db, dailyCap: WORKER_CAP, minGapMs: 500 });
 const ai = process.env.DOCKET_LLM === 'off' ? null : makeClient();
 const drafter = ai ? makeDrafter(ai, db) : null;
 const LOG = `${DATA}/worker.log`;
@@ -63,7 +67,7 @@ function setStatus(state: typeof status.state, reason = '') {
     log(`STATUS ${state} ${reason}`);
   }
 }
-const counters = { snapshots: 0, trigger_checks: 0, rechecks: 0, sweeps: 0, diag: 0, events: 0, filed: 0, open0: 0, withheld: 0, template: 0, errors: 0 };
+const counters = { snapshots: 0, trigger_checks: 0, rechecks: 0, recheck_deferred: 0, sweeps: 0, diag: 0, diag_skipped: 0, events: 0, filed: 0, open0: 0, withheld: 0, template: 0, errors: 0 };
 
 // ---- snapshot state ----
 let prev = new Map<string, PoolSnap>();
@@ -77,6 +81,28 @@ const open0Bucket = new TokenBucket(OPEN0_PER_15MIN * 96, OPEN0_PER_15MIN, Date.
 const filingQueue: (() => Promise<void>)[] = [];
 let filingBusy = false;
 
+function snapOf(data: Json[], at: string): { idx: Map<string, number>; next: PoolSnap[] } {
+  const idx = new Map<string, number>();
+  const next: PoolSnap[] = [];
+  data.forEach((d, i) => {
+    const a = d.attributes;
+    idx.set(a.address, i);
+    next.push({ pool: a.address, reserve_in_usd: num(a.reserve_in_usd), base_token_price_usd: num(a.base_token_price_usd), at });
+  });
+  return { idx, next };
+}
+
+/** a2a r03 (P1-2): after a restart the reserve-move trigger is not blind — `prev` comes back from the newest stored
+ *  snapshot if it is fresh (≤ SNAP_STALE_S); an older one would compare against stale reserves, so it is not used. */
+function rehydrate() {
+  const s = db.prepare(`SELECT call_id, taken_at FROM snapshots WHERE kind='pools_multi' AND taken_at >= ? ORDER BY taken_at DESC LIMIT 1`).get(new Date(Date.now() - SNAP_STALE_S * 1000).toISOString()) as { call_id: string; taken_at: string } | undefined;
+  if (!s) return;
+  const { idx, next } = snapOf(((loadBody(db, s.call_id).body as Json).data ?? []) as Json[], s.taken_at);
+  prev = new Map(next.map((n) => [n.pool, n]));
+  lastSnap = { call_id: s.call_id, index: idx };
+  log(`REHYDRATE prev from snapshot ${s.taken_at} (${next.length} pools)`);
+}
+
 async function snapshot() {
   const r = await cg.poolsMulti(pools.map((p) => p.pool));
   if (!r.ok) {
@@ -85,13 +111,7 @@ async function snapshot() {
   }
   counters.snapshots++;
   const data = ((r.body as Json).data ?? []) as Json[];
-  const idx = new Map<string, number>();
-  const next: PoolSnap[] = [];
-  data.forEach((d, i) => {
-    const a = d.attributes;
-    idx.set(a.address, i);
-    next.push({ pool: a.address, reserve_in_usd: num(a.reserve_in_usd), base_token_price_usd: num(a.base_token_price_usd), at: r.fetchedAt });
-  });
+  const { idx, next } = snapOf(data, r.fetchedAt);
   db.prepare(`INSERT INTO snapshots (kind, subject, call_id, taken_at, state_json) VALUES (?,?,?,?,?)`).run('pools_multi', 'universe', r.id, r.fetchedAt, JSON.stringify({ n: data.length }));
   lastSnap = { call_id: r.id, index: idx };
   if (status.state === 'degraded' && status.reason.startsWith('pools/multi')) setStatus('ok');
@@ -129,17 +149,64 @@ async function checkPool(pool: string, via: string): Promise<number> {
 
 /** Diagnostic (never files, never counts): page 1 WITHOUT the floor — "N rows under the floor" vs "no event row". */
 async function diagProbe(pool: string, sinceMs: number) {
-  if (!budget.take(Date.now())) return;
+  if (!budget.take(Date.now())) {
+    counters.diag_skipped++; // a2a r03 (P1-4): counted, and the skip leaves a check row
+    db.prepare(`INSERT INTO checks (pool, at, via, result, n_rows, call_ids, note) VALUES (?,?,?,?,?,?,?)`).run(pool, new Date().toISOString(), 'diag', 'skipped_budget', 0, null, 'diagnostic probe skipped: paced trigger budget exhausted');
+    return;
+  }
   counters.diag++;
   const r = await cg.liquidityEvents(pool, { per_page: 20 });
   const c = classifyProbe(r.ok ? (((r.body as Json).data ?? []) as Json[]) : [], sinceMs, FLOOR);
   db.prepare(`INSERT INTO checks (pool, at, via, result, n_rows, call_ids, note) VALUES (?,?,?,?,?,?,?)`).run(pool, new Date().toISOString(), 'diag', r.ok ? c.result : `http_${r.status}`, c.n, JSON.stringify([r.id]), c.note);
 }
 
+// a2a r03 (P0-1): the filing queue is RAM, so every observed event is also reconciled from the DB — at boot and every
+// RECONCILE_S — until it is filed, skipped for a stated reason, or given up after LIQ1_MAX_ERRORS with a visible check row.
+const LIQ1_MAX_ERRORS = 3;
+const RECONCILE_S = 300;
+const queuedLiq1 = new Set<string>();
+const liq1Key = (pool: string, ref: EventRowRef) => `LIQ-1|${pool}|${(loadBody(db, ref.call_id).body as Json).data[ref.index].id}`;
+const attempt = (key: string, outcome: 'error' | 'deferred' | 'skipped_tx_error' | 'abandoned', note: string) =>
+  db.prepare(`INSERT INTO liq1_attempts (key, at, outcome, note) VALUES (?,?,?,?)`).run(key, new Date().toISOString(), outcome, note.slice(0, 300));
+
+/** Re-queue every filable event the ledger has seen but not filed (crash, restart, credit cap, a model or RPC error). */
+function reconcileLiq1(): number {
+  const rows = db.prepare(`SELECT e.event_id, e.pool, e.call_id, e.row_index, e.detected_at FROM events_seen e
+    LEFT JOIN filing_keys k ON k.key = 'LIQ-1|' || e.pool || '|' || e.event_id
+    WHERE k.key IS NULL AND e.kind IN ('remove','add') AND CAST(e.volume_in_usd AS REAL) >= ? AND e.block_timestamp >= ?
+    ORDER BY e.block_timestamp`).all(FLOOR, EPOCH) as { event_id: string; pool: string; call_id: string; row_index: number; detected_at: string }[];
+  let n = 0;
+  for (const r of rows) {
+    const key = `LIQ-1|${r.pool}|${r.event_id}`;
+    if (queuedLiq1.has(key) || !mintOf.has(r.pool)) continue;
+    const st = db.prepare(`SELECT SUM(outcome='error') errors, SUM(outcome IN ('abandoned','skipped_tx_error')) final FROM liq1_attempts WHERE key=?`).get(key) as { errors: number | null; final: number | null };
+    if ((st.final ?? 0) > 0) continue;
+    const a = (loadBody(db, r.call_id).body as Json).data[r.row_index].attributes;
+    if ((st.errors ?? 0) >= LIQ1_MAX_ERRORS) {
+      attempt(key, 'abandoned', `gave up after ${LIQ1_MAX_ERRORS} errors`);
+      db.prepare(`INSERT INTO checks (pool, at, via, result, n_rows, call_ids, note) VALUES (?,?,?,?,?,?,?)`).run(r.pool, new Date().toISOString(), 'filer', 'not_filed', 1, JSON.stringify([r.call_id]),
+        `event ${r.event_id} (${a.kind}, block time ${a.block_timestamp}) was seen but could not be filed after ${LIQ1_MAX_ERRORS} attempts; the reasons are in liq1_attempts`);
+      log(`LIQ-1 ABANDONED ${key}`);
+      continue;
+    }
+    enqueueLiq1(r.pool, { call_id: r.call_id, index: r.row_index }, a, r.detected_at, (st.errors ?? 0) > 0);
+    n++;
+  }
+  if (n) log(`RECONCILE re-queued ${n} seen-but-unfiled LIQ-1 event(s)`);
+  return n;
+}
+
 function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string, deterministic = false) {
-  const mint = mintOf.get(pool)!;
+  const mint = mintOf.get(pool);
+  if (!mint) return;
+  const key = liq1Key(pool, ref);
+  if (!deterministic && queuedLiq1.has(key)) return;
+  queuedLiq1.add(key);
   filingQueue.push(async () => {
+   let retrying = false;
    try {
+    // idempotency BEFORE any paid work (Investigator, RPC): a filed event is never investigated twice (a2a r03 P1-11)
+    if (db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(key)) return;
     // an event for a token with no opening statement yet: open it first (OPEN-0 jumps the queue)
     if (!db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${mint}`)) await open0(pool).catch((e) => log(`OPEN-0 pre-open failed ${String(e).slice(0, 120)}`));
     const trig = db.prepare(`INSERT INTO triggers (form, mint, pool, event_time, detected_at, evidence_call_ids) VALUES (?,?,?,?,?,?)`).run('LIQ-1', mint, pool, a.block_timestamp, detectedAt, JSON.stringify([ref.call_id]));
@@ -162,6 +229,16 @@ function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string
       verified: { label: verified.label, proposed: proposed as never, evidence_call_id: verified.evidence_call_id },
       readd: READD, investigatorCalls: invCalls, detected_at: detectedAt, trigger_id: triggerId,
     });
+    // a2a r03 (P0-3): a transaction that FAILED onchain moved no liquidity — no "Liquidity removed/added" claim is filed;
+    // the event leaves an unfiled check row with the stored RPC call instead
+    const chk = JSON.parse(input.chain_check ?? '{}') as { status?: string; call_id?: string };
+    if (chk.status === 'tx_error') {
+      attempt(key, 'skipped_tx_error', 'Solana RPC reports meta.err for this signature');
+      db.prepare(`INSERT INTO checks (pool, at, via, result, n_rows, call_ids, note) VALUES (?,?,?,?,?,?,?)`).run(pool, new Date().toISOString(), 'filer', 'tx_error', 1, JSON.stringify([ref.call_id, chk.call_id ?? null]),
+        'CoinGecko lists a liquidity event whose Solana transaction reports an error — nothing filed');
+      log(`LIQ-1 SKIPPED ${key} — transaction reports an error onchain`);
+      return;
+    }
     for (const s of input.sanitised) db.prepare(`INSERT INTO sanitised (mint, field, why, call_id, at) VALUES (?,?,?,?,?)`).run(mint, s.field, s.why, null, new Date().toISOString());
     const res = await file(db, input, deterministic ? null : drafter);
     if (res) {
@@ -171,9 +248,22 @@ function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string
       log(`FILED ${res.no} LIQ-1 ${pool.slice(0, 6)} drafter=${res.drafter} withheld=${res.withheld.map((w) => w.reason).join(',') || 0} label=${verified.label}${verified.label !== proposed ? ` (proposed ${proposed})` : ''}`);
     }
    } catch (e) {
+    if (e instanceof CreditCapError) {
+      // at the cap an event is DEFERRED, never destroyed: reconcile re-queues it once credits are available
+      attempt(key, 'deferred', e.message);
+      setStatus('paused', e.message);
+      log(`LIQ-1 deferred ${key} — ${e.message}`);
+      return;
+    }
     counters.errors++;
-    log(`LIQ-1 job error ${deterministic ? '(deterministic retry — giving up)' : '(retrying deterministic path)'} ${String((e as Error).stack ?? e).slice(0, 300)}`);
-    if (!deterministic) enqueueLiq1(pool, ref, a, detectedAt, true);
+    attempt(key, 'error', String((e as Error).message ?? e));
+    log(`LIQ-1 job error ${deterministic ? '(deterministic path — reconcile retries, then gives up with a check row)' : '(retrying deterministic path)'} ${String((e as Error).stack ?? e).slice(0, 300)}`);
+    if (!deterministic) {
+      retrying = true;
+      enqueueLiq1(pool, ref, a, detectedAt, true);
+    }
+   } finally {
+    if (!retrying) queuedLiq1.delete(key);
    }
   });
 }
@@ -191,9 +281,16 @@ async function open0(pool: string) {
   const ids: string[] = [];
   let cursor: string | undefined;
   let oldest = Date.now();
+  // a2a r03 (P0-2): what the walk OBSERVED decides the coverage sentence — `bracketed` = a row older than 24 h was seen;
+  // `listEnd` = CoinGecko had no next page (its history depth is not documented, so that is NOT 24 h of coverage)
+  let coverage: 'bracketed' | 'observed' | 'list_end' | 'failed' = 'observed';
   for (let page = 0; page < 5; page++) {
     const r = await cg.liquidityEvents(pool, { per_page: 50, volume_in_usd_greater_than: FLOOR, ...(cursor ? { cursor } : {}) });
-    if (!r.ok) break;
+    if (!r.ok) {
+      ids.push(r.id);
+      coverage = 'failed';
+      break;
+    }
     ids.push(r.id);
     const data = ((r.body as Json).data ?? []) as Json[];
     let past = false;
@@ -212,15 +309,20 @@ async function open0(pool: string) {
       }
     });
     cursor = (r.body as Json).meta?.next_cursor ?? undefined;
-    if (past || !cursor) {
+    if (past) {
+      coverage = 'bracketed';
       oldest = since;
+      break;
+    }
+    if (!cursor) {
+      coverage = 'list_end';
       break;
     }
   }
   const windowH = Math.max(0, Math.round((Date.now() - Math.max(oldest, since)) / 3600_000));
   const input = buildOpen0(db, {
     pool, mint, snapshot: snap, tokenInfoCall: ti.ok ? ti.id : null, topHoldersCall: th.ok ? th.id : null,
-    backfill: { call_ids: ids, rows, window_h: windowH, floor_usd: FLOOR }, detected_at: new Date().toISOString(),
+    backfill: { call_ids: ids, rows, window_h: windowH, floor_usd: FLOOR, coverage }, detected_at: new Date().toISOString(),
   });
   for (const s of input.sanitised) db.prepare(`INSERT INTO sanitised (mint, field, why, call_id, at) VALUES (?,?,?,?,?)`).run(mint, s.field, s.why, ti.id, new Date().toISOString());
   const res = await file(db, input, drafter);
@@ -275,13 +377,27 @@ async function main() {
   let nextHb = 0;
   let nextAnchor = Date.now() + 10_000;
   const sweepGap = (SWEEP_MIN * 60_000) / pools.length;
+  // a2a r03 (P1-9): each stage fails on its own — a credit-cap or sweep error no longer skips filing and anchoring
+  const stage = async (name: string, fn: () => Promise<unknown> | unknown) => {
+    try {
+      await fn();
+    } catch (e) {
+      if (e instanceof CreditCapError) setStatus('paused', e.message);
+      else {
+        counters.errors++;
+        log(`LOOP error in ${name} ${String((e as Error).stack ?? e).slice(0, 300)}`);
+      }
+    }
+  };
+  let nextReconcile = Date.now();
+  rehydrate();
   while (!stopping) {
     const now = Date.now();
-    try {
-      if (now >= nextSnapAt) {
-        nextSnapAt = now + SNAP_S * 1000;
-        await snapshot();
-      }
+    if (now >= nextSnapAt) {
+      nextSnapAt = now + SNAP_S * 1000;
+      await stage('snapshot', snapshot);
+    }
+    await stage('rechecks', async () => {
       for (const rc of rechecks.splice(0).filter((x) => {
         if (x.due > Date.now()) {
           rechecks.push(x);
@@ -289,35 +405,40 @@ async function main() {
         }
         return true;
       })) {
-        if (!budget.take(Date.now())) continue;
+        // a2a r03 (P1-4): a due recheck the paced budget cannot afford now is DEFERRED 30 s, never dropped
+        if (!budget.take(Date.now())) {
+          counters.recheck_deferred++;
+          rechecks.push({ ...rc, due: Date.now() + 30_000 });
+          continue;
+        }
         counters.rechecks++;
         const n = await checkPool(rc.pool, 'recheck');
         if (n > 0) continue;
         if (rc.lagIdx + 1 < RECHECK_S.length) rechecks.push({ ...rc, lagIdx: rc.lagIdx + 1, due: rc.since + RECHECK_S[rc.lagIdx + 1]! * 1000 });
         else await diagProbe(rc.pool, rc.since - 15 * 60_000);
       }
-      if (Date.now() >= nextSweepAt) {
-        nextSweepAt = Date.now() + sweepGap;
-        const p = pools[sweepIdx++ % pools.length]!.pool;
-        counters.sweeps++;
-        await checkPool(p, 'sweep');
-      }
-      // opening statements: ≤ 10 per 15 min, core pools in megafilter order
+    });
+    if (Date.now() >= nextSweepAt) {
+      nextSweepAt = Date.now() + sweepGap;
+      const p = pools[sweepIdx++ % pools.length]!.pool;
+      counters.sweeps++;
+      await stage('sweep', () => checkPool(p, 'sweep'));
+    }
+    if (Date.now() >= nextReconcile) {
+      nextReconcile = Date.now() + RECONCILE_S * 1000;
+      await stage('reconcile', reconcileLiq1);
+    }
+    // opening statements: ≤ 10 per 15 min, core pools in megafilter order
+    await stage('open0-queue', () => {
       const unopened = pools.find((p) => !db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${p.base_mint}`));
       if (unopened && lastSnap && !filingBusy && open0Bucket.take(Date.now())) filingQueue.push(() => open0(unopened.pool));
-      void pumpFilings();
-      if (Date.now() >= nextAnchor) {
-        nextAnchor = Date.now() + 60_000;
-        await anchorTick(db, new Date(), log);
-      }
-      if (status.state === 'paused' && cg.creditsToday() < forms.credits.worker_daily_cap) setStatus('ok');
-    } catch (e) {
-      if (e instanceof CreditCapError) setStatus('paused', e.message);
-      else {
-        counters.errors++;
-        log(`LOOP error ${String((e as Error).stack ?? e).slice(0, 300)}`);
-      }
+    });
+    void pumpFilings();
+    if (Date.now() >= nextAnchor) {
+      nextAnchor = Date.now() + 60_000;
+      await stage('anchor', () => anchorTick(db, new Date(), log));
     }
+    if (status.state === 'paused' && cg.creditsToday() < WORKER_CAP) setStatus('ok');
     if (Date.now() >= nextHb) {
       nextHb = Date.now() + 30_000;
       heartbeat();
