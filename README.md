@@ -2,7 +2,7 @@
   <img src="docs/assets/icon.svg" alt="Docket icon" width="144">
   <h1>Docket ⚖️</h1>
   <p><em>Every cited figure filed with its call. Anchored on Solana.</em></p>
-  <img src="docs/assets/readme-hero-animated.svg" alt="One filing: $196,193 removed from the Optimus pool, stamped 35 seconds after it happened (median 61 s over the 11 filings made within 5 minutes; 298 s across all 22); every cited figure tied to its call." width="100%">
+  <img src="docs/assets/readme-hero-animated.svg" alt="One filing: $196,193 removed from the Optimus pool, stamped 35 seconds after it happened (snapshot of the image: median 61 s over the 11 filings made within 5 minutes; 298 s across all 22 at that time); every cited figure tied to its call." width="100%">
 
   <p>Docket watches long-tail Solana pools. When liquidity is pulled it files a numbered report; every dollar figure and date taken from CoinGecko links to the stored API response behind it, and the Merkle root of each hour that has filings is written to Solana mainnet. A model draft with a number we cannot trace is rejected and shown publicly. Verify a real filing, no keys or wallet:<br/>
   <code>npm ci &amp;&amp; npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain</code></p>
@@ -36,7 +36,7 @@ Data by [CoinGecko API](https://www.coingecko.com/en/api).
 **Status, stated plainly:** the pre-registered 6-hour kill test missed its bar on both runs (run 2 ended 16:30 WIB:
 10 events recorded, 6 detected within 5 minutes, 10 needed — [`docs/KILLTEST.md`](docs/KILLTEST.md)). The worker was
 stopped at 16:32 WIB on 2026-12-12 on that verdict and restarted at 18:58 WIB the same day, with the bar unchanged;
-the measured numbers below are from the 99-filing ledger of 13:27 UTC and are dated where they appear. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
+the screenshots are dated snapshots (99-filing ledger, 13:27 UTC); the Engineering Rigor table is from the 104-filing ledger of 15:40 UTC. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
 quickest way to see the system work is the no-key check under [Getting Started](#-getting-started).
 
 ## 📸 See it in Action
