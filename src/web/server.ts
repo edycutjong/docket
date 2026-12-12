@@ -4,6 +4,7 @@
 import { createServer, request as httpRequest, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import type { DB } from '../lib/db.js';
 import { LiveAudit } from '../lib/audit.js';
 import {
@@ -13,6 +14,7 @@ import {
 import { callPage, filingPage, integrationsPage, ledgerPage, tokenPage, verifyPage, withheldPage, type Ctx } from './pages.js';
 import { currentOrigin, esc, notFound, setOrigin, shortMint } from './html.js';
 import { myPage, receiptPage } from './mypages.js';
+import { loadTryBundle, tryClerk, type TryBundle } from './clerk-try.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -100,14 +102,21 @@ export function createApp(o: AppOpts): { server: Server; ctx: Ctx; audit: LiveAu
   };
 
   function send(res: ServerResponse, status: number, type: string, body: string | Buffer, extra: Record<string, string> = {}) {
-    res.writeHead(status, {
+    const head: Record<string, string | number> = {
       'content-type': type,
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'strict-origin-when-cross-origin',
       'content-security-policy': CSP,
       'x-frame-options': 'DENY',
       ...extra,
-    });
+    };
+    // pages and JSON are compressed when the client accepts it (the /about page is ~65 KB of inline CSS + markup)
+    if (typeof body === 'string' && body.length > 1024 && /^(text\/|application\/json)/.test(type) && /\bgzip\b/.test(String(res.req?.headers['accept-encoding'] ?? ''))) {
+      const z = gzipSync(body);
+      res.writeHead(status, { ...head, 'content-encoding': 'gzip', vary: 'accept-encoding', 'content-length': z.length });
+      return res.end(z);
+    }
+    res.writeHead(status, head);
     res.end(body);
   }
   const html = (res: ServerResponse, body: string, status = 200) => send(res, status, 'text/html; charset=utf-8', body, { 'cache-control': 'no-cache' });
@@ -237,6 +246,28 @@ ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}
     send(res, 200, 'application/atom+xml; charset=utf-8', xml, { 'cache-control': 'public, max-age=30', 'access-control-allow-origin': '*' });
   }
 
+  /** "Try the Clerk": the worker's own gate (gateTemplate, clerk/1) on a visitor's draft, against one committed filing's facts. */
+  let tryBundle: TryBundle | null = null;
+  async function clerkTry(req: IncomingMessage, res: ServerResponse) {
+    let raw = '';
+    for await (const chunk of req) {
+      raw += chunk;
+      if (raw.length > 4096) return json(res, { error: 'too_large' }, 413);
+    }
+    let inp: Json;
+    try {
+      inp = JSON.parse(raw);
+    } catch {
+      return json(res, { error: 'bad_json' }, 400);
+    }
+    const f = join(evidenceDir, 'verify', 'DKT-2026-000088.bundle.json');
+    if (!tryBundle) {
+      if (!existsSync(f)) return json(res, { error: 'bundle_missing' }, 503);
+      tryBundle = loadTryBundle(f);
+    }
+    return json(res, tryClerk(tryBundle, inp?.context));
+  }
+
   async function handle(req: IncomingMessage, res: ServerResponse) {
     const url = new URL(req.url ?? '/', 'http://x');
     const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -261,6 +292,10 @@ ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}
       return ABOUT_EVIDENCE.test(rel) ? serveUnder(res, evidenceDir, rel) : send(res, 404, 'text/plain', 'not found');
     }
 
+    if (path === '/api/v1/clerk') {
+      if (method !== 'POST') return json(res, { error: 'method_not_allowed', message: 'POST {"context": "<draft with {{fact:id}} slots>"}. Runs the Clerk gate on filing DKT-2026-000088; nothing is stored.' }, 405, { allow: 'POST' });
+      return clerkTry(req, res);
+    }
     if (method === 'POST' && path === '/api/v1/admit') return proxyCtl(req, res, '/admit');
     if (method === 'POST' && path === '/api/v1/my') return proxyCtl(req, res, '/my');
     if (method === 'POST' && path === '/api/v1/my/nonce') return proxyCtl(req, res, '/nonce');

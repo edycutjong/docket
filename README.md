@@ -169,7 +169,11 @@ and recomputes every filed figure: **0 unbound numerals in 98 filings (2,148 fac
   the filed text, each blue figure opening its stored response at the JSON pointer) and an in-page check that loads
   `evidence/verify/DKT-2026-000088.bundle.json`, recomputes it with `web/public/verify-lib.js` and reads the memo from a
   public Solana RPC. A "Tamper" button changes one digit of the event value in the page's copy and re-runs, so the
-  failure is visible too. Source: `web/public/about.{html,js}`, routes in `src/web/server.ts`, tests in `test/about.test.ts`.
+  failure is visible too. A fourth draft is the visitor's: `POST /api/v1/clerk` runs the worker's own gate
+  (`gateTemplate`, `clerk/1`) on their text against this filing's stored facts and claim, and answers withheld with the
+  reason code, or renders the sentence from the stored values. Nothing is stored and no model is called
+  (`src/web/clerk-try.ts`). Source: `web/public/about.{html,js}`, routes in `src/web/server.ts`, tests in
+  `test/about.test.ts`.
 - **Keys.** The worker only ever signs Memo-program transactions with the keypair at `ANCHOR_KEYPAIR`
   (`src/lib/anchor.ts`). Without one, roots are computed and stored but not posted, and filings show as not yet anchored.
 
@@ -180,7 +184,7 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`, except
 
 | Metric | Value | Source |
 |---|---|---|
-| Tests | 135 passing (vitest, 13 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
+| Tests | 139 passing (vitest, 13 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
 | Filings | 98 (77 opening statements, 21 liquidity-event filings) | `scripts/docket_status.ts` |
 | Unbound numerals | 0 of 98 filings; 2,148 facts re-verified | `evidence/audit/numerals-docket.json` |
 | Agent evals | 11 / 11 | `evidence/evals/eval-agents.json` |
@@ -256,7 +260,7 @@ npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.js
 # override with SOLANA_RPC_URL). Needs network. Last line printed: VERIFIED DKT-2026-000092: every step passed
 npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain
 # optional: the test suite and typecheck
-npm test && npx tsc --noEmit    # 135 tests (vitest)
+npm test && npx tsc --noEmit    # 139 tests (vitest)
 ```
 
 The check prints `PASS` for `bodies · pointers · filing_hash · merkle_root · memo_text` (and `chain_memo` with `--chain`) and
@@ -285,7 +289,7 @@ PORT=3103 npx tsx src/web/server.ts # the read-only web UI; it holds no keys. Op
 ## 🧪 Testing & CI
 
 ```bash
-npm test                                            # 135 tests, vitest
+npm test                                            # 139 tests, vitest
 npm run typecheck                                   # tsc --noEmit
 npx tsx scripts/eval_agents.ts                      # 11 agent evals on recorded fixtures: no key, no network, no ledger
 # the next two need a ledger (data/docket.db, created by the worker); on a fresh clone they report 0 filings
