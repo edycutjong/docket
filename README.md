@@ -4,7 +4,7 @@
   <p><em>Every cited figure filed with its call. Anchored on Solana.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="One filing: $196,193 removed from the Optimus pool, stamped 35 seconds after it happened (median 61 s over live filings); every cited figure tied to its call." width="100%">
 
-  <p>Docket watches long-tail Solana pools. When liquidity is pulled it files a numbered report; every CoinGecko figure in it links to the stored API response behind it, and each hour's ledger root is written to Solana mainnet. A model draft with a number we cannot trace is rejected and shown publicly. Verify a real filing, no keys or wallet:<br/>
+  <p>Docket watches long-tail Solana pools. When liquidity is pulled it files a numbered report; every dollar figure, date and address taken from CoinGecko links to the stored API response behind it, and the Merkle root of each hour that has filings is written to Solana mainnet. A model draft with a number we cannot trace is rejected and shown publicly. Verify a real filing, no keys or wallet:<br/>
   <code>npm ci &amp;&amp; npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain</code></p>
 
   <br/>
@@ -36,7 +36,7 @@ Data by [CoinGecko API](https://www.coingecko.com/en/api).
 **Status, stated plainly:** the pre-registered 6-hour kill test missed its bar on both runs (run 2 ended 16:30 WIB:
 10 events recorded, 6 detected within 5 minutes, 10 needed — [`docs/KILLTEST.md`](docs/KILLTEST.md)). The worker was
 stopped at 16:32 WIB on 2026-12-12 on that verdict and restarted at 18:58 WIB the same day, with the bar unchanged;
-the measured numbers below are from the 98-filing ledger of 09:32 UTC and are dated where they appear. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
+the measured numbers below are from the 99-filing ledger of 13:27 UTC and are dated where they appear. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
 quickest way to see the system work is the no-key check under [Getting Started](#-getting-started).
 
 ## 📸 See it in Action
@@ -130,7 +130,7 @@ and the credits spent). Developer-experience notes from the spike: [`docs/DX-REP
 | `pools/{pool}/liquidity_events` | the event rows a liquidity-event filing is made from (amounts, sender, tx, block time) |
 | `tokens/{mint}/info` | token labels in opening statements |
 | `tokens/{mint}/top_holders` | holder facts for opening statements |
-| `pools/{pool}/trades`, `wallets/{addr}/trades`, `wallets/{addr}/transfers` | Investigator follow-up tools, fenced by code to the event's pool/sender and window. Wired; wallet tools are covered by eval E8, pool trades have no test. **Not usefully exercised on this ledger**: 0 pool-trade calls, and all 9 wallet-trade calls got HTTP 400 because our request window reached into the future (fixed in code with a regression test, `followUpWindow` in `test/review-r03.test.ts`; the worker stopped before it could run the fix) |
+| `pools/{pool}/trades`, `wallets/{addr}/trades`, `wallets/{addr}/transfers` | Investigator follow-up tools, fenced by code to the event's pool/sender and window. Wired; wallet tools are covered by eval E8, pool trades have no test. **Not usefully exercised on this ledger**: 0 pool-trade calls, and all 9 wallet-trade calls got HTTP 400 because our request window reached into the future (fixed in code with a regression test, `followUpWindow` in `test/review-r03.test.ts`; after the fix the one call made returned HTTP 200 with no rows) |
 | `tokens/{mint}/pools` | admission check when a visitor pastes a mint |
 | `onchain/wallets/{addr}/balances` (no `networks/solana` segment) | `/my`: a pasted or connected wallet's long-tail holdings |
 | `megafilter`, `dexes` | one-off universe selection and DEX coverage discovery, run as scripts (`scripts/pick_universe.ts`, `scripts/spike_coverage.ts`), not by the worker |
@@ -144,7 +144,7 @@ with other work on the account, so 21,000 is a ceiling, not a target.
 **The No-Numerals gate** (`src/worker/clerk.ts`, `claims.ts`, `numwords.ts`): the model drafts only sentence
 templates with `{{fact:ID}}` slots; digits and number words in model prose are rejected, and each slot is filled by
 the Clerk from a fact that carries `call_id` + JSON pointer. `scripts/audit_numerals.ts` re-reads every stored body
-and recomputes every filed figure: **0 unbound numerals in 98 filings (2,148 facts re-verified)**
+and recomputes every filed figure: **0 unbound numerals in 99 filings (2,172 facts re-verified)**
 (`evidence/audit/numerals-docket.json`). `scripts/eval_agents.ts`: 11/11 agent evals pass
 (`evidence/evals/eval-agents.json`).
 
@@ -154,8 +154,8 @@ and recomputes every filed figure: **0 unbound numerals in 98 filings (2,148 fac
 
 - **Onchain anchoring (Solana mainnet).** Hourly Merkle root of the filings → one Solana Memo transaction
   (`docket:v1|root|<hour>|seq=<a>-<b>|n=<count>|<root>`). Every transaction is listed with its Solscan link in
-  [`docs/PROOF.md`](docs/PROOF.md) (generated from the ledger by `scripts/proof_table.ts`: 10 confirmed mainnet
-  transactions on 2026-12-12 09:32 UTC — 1 heartbeat and 9 hourly roots, covering 97 of the 98 filings). The `/verify`
+  [`docs/PROOF.md`](docs/PROOF.md) (generated from the ledger by `scripts/proof_table.ts`: 12 confirmed mainnet
+  transactions on 2026-12-12 13:27 UTC — 1 heartbeat and 11 hourly roots, covering 99 of the 99 filings). The `/verify`
   page and `verify_filing.ts --chain` read the Memo back from the chain and compare it byte for byte with the root they
   recompute.
 - **Onchain verification of each event.** The Clerk reads the event's transaction from a public Solana RPC
@@ -180,17 +180,17 @@ and recomputes every filed figure: **0 unbound numerals in 98 filings (2,148 fac
 ## 📊 Engineering Rigor
 
 All numbers below come from scripts in `scripts/` writing to `evidence/`, except the test count, which is `npm test` run by hand. Measured 2026-12-12
-09:32 UTC (evals run 09:22 UTC); the ledger keeps growing, so re-run the scripts for current values.
+13:27 UTC (evals run 09:22 UTC); the ledger keeps growing, so re-run the scripts for current values.
 
 | Metric | Value | Source |
 |---|---|---|
 | Tests | 139 passing (vitest, 13 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
-| Filings | 98 (77 opening statements, 21 liquidity-event filings) | `scripts/docket_status.ts` |
-| Unbound numerals | 0 of 98 filings; 2,148 facts re-verified | `evidence/audit/numerals-docket.json` |
+| Filings | 99 (77 opening statements, 22 liquidity-event filings) | `scripts/docket_status.ts` |
+| Unbound numerals | 0 of 99 filings; 2,172 facts re-verified | `evidence/audit/numerals-docket.json` |
 | Agent evals | 11 / 11 | `evidence/evals/eval-agents.json` |
-| Anchors | 9 hourly roots + 1 heartbeat = 10 mainnet transactions; 97 of 98 filings sealed; newest 6 memos re-read and equal | `scripts/anchor_status.ts --chain`, `docs/PROOF.md` |
+| Anchors | 11 hourly roots + 1 heartbeat = 12 mainnet transactions; 99 of 99 filings sealed; newest 6 memos re-read and equal | `scripts/anchor_status.ts --chain`, `docs/PROOF.md` |
 | Block time → filing, live | 11 event filings within 300 s: **p50 61 s, max 130 s** | `evidence/bench/latency.json` |
-| Block time → filing, all | 21 event filings: p50 130 s, p95 18,755 s. **10 of 21 were filed more than 300 s after block time** (a worker gap, a pool that joined the watch list after the event, or an event that reached the trigger path late) and are counted apart. The product does not claim a latency it did not measure | `scripts/docket_status.ts` |
+| Block time → filing, all | 22 event filings: median 298 s (the two middle values are 130 s and 466 s), p95 18,755 s. **11 of 22 were filed more than 300 s after block time** (a worker gap, a pool that joined the watch list after the event, or an event that reached the trigger path late) and are counted apart. The product does not claim a latency it did not measure | `scripts/docket_status.ts` |
 | Withheld drafts (organic) | 30 (13 `CLAIM_MISMATCH`, 9 `DIGIT_IN_PROSE`, 7 `NUMBER_WORD`, 1 `OOV_WORD`), all public at `/withheld` | `scripts/docket_status.ts` |
 | Chain check levels on event filings | `match` 14 · `amounts_match` 5 · `unavailable` 2 | `evidence/bench/latency.json` |
 
@@ -220,8 +220,8 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`, except
    11 live filings, p50 61 s; 10 of 21 were late and are shown as late.
 3. **The amount check covers only swaps that move the pool's own token accounts**; routed transactions stay at
    signature + block time.
-4. **The Investigator's follow-up tools produced no usable result on the ledger.** All 9 wallet-trade calls got HTTP
-   400 (our request window reached past now; fixed in code, never run live). Pool trades were never called and have no
+4. **The Investigator's follow-up tools produced no usable result on the ledger.** 9 of the 10 wallet-trade calls got HTTP
+   400 (our request window reached past now; fixed in code; the one call made after the fix returned HTTP 200 with no rows). Pool trades were never called and have no
    test. `DKT-2026-000088` did have an Investigator run (3 stored calls, label `unknown`) that its page and API did not
    show: the lookup compared `…:46Z` with `…:46.000Z` as strings. Fixed after the filings were captured, so the pinned
    `evidence/ledger/DKT-2026-000088.json` still says `"investigator": null`. The string compare hid the run on the page and API of all 21 liquidity-event filings. A run with its tool calls is exported in `evidence/ledger/DKT-2026-000051.json` (`investigator_runs`).

@@ -13,7 +13,7 @@ Written for the CoinGecko team and for anyone reading the repo. Source: the spik
 - **`pools/multi` is one call for many pools**: 38 of 38 pools came back in a single call in the spike (the live worker later
   fetched its 50-pool universe the same way), and the burst measurement put it at about 1 credit per call whether 1 or 38
   addresses were requested.
-- **`liquidity_events` rows are complete**: 8 of the 12 fields were set on all 44 rows counted, and all 12 on the 15 rows saved raw, newest first, with a stable
+- **`liquidity_events` rows are complete**: every field was set on all 44 rows counted (`docs/SPIKE.md`), and all 12 on the 15 rows saved raw, newest first, with a stable
   cursor (page 2 had 0 overlap with page 1; a re-fetch returned the same ids in the same order). `block_timestamp` equalled
   the RPC `blockTime` to the second and `block_number` equalled the RPC slot on 5 of 5 events re-read from Solana.
 - **Amounts reconcile to the chain**: for 5 of 5 PumpSwap removals, both `base_token_amount` and `quote_token_amount`
@@ -31,7 +31,7 @@ Written for the CoinGecko team and for anyone reading the repo. Source: the spik
 | `pools/multi` is cached at the edge (`max-age=30, s-maxage=10`); an identical call 2 s later was a Cloudflare HIT | spike (e) | Our 60 s snapshots always miss that cache; we note the cache window next to each snapshot. |
 | `/key` is billed (≈1.08 credits) and the key was shared, so single-call credit deltas were noise (≈1.0–1.4 credits/s of background) | spike (b) | Measured by a 20-call burst between two `/key` reads, background subtracted. If the response does not already carry the credits spent, a header would remove the guessing. |
 | An untracked-DEX 400 is **not billed** (−0.11 credits, i.e. within noise) | spike (b) | Counted as 0. |
-| **`wallets/{addr}/trades` answered HTTP 400 on 9 of 9 live calls**: `Invalid range: to/from cannot be in the future.` | stored bodies in the `calls` table | **Our bug**, not the API's: the request window ended past now. Found by reading the stored 400 bodies after the run; `followUpWindow()` now clamps `to` to the current minute (`test/review-r03.test.ts`). It cost us the wallet-trade evidence for all 6 Investigator runs that requested wallet trades (the 15 earlier runs predate the tool). |
+| **`wallets/{addr}/trades` answered HTTP 400 on 9 of 10 live calls (the 10th, made after our fix, returned 200 with no rows)**: `Invalid range: to/from cannot be in the future.` | stored bodies in the `calls` table | **Our bug**, not the API's: the request window ended past now. Found by reading the stored 400 bodies after the run; `followUpWindow()` now clamps `to` to the current minute (`test/review-r03.test.ts`). It cost us the wallet-trade evidence for all 6 Investigator runs that requested wallet trades (the 15 earlier runs predate the tool). |
 
 ## Not CoinGecko, but it cost time
 

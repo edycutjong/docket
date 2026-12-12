@@ -1,23 +1,31 @@
 {
-  "measured_at": "2026-12-12T09:32:35.565Z",
+  "measured_at": "2026-12-12T13:32:40.073Z",
   "anchors_by_status": {
-    "confirmed": 9
+    "confirmed": 11
   },
-  "confirmed": 9,
+  "confirmed": 11,
   "newest_confirmed": {
-    "hour_utc": "2026-12-12T08",
-    "memo_sig": "5HKJ9JyJcoXzaaMF3kRQhcWpr9n5V5U1e65Ct1EQY8H8fFVDuM7cYENRXzyFoKjgEEYV9z53am7Lt7Ajb4828QVj",
-    "slot": 480547183
+    "hour_utc": "2026-12-12T12",
+    "memo_sig": "3vaDtLiJWQhbjx47XvHkaqP4n62wpFMcMHuBKRSwVW5nZyXHP22viFhWErchN3F9RhyLAL9phXFWjBoPN3of9qXP",
+    "slot": 480614339
   },
-  "filings_total": 98,
-  "unanchored_filings": 1,
-  "oldest_unanchored": {
-    "no": "DKT-2026-000098",
-    "filed_at": "2026-12-12T09:07:20.159Z",
-    "age_min": 25
-  },
+  "filings_total": 99,
+  "unanchored_filings": 0,
+  "oldest_unanchored": null,
   "note": "filings of the hour still open are unanchored by design (anchors only at the next hour boundary); a growing age beyond ~1 h would mean the Anchorer is failing",
   "chain": [
+    {
+      "hour_utc": "2026-12-12T12",
+      "memo_sig": "3vaDtLiJWQhbjx47XvHkaqP4n62wpFMcMHuBKRSwVW5nZyXHP22viFhWErchN3F9RhyLAL9phXFWjBoPN3of9qXP",
+      "slot": 480614339,
+      "onchain_memo_equals_ledger": true
+    },
+    {
+      "hour_utc": "2026-12-12T09",
+      "memo_sig": "3X7sAUYL9RUYa8XKBDYaegFbmZYNzakd7Q8oZ4pTD8pDeCiHVShwxgMBEGhaftWVjUDp9fzCXpSGCBtcAt9XTjJV",
+      "slot": 480596860,
+      "onchain_memo_equals_ledger": true
+    },
     {
       "hour_utc": "2026-12-12T08",
       "memo_sig": "5HKJ9JyJcoXzaaMF3kRQhcWpr9n5V5U1e65Ct1EQY8H8fFVDuM7cYENRXzyFoKjgEEYV9z53am7Lt7Ajb4828QVj",
@@ -40,18 +48,6 @@
       "hour_utc": "2026-12-12T04",
       "memo_sig": "3CYuGwhsbi7pj5zziCvidqs6csJ96CJZ4Dmf6EJL5msFtYj9vFARGaE4xZwv6u2mHmJaBzw1dMXPiTnu12UHgmCc",
       "slot": 480479863,
-      "onchain_memo_equals_ledger": true
-    },
-    {
-      "hour_utc": "2026-12-12T03",
-      "memo_sig": "3SW7gRCmY54LVBGgPD6SqVcK9UyubxQDefYRu83mqZi4eNh6uQ8FDVvaQnmf2eaQLpQNXZWuhWrPDLTqm92t8LeS",
-      "slot": 480462924,
-      "onchain_memo_equals_ledger": true
-    },
-    {
-      "hour_utc": "2026-12-12T01",
-      "memo_sig": "UuHoBmNLhACcxEiYNMQyArYYi4VreKm5HqCDrksVcKG88ajM2PDW6HmMA9aS2jHsxnvDpk8LBZ64NqnWZuZibHz",
-      "slot": 480454702,
       "onchain_memo_equals_ledger": true
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-12T09:32:33.837Z",
+  "measured_at": "2026-12-12T13:32:33.107Z",
   "definition": "seconds from the transaction block time (CoinGecko block_timestamp) to filed_at, per LIQ-1 filing; live = late_by_s is 0",
   "live": {
     "n": 11,
@@ -10,16 +10,16 @@
     "within_300s": 11
   },
   "late": {
-    "n": 10,
+    "n": 11,
     "note": "filed after a worker gap or for a pool that joined the universe after the event; each carries late_by_s on its filing"
   },
   "chain_levels": {
     "match": 14,
     "unavailable": 2,
-    "amounts_match": 5
+    "amounts_match": 6
   },
   "by_drafter": {
-    "model": 20,
+    "model": 21,
     "template": 1
   },
   "filings": [
@@ -209,6 +209,15 @@
       "filed_at": "2026-12-12T09:07:20.159Z",
       "latency_s": 589,
       "late_by_s": 289,
+      "drafter": "claude-haiku-5-5",
+      "chain": "amounts_match"
+    },
+    {
+      "no": "DKT-2026-000099",
+      "event_time": "2026-12-12T11:04:17.000Z",
+      "filed_at": "2026-12-12T12:00:00.811Z",
+      "latency_s": 3344,
+      "late_by_s": 3044,
       "drafter": "claude-haiku-5-5",
       "chain": "amounts_match"
     }
