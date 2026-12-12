@@ -19,7 +19,7 @@ svg{width:100%;min-width:1120px;max-width:1120px;display:block;margin:0 auto}
 <div class="diagram-container">
 <svg viewBox="0 0 1120 1236" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
 <title id="architecture-title">Docket architecture, as built</title>
-<desc id="architecture-desc">Docket's worker reads CoinGecko, lets two Claude models propose a label and a slot-only draft, files only what its deterministic Clerk can bind to stored calls, and writes each hour's Merkle root to Solana mainnet; below, one real filing, DKT-2026-000088, is recomputed step by step from stored bytes to the on-chain memo.</desc>
+<desc id="architecture-desc">Docket's worker reads CoinGecko, lets two Claude models propose a label and a slot-only draft, files only what its deterministic Clerk can bind to stored calls, and writes the Merkle root of every finished hour that has filings to Solana mainnet; below, one real filing, DKT-2026-000088, is recomputed step by step from stored bytes to the on-chain memo.</desc>
 <defs>
 <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6A6455"/></marker>
 <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1D3E91"/></marker>
@@ -29,7 +29,7 @@ svg{width:100%;min-width:1120px;max-width:1120px;display:block;margin:0 auto}
 <text x="32" y="48" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#6A6455" font-weight="600" letter-spacing="0.16em">DOCKET · ARCHITECTURE AS BUILT · 2026-12-12</text>
 <text x="1088" y="48" data-m="legend" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#1C1A16" font-weight="600" text-anchor="end">Data by CoinGecko API</text>
 <text x="32" y="94" data-m="title" font-family="'Old Standard TT', Georgia, serif" font-size="40" fill="#1C1A16">The model writes. The Clerk decides. Solana remembers.</text>
-<text x="32" y="126" data-m="title" font-family="'Old Standard TT', Georgia, serif" font-size="17" fill="#6A6455" font-style="italic">Each box names the file and function in build/ that does the work. Models only propose; deterministic code decides what is filed.</text>
+<text x="32" y="126" data-m="title" font-family="'Old Standard TT', Georgia, serif" font-size="17" fill="#6A6455" font-style="italic">Each box cites the code in build/ that does the work. Models only propose; deterministic code decides what is filed.</text>
 <rect x="16" y="288" width="1088" height="380" rx="8" fill="rgba(28,26,22,0.02)" stroke="rgba(28,26,22,0.16)" stroke-width="0.8" data-zone="docket"/>
 <rect x="576.0" y="282" width="374.7" height="12" fill="#F3EEDF"/>
 <text x="584" y="292" id="zone-label" data-m="zone" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#726A59" font-weight="600" letter-spacing="0.14em">DOCKET — ONE HOST · THE WORKER IS THE ONLY WRITER</text>
@@ -41,7 +41,8 @@ svg{width:100%;min-width:1120px;max-width:1120px;display:block;margin:0 auto}
 <path id="a-clerk-ledger" data-from="clerk" data-to="ledger" d="M808,372 H896" fill="none" stroke="#6A6455" stroke-width="1.3" marker-end="url(#arrow)"/>
 <path id="a-clerk-drafter" data-from="clerk" data-to="drafter" d="M648,456 V536" fill="none" stroke="#6A6455" stroke-width="1.3" marker-end="url(#arrow)"/>
 <path id="a-drafter-clerk" data-from="drafter" data-to="clerk" d="M728,536 V456" fill="none" stroke="#6A6455" stroke-width="1.3" marker-end="url(#arrow)"/>
-<path id="a-ledger-anchorer" data-from="ledger" data-to="anchorer" d="M1040,498 V536" fill="none" stroke="#6A6455" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path id="a-ledger-anchorer" data-from="ledger" data-to="anchorer" d="M1064,498 V536" fill="none" stroke="#6A6455" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path id="a-anchorer-ledger" data-from="anchorer" data-to="ledger" d="M920,536 V498" fill="none" stroke="#6A6455" stroke-width="1.3" marker-end="url(#arrow)"/>
 <path id="a-anchorer-sol" data-from="anchorer" data-to="sol" d="M968,648 V712" fill="none" stroke="#6A6455" stroke-width="1.3" marker-end="url(#arrow)"/>
 <path id="a-sol-clerk" data-from="sol" data-to="clerk" d="M856,712 V420 Q856,412 848,412 H808" fill="none" stroke="#6A6455" stroke-width="1.3" marker-end="url(#arrow)"/>
 <path id="b-1" d="M188,1000 H212" fill="none" stroke="#6A6455" stroke-width="1.3" marker-end="url(#arrow)"/>
@@ -57,7 +58,7 @@ svg{width:100%;min-width:1120px;max-width:1120px;display:block;margin:0 auto}
 <text x="46" y="184" data-m="in:cg" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#1C1A16" font-weight="600">CoinGecko On-Chain API</text>
 <text x="46" y="204" data-m="in:cg" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11" fill="#6A6455">src/lib/cg.ts  Cg.call() — the one choke point, official SDK</text>
 <text x="46" y="219" data-m="in:cg" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11" fill="#6A6455">every response kept raw: gz + SHA-256 in calls</text>
-<text x="46" y="234" data-m="in:cg" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11" fill="#6A6455">Docket's own cap: 23,000 credits/day (21,000 worker + 2,000 web)</text>
+<text x="46" y="234" data-m="in:cg" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11" fill="#6A6455">Docket's own cap: 23,000 credits/day; 2,000 reserved for visitors</text>
 </g>
 <g id="n-differ" data-node="differ">
 <rect x="32" y="328" width="176" height="112" rx="6" fill="#F3EEDF"/>
@@ -152,34 +153,36 @@ svg{width:100%;min-width:1120px;max-width:1120px;display:block;margin:0 auto}
 <text x="743" y="323.5" font-family="'Old Standard TT', Georgia, serif" font-size="16" fill="#1D3E91" font-weight="700" letter-spacing="0.22em" text-anchor="middle">FILED</text>
 </g>
 <g data-callout="strike">
-<text x="40" y="550" font-family="'Old Standard TT', Georgia, serif" font-size="16.5" font-style="italic" fill="#1C1A16" data-m="callout">The Clerk struck two drafts before it filed DKT-2026-000088:</text>
-<text x="40" y="578" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11.5" fill="#6A6455" id="spec-1" data-m="callout">…a liquidity <tspan id="strike-1" fill="#A4251B">change</tspan> with a value of {{fact:volume}}</text>
-<rect x="400.9" y="566.5" width="115.4" height="15" rx="2" fill="none" stroke="#A4251B" stroke-opacity="0.6" stroke-width="0.8"/>
-<text x="405.9" y="578" id="spec-1-r" data-m="callout" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#A4251B" font-weight="600" letter-spacing="0.12em">CLAIM_MISMATCH</text>
-<text x="40" y="602" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11.5" fill="#6A6455" id="spec-2" data-m="callout">…at the <tspan id="strike-2" fill="#A4251B">first</tspan> snapshot after it</text>
-<rect x="262.9" y="590.5" width="101.1" height="15" rx="2" fill="none" stroke="#A4251B" stroke-opacity="0.6" stroke-width="0.8"/>
-<text x="267.9" y="602" id="spec-2-r" data-m="callout" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#A4251B" font-weight="600" letter-spacing="0.12em">NUMBER_WORD</text>
-<text x="40" y="630" font-family="'Old Standard TT', Georgia, serif" font-size="16.5" font-style="italic" fill="#1C1A16" data-m="callout">The third draft passed the gate and was filed, 35 s after the block.</text>
-<line x1="128.7" y1="574.3" x2="172.1" y2="574.3" stroke="#A4251B" stroke-width="1.4"/>
-<line x1="94.2" y1="598.3" x2="130.7" y2="598.3" stroke="#A4251B" stroke-width="1.4"/>
-<path d="M526,590 H560" fill="none" stroke="#726A59" stroke-width="1" stroke-dasharray="2 3"/><circle cx="526" cy="590" r="2" fill="#726A59"/>
+<text x="40" y="552" font-family="'Old Standard TT', Georgia, serif" font-size="17.5" font-style="italic" fill="#1C1A16" data-m="callout">The Clerk struck two drafts before it filed DKT-2026-000088:</text>
+<text x="40" y="580" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="12.5" fill="#1C1A16" id="spec-1" data-m="callout">…a liquidity <tspan id="strike-1" fill="#A4251B">change</tspan> with a value of {{fact:volume}}</text>
+<rect x="431.5" y="568" width="121.0" height="16" rx="2" fill="none" stroke="#A4251B" stroke-opacity="0.6" stroke-width="0.8"/>
+<text x="436.5" y="580" id="spec-1-r" data-m="callout" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#A4251B" font-weight="600" letter-spacing="0.12em">CLAIM_MISMATCH</text>
+<text x="40" y="604" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="12.5" fill="#1C1A16" id="spec-2" data-m="callout">…at the <tspan id="strike-2" fill="#A4251B">first</tspan> snapshot after it</text>
+<rect x="281.5" y="592" width="105.9" height="16" rx="2" fill="none" stroke="#A4251B" stroke-opacity="0.6" stroke-width="0.8"/>
+<text x="286.5" y="604" id="spec-2-r" data-m="callout" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#A4251B" font-weight="600" letter-spacing="0.12em">NUMBER_WORD</text>
+<text x="40" y="632" font-family="'Old Standard TT', Georgia, serif" font-size="17.5" font-style="italic" fill="#1C1A16" data-m="callout">The third draft passed the gate and was filed, 35 s after the block.</text>
+<line x1="136.5" y1="575.8" x2="183.5" y2="575.8" stroke="#A4251B" stroke-width="1.4"/>
+<line x1="99.0" y1="599.8" x2="138.5" y2="599.8" stroke="#A4251B" stroke-width="1.4"/>
+<path d="M399,600 H560" fill="none" stroke="#726A59" stroke-width="1.2" stroke-dasharray="2 3"/><circle cx="399" cy="600" r="2.2" fill="#726A59"/>
 </g>
-<text x="40" y="744" font-family="'Old Standard TT', Georgia, serif" font-size="16.5" font-style="italic" fill="#1C1A16" data-m="callout">The web side, <tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-style="normal" font-size="13" fill="#1C1A16">server.ts</tspan>, opens the ledger read-only with</text>
-<text x="40" y="767" font-family="'Old Standard TT', Georgia, serif" font-size="16.5" font-style="italic" fill="#1C1A16" data-m="callout"><tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-style="normal" font-size="13" fill="#1C1A16">openRo()</tspan> and serves the pages, the JSON API and the check below;</text>
-<text x="40" y="790" font-family="'Old Standard TT', Georgia, serif" font-size="16.5" font-style="italic" fill="#1C1A16" data-m="callout">requests that write (admit, wallet) go to the worker over a socket.</text>
-<rect x="127.0" y="265.0" width="83.4" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-cg-differ"/><text x="132" y="278" id="lbl-a-cg-differ" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em">EVERY 60 S</text>
+<text x="40" y="730" font-family="'Old Standard TT', Georgia, serif" font-size="16.5" font-style="italic" fill="#1C1A16" data-m="callout">Only the worker writes. The web side, <tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-style="normal" font-size="13" fill="#1C1A16">server.ts</tspan>, opens</text>
+<text x="40" y="753" font-family="'Old Standard TT', Georgia, serif" font-size="16.5" font-style="italic" fill="#1C1A16" data-m="callout">the ledger read-only with <tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-style="normal" font-size="13" fill="#1C1A16">openRo()</tspan> and serves the pages,</text>
+<text x="40" y="776" font-family="'Old Standard TT', Georgia, serif" font-size="16.5" font-style="italic" fill="#1C1A16" data-m="callout">the JSON API and the check below; requests that write</text>
+<text x="40" y="799" font-family="'Old Standard TT', Georgia, serif" font-size="16.5" font-style="italic" fill="#1C1A16" data-m="callout">(admit, wallet) go to the worker over a socket.</text>
+<rect x="127.0" y="265.0" width="119.0" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-cg-differ"/><text x="132" y="278" id="lbl-a-cg-differ" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em">60 S SNAPSHOTS</text>
 <rect x="407.0" y="265.0" width="103.8" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-cg-inv"/><text x="412" y="278" id="lbl-a-cg-inv" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em">TOOL RESULTS</text>
 <rect x="211.9" y="348.0" width="88.1" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-differ-inv"/><text x="256" y="361" id="lbl-a-differ-inv" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em" text-anchor="middle">LIQ-1 EVENT</text>
 <rect x="506.5" y="348.0" width="51.1" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-inv-clerk"/><text x="532" y="361" id="lbl-a-inv-clerk" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em" text-anchor="middle">LABEL</text>
 <rect x="296.6" y="474.0" width="58.9" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-open0"/><text x="326" y="487" id="lbl-a-open0" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em" text-anchor="middle">OPEN-0</text>
 <rect x="820.6" y="348.0" width="62.7" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-clerk-ledger"/><text x="852" y="361" id="lbl-a-clerk-ledger" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em" text-anchor="middle">APPEND</text>
-<rect x="537.5" y="491.0" width="103.5" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-clerk-drafter"/><text x="636" y="504" id="lbl-a-clerk-drafter" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em" text-anchor="end">FACT IDS ONLY</text>
+<rect x="560.1" y="491.0" width="80.9" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-clerk-drafter"/><text x="636" y="504" id="lbl-a-clerk-drafter" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em" text-anchor="end">NO VALUES</text>
 <rect x="735.0" y="491.0" width="113.0" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-drafter-clerk"/><text x="740" y="504" id="lbl-a-drafter-clerk" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em">SLOT TEMPLATE</text>
-<rect x="920.6" y="508.0" width="112.4" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-ledger-anchorer"/><text x="1028" y="521" id="lbl-a-ledger-anchorer" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em" text-anchor="end">HOUR'S HASHES</text>
+<rect x="944.6" y="508.0" width="112.4" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-ledger-anchorer"/><text x="1052" y="521" id="lbl-a-ledger-anchorer" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em" text-anchor="end">HOUR'S HASHES</text>
+
 <rect x="975.0" y="681.0" width="108.2" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-anchorer-sol"/><text x="980" y="694" id="lbl-a-anchorer-sol" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em">ROOT AS MEMO</text>
-<rect x="722.4" y="681.0" width="126.6" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-sol-clerk"/><text x="844" y="694" id="lbl-a-sol-clerk" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em" text-anchor="end">GETTRANSACTION</text>
+<rect x="755.0" y="681.0" width="94.0" height="18.0" rx="2" fill="#F3EEDF" data-mask="a-sol-clerk"/><text x="844" y="694" id="lbl-a-sol-clerk" data-m="lbl" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6A6455" font-weight="600" letter-spacing="0.08em" text-anchor="end">CHAIN FACTS</text>
 <line x1="32" y1="836" x2="1088" y2="836" stroke="#CFC6AE" stroke-width="1"/>
-<text x="32" y="870" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#6A6455" font-weight="600" letter-spacing="0.16em">READ SIDE — ANYONE, NO KEY</text>
+<text x="32" y="870" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#6A6455" font-weight="600" letter-spacing="0.16em">READ SIDE — NO KEY NEEDED</text>
 <text x="32" y="904" data-m="title" font-family="'Old Standard TT', Georgia, serif" font-size="24" fill="#1C1A16">Anyone checks. DKT-2026-000088, recomputed from stored bytes to the Solana memo.</text>
 <g data-node="step1">
 <rect x="32" y="932" width="156" height="136" rx="6" fill="#F3EEDF"/>
@@ -245,8 +248,8 @@ svg{width:100%;min-width:1120px;max-width:1120px;display:block;margin:0 auto}
 <text x="944" y="1052" data-m="in:step6" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11" fill="#6A6455">byte for byte</text>
 </g>
 <path d="M32,1082 V1090 H1088 V1082" fill="none" stroke="#726A59" stroke-width="1"/>
-<text x="32" y="1116" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#6A6455" data-m="caption">Steps 2–7 recompute with the same <tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11.5" fill="#1C1A16">web/public/verify-lib.js</tspan> functions, in your browser at <tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11.5" fill="#1C1A16">/verify/DKT-2026-000088</tspan> and in a terminal:</text>
-<text x="32" y="1139" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#6A6455" data-m="caption"><tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11.5" fill="#1C1A16">scripts/verify_filing.ts check --chain</tspan> needs no Docket server; it reads the memo from a public Solana RPC.</text>
+<text x="32" y="1116" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#6A6455" data-m="caption">Steps 2–7 recompute with the same <tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11.5" fill="#1C1A16">web/public/verify-lib.js</tspan> functions on the <tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11.5" fill="#1C1A16">/verify/DKT-2026-000088</tspan> page of a running server,</text>
+<text x="32" y="1139" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#6A6455" data-m="caption">and in a terminal with no server: <tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11.5" fill="#1C1A16">scripts/verify_filing.ts check --chain</tspan> reads the committed bundle, and the memo from a public Solana RPC.</text>
 <text x="32" y="1162" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#6A6455" data-m="caption">Memo on chain, slot 480,479,863: <tspan font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="11.5" fill="#1C1A16">docket:v1|root|2026-12-12T04|seq=88-93|n=6|9e6bcc557562d8acb168bd80df2c7b8efb956d803de9fa2720d9cc0792ebb244</tspan></text>
 <line x1="32" y1="1186" x2="1088" y2="1186" stroke="rgba(28,26,22,0.12)" stroke-width="0.8"/>
 <text x="32" y="1212" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#6A6455" font-weight="600" letter-spacing="0.16em">LEGEND</text>
