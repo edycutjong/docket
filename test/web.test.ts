@@ -178,6 +178,20 @@ describe('verification (the browser library, run in Node against the server bund
   });
 });
 
+describe('DEGRADED state (never a fake "live" light)', () => {
+  it('no worker heartbeat → red banner naming the last good filing; a fresh heartbeat clears it', async () => {
+    const before = await (await get('/')).text();
+    expect(before).toContain('banner--degraded');
+    expect(before).toContain('no worker heartbeat on record');
+    expect(before).toContain('Last good filing');
+    db.prepare(`INSERT INTO kv (k,v,at) VALUES ('heartbeat',?,?),('status',?,?)`).run(JSON.stringify({ at: new Date().toISOString() }), 'now', JSON.stringify({ state: 'ok', reason: '' }), 'now');
+    const after = await (await get('/')).text();
+    expect(after).not.toContain('banner--degraded');
+    db.prepare(`UPDATE kv SET v=? WHERE k='status'`).run(JSON.stringify({ state: 'degraded', reason: 'pools/multi 400' }));
+    expect(await (await get('/')).text()).toContain('pools/multi 400');
+  });
+});
+
 describe('raw-call page for a Solana RPC call (params is an array, path is host#method)', () => {
   it('renders instead of 500', async () => {
     const id = 'c_01RPCRPCRPCRPCRPCRPCRPCRPC';
