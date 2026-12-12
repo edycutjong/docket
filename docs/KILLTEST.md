@@ -31,8 +31,7 @@ $53,276 (01:21:53 UTC). The recorder made 308 trigger checks, 647 rechecks, 1,20
 
 **What failed:** the event rate, not the latency or the budget. The 50-pool universe (amended once, before H2, to the 3 DEXes
 where CoinGecko indexes `liquidity_events`) produced about one $1,000+ event every two hours. The look-back recorded
-before the window (6 events in the prior 6 h) had already flagged this. No threshold was tuned and the run was not repeated.
-The widen-once retry (reserve 10K–5M, floor $500) needed a human yes before the deadline, and none was given.
+before the window (6 events in the prior 6 h) had already flagged this. No threshold was tuned. (Run 1 verdict, as written at the time: the retry then needed a human yes and none had been given yet; the human gave it afterwards, see the update at the top.)
 
 **Filed half (context only, not part of the verdict):** the product worker running beside the recorder (its own ledger since
 2026-12-11 20:46:01 UTC) filed all three as LIQ-1: CARDCUDDLE 45 s, TENEO 72 s and TOWN 61 s after the block time. Its own trigger path saw CARDCUDDLE

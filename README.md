@@ -2,9 +2,9 @@
   <img src="docs/assets/icon.svg" alt="Docket icon" width="144">
   <h1>Docket ⚖️</h1>
   <p><em>Every cited figure filed with its call. Anchored on Solana.</em></p>
-  <img src="docs/assets/readme-hero-animated.svg" alt="One filing: $196,193 removed from the Optimus pool, stamped 35 seconds after it happened (median 61 s over live filings); every cited figure tied to its call." width="100%">
+  <img src="docs/assets/readme-hero-animated.svg" alt="One filing: $196,193 removed from the Optimus pool, stamped 35 seconds after it happened (median 61 s over the 11 filings made within 5 minutes; 298 s across all 22); every cited figure tied to its call." width="100%">
 
-  <p>Docket watches long-tail Solana pools. When liquidity is pulled it files a numbered report; every dollar figure, date and address taken from CoinGecko links to the stored API response behind it, and the Merkle root of each hour that has filings is written to Solana mainnet. A model draft with a number we cannot trace is rejected and shown publicly. Verify a real filing, no keys or wallet:<br/>
+  <p>Docket watches long-tail Solana pools. When liquidity is pulled it files a numbered report; every dollar figure and date taken from CoinGecko links to the stored API response behind it, and the Merkle root of each hour that has filings is written to Solana mainnet. A model draft with a number we cannot trace is rejected and shown publicly. Verify a real filing, no keys or wallet:<br/>
   <code>npm ci &amp;&amp; npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain</code></p>
 
   <br/>
@@ -70,7 +70,7 @@ and the filing's portable proof bundle is [`evidence/verify/DKT-2026-000088.bund
 sealed into the filing hash, and the Solana memo proves the record existed by 05:00:41 UTC. "Live median 61 s" on the images is the
 median over filings made within 300 s of block time as captured (n = 10 at 07:17 UTC,
 [`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json)); the final bench has n = 11, p50 61 s, max 130 s
-([`evidence/bench/latency.json`](evidence/bench/latency.json)). The other 10 of the 21 event filings were late and are counted
+([`evidence/bench/latency.json`](evidence/bench/latency.json)). The other 11 of the 22 event filings were late and are counted
 separately under [Engineering Rigor](#-engineering-rigor).
 
 ## 💡 The Problem & Solution
@@ -85,9 +85,11 @@ from. An LLM asked to write that report will happily write a plausible number.
 
 Docket is an autonomous clerk for long-tail Solana tokens. It watches 50 PumpSwap pools, plus any pool a visitor admits (so far 4 tokens admitted, 3 still watched; no outside user has signed in);
 CoinGecko tracks liquidity events on PumpSwap and two Meteora pool types. When liquidity moves it files a numbered report (`DKT-2026-000092`). **Every
-dollar figure, date and address that comes from CoinGecko or from the chain carries a pointer into the stored API response it was
-read from. The values Docket computes itself (clock times, shares and differences derived from cited figures, and counts,
-including counts of CoinGecko rows) are typed as such and sealed by the filing hash. A draft containing a number the Clerk
+dollar figure and date that comes from CoinGecko or from the chain, and every transaction, sender and slot, carries a pointer into
+the stored API response it was read from. Pool and token addresses shown as short identifiers in opening statements, and the
+pre-registered $1,000 floor, are typed as identifiers or config. The values Docket computes itself (clock times, shares and
+differences derived from cited figures, and counts, including counts of CoinGecko rows) are typed as such. All of these are sealed
+by the filing hash. A draft containing a number the Clerk
 cannot trace to a stored call is struck and never filed.**
 
 The parts, in the order a liquidity event passes through them: the **Differ** spots reserve moves in 60-second pool
@@ -179,7 +181,7 @@ and recomputes every filed figure: **0 unbound numerals in 99 filings (2,172 fac
 
 ## 📊 Engineering Rigor
 
-All numbers below come from scripts in `scripts/` writing to `evidence/`, except the test count, which is `npm test` run by hand. Measured 2026-12-12
+Numbers below come from scripts in `scripts/`; most write to `evidence/`. The Filings, Withheld and all-filings latency rows are read from `scripts/docket_status.ts` console output (its `p50` prints the upper of the two middle values, 466 s; the 298 s median in the latency row is the mean of the two middle values, 130 s and 466 s). The test count is `npm test` run by hand. Measured 2026-12-12
 13:27 UTC (evals run 09:22 UTC); the ledger keeps growing, so re-run the scripts for current values.
 
 | Metric | Value | Source |
@@ -190,9 +192,9 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`, except
 | Agent evals | 11 / 11 | `evidence/evals/eval-agents.json` |
 | Anchors | 11 hourly roots + 1 heartbeat = 12 mainnet transactions; 99 of 99 filings sealed; newest 6 memos re-read and equal | `scripts/anchor_status.ts --chain`, `docs/PROOF.md` |
 | Block time → filing, live | 11 event filings within 300 s: **p50 61 s, max 130 s** | `evidence/bench/latency.json` |
-| Block time → filing, all | 22 event filings: median 298 s (the two middle values are 130 s and 466 s), p95 18,755 s. **11 of 22 were filed more than 300 s after block time** (a worker gap, a pool that joined the watch list after the event, or an event that reached the trigger path late) and are counted apart. The product does not claim a latency it did not measure | `scripts/docket_status.ts` |
+| Block time → filing, all | 22 event filings: median 298 s (the two middle values are 130 s and 466 s), p95 18,755 s. **11 of 22 were filed more than 300 s after block time** (worker restarts and gaps, and pools that joined the watch list after the event) and are counted apart. The product does not claim a latency it did not measure | `scripts/docket_status.ts` |
 | Withheld drafts (organic) | 30 (13 `CLAIM_MISMATCH`, 9 `DIGIT_IN_PROSE`, 7 `NUMBER_WORD`, 1 `OOV_WORD`), all public at `/withheld` | `scripts/docket_status.ts` |
-| Chain check levels on event filings | `match` 14 · `amounts_match` 5 · `unavailable` 2 | `evidence/bench/latency.json` |
+| Chain check levels on event filings | `match` 14 · `amounts_match` 6 · `unavailable` 2 | `evidence/bench/latency.json` |
 
 ### Attacks defeated
 
@@ -212,19 +214,19 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`, except
 ### Honest limits (10)
 
 1. **The pre-registered 6-hour kill test missed its bar on both runs.** Run 1: 3 events recorded in 6 h, 2 of them
-   detected within 5 minutes, 10 needed. The universe was then widened once (the retry and its $500 floor were committed before run 1; the exact band numbers were first committed after it, see the note at the top of that file). Run 2 (same bar): 10
+   detected within 5 minutes, 10 needed. The universe was then widened once (the retry and its $500 floor were committed before run 1's first event, the window had opened 3 minutes earlier; the exact band numbers were first committed after it, see the note at the top of that file). Run 2 (same bar): 10
    events recorded, **6 detected within 5 minutes, 10 needed**; credits fine. Both are published in
    [`docs/KILLTEST.md`](docs/KILLTEST.md) and neither is re-scored. The worker was stopped on the verdict and restarted at 18:58 WIB the same day; the bar was not changed and neither run is re-scored.
 2. **No public URL, no outside users.** The worker and web server ran on one machine; no outside user has signed or
    verified through them (`/my` prints "Outside wallets that signed “count me”: N"). Latency is claimed only where measured:
-   11 live filings, p50 61 s; 10 of 21 were late and are shown as late.
+   11 live filings, p50 61 s; 11 of 22 were late and are shown as late.
 3. **The amount check covers only swaps that move the pool's own token accounts**; routed transactions stay at
    signature + block time.
 4. **The Investigator's follow-up tools produced no usable result on the ledger.** 9 of the 10 wallet-trade calls got HTTP
    400 (our request window reached past now; fixed in code; the one call made after the fix returned HTTP 200 with no rows). Pool trades were never called and have no
    test. `DKT-2026-000088` did have an Investigator run (3 stored calls, label `unknown`) that its page and API did not
    show: the lookup compared `…:46Z` with `…:46.000Z` as strings. Fixed after the filings were captured, so the pinned
-   `evidence/ledger/DKT-2026-000088.json` still says `"investigator": null`. The string compare hid the run on the page and API of all 21 liquidity-event filings. A run with its tool calls is exported in `evidence/ledger/DKT-2026-000051.json` (`investigator_runs`).
+   `evidence/ledger/DKT-2026-000088.json` still says `"investigator": null`. The string compare hid the run on the page and API of the 21 liquidity-event filings made before the fix. A run with its tool calls is exported in `evidence/ledger/DKT-2026-000051.json` (`investigator_runs`).
 5. **Not every figure carries a pointer.** In `DKT-2026-000088`, 7 of 19 facts (detected and filed times, the derived
    share, latency, Investigator call count, form, event call id) point into no stored response; the hash seals them, nothing re-derives them.
 6. **Clock times are Docket's own clock**; the Solana memo proves only that the record existed by the anchor's block time.
