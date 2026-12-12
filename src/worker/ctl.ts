@@ -125,7 +125,7 @@ export async function admit(d: CtlDeps, mint: string, ip: string, opts: { via?: 
         status: 'preview', reason, title, pool, dex, figures: figs, source_call: r.id,
         reason_text: reason === 'major_pool'
           ? `Major pool — not on the record. Its reserve is above the $${d.cfg.paste_reserve_max_usd.toLocaleString('en-US')} admission cap for pasted tokens, so it is not admitted.`
-          : `Watch list full — not on the record. All ${d.cfg.user_slots} slots for admitted tokens are in use (idle ones free after 48 h).`,
+          : `Watch list full — not on the record. All ${d.cfg.user_slots} slots for admitted tokens are in use.`,
       },
     };
     previewCache.set(mint, { at: Date.now(), reply });
