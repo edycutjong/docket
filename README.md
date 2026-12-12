@@ -2,7 +2,7 @@
 
 > Every figure filed with its call. Anchored on Solana.
 
-<p align="center"><img src="docs/assets/readme-hero-animated.svg" alt="Docket — $196,193 removed from the Optimus pool — stamped 35 seconds after it happened, every figure tied to its call." width="100%"></p>
+<p align="center"><img src="docs/assets/readme-hero-animated.svg" alt="Docket — $196,193 removed from the Optimus pool — stamped 35 seconds after it happened, every cited figure tied to its call." width="100%"></p>
 
 Docket is an autonomous clerk for long-tail Solana tokens. It watches pools on PumpSwap and Meteora, and when
 liquidity moves it files a numbered report (`DKT-2026-000092`). **Every figure in a filing is bound to the stored
@@ -43,7 +43,7 @@ and the filing's offline proof bundle is [`evidence/verify/DKT-2026-000088.bundl
 
 <p align="center"><a href="docs/screenshots/verify-DKT-2026-000088.png"><img src="docs/screenshots/verify-DKT-2026-000088.png" alt="In-browser verification of DKT-2026-000088: five stored responses re-hashed, twelve cited values re-read, the filing hash and the hour's Merkle root recomputed, then matched byte for byte against the Solana memo; result: record integrity verified in this browser" width="100%"></a></p>
 
-**`/verify/DKT-2026-000088`**: every check is re-run in your browser, ending at the mainnet memo. Nothing on the page is asserted by the server.
+**`/verify/DKT-2026-000088`**: every check is re-run in your browser, ending at the mainnet memo. It proves the record is byte-identical to what was anchored; the two clock times and the derived share are sealed by the hash, not re-derived.
 
 <table>
 <tr>
@@ -52,14 +52,17 @@ and the filing's offline proof bundle is [`evidence/verify/DKT-2026-000088.bundl
 <td width="33%"><a href="docs/screenshots/withheld-DKT-2026-000088.png"><img src="docs/screenshots/withheld-DKT-2026-000088.png" alt="The two drafts the Clerk struck before DKT-2026-000088 was filed: 04:02:19 NUMBER_WORD (first) and 04:02:18 CLAIM_MISMATCH (change), with the reason for each and the digits masked" width="100%"></a></td>
 </tr>
 <tr>
-<td valign="top"><b><code>/f/DKT-2026-000088</code></b>: the filed text. Blue figures open the stored call they were read from; the two clock times and the one derived share (100.6 %, the event's value over the reserve before it; the pool was left at $0.005800) are labelled as such.</td>
+<td valign="top"><b><code>/f/DKT-2026-000088</code></b>: the filed text. Blue figures open the stored call they were read from; the two clock times and the one derived share (100.6 %, the event's value over the reserve before it; the pool was left at $0.005800) are labelled as such. Its chain check reached signature + block time; no amount-level check is recorded for this filing.</td>
 <td valign="top"><b><code>/c/c_01M9…695C</code></b>: the stored CoinGecko response behind the <code>$196,193</code>, with the value marked.</td>
 <td valign="top"><b><code>/withheld</code></b>: the 04:02:18 and 04:02:19 drafts (#113, #114) were the first two attempts at <code>DKT-2026-000088</code>; the third passed and was filed at 04:02:20 (<a href="evidence/ledger/DKT-2026-000088-withheld.json"><code>evidence/ledger/DKT-2026-000088-withheld.json</code></a>).</td>
 </tr>
 </table>
 
-`35 s` is this one filing's time from block (04:01:46) to stamp (04:02:20.843), rounded. Across the 7 live filings in
-[`evidence/bench/latency.json`](evidence/bench/latency.json) the median is 61 s and the maximum 73 s.
+`35 s` is this one filing's time from block (04:01:46) to stamp (04:02:20.843), rounded; the stamp time is Docket's own clock,
+sealed into the filing hash, and the Solana memo proves the record existed by 05:00:41 UTC. "Live median 61 s" on the images is
+over filings made within 300 s of block time: n = 7, max 73 s in [`evidence/bench/latency.json`](evidence/bench/latency.json)
+(05:02 UTC); n = 10, max 130 s at 07:17 UTC in [`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json).
+The other 9 of the first 16 event filings were late (filed after a worker gap, or for a pool that joined the watch list after the event) and are counted separately below.
 
 ## Run it for real
 

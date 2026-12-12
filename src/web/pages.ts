@@ -301,7 +301,7 @@ export function verifyPage(c: Ctx, no: string): string | null {
   const body = `<article class="sheet" aria-labelledby="v-h">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Ledger</a> · <a href="/f/${esc(no)}">${esc(no)}</a> · verify</nav>
   <header class="sheet__head"><div><p class="eyebrow">Verification, run in your browser</p><h1 id="v-h" class="title">Check <span class="no">${esc(no)}</span></h1></div></header>
-  <p class="lede">Nothing on this page is asserted by the server. The checks below run <strong>in your browser</strong> against the stored record and a public Solana RPC; each tick is a recomputation, and a mismatch names exactly which hash differs.</p>
+  <p class="lede">No tick on this page is taken on the server’s word. The checks below run <strong>in your browser</strong> against the stored record and a public Solana RPC; each tick is a recomputation, and a mismatch names exactly which hash differs.</p>
   <ol id="vsteps" class="vsteps" data-no="${esc(no)}">${steps.map(([k, t], i) => `<li id="vs-${k}" class="vstep vstep--wait"><span class="vstep__n">${i + 1}</span><span class="vstep__t">${esc(t)}<span class="vstep__d"></span></span></li>`).join('')}</ol>
   <div id="vresult" class="vresult" role="status" aria-live="polite"></div>
   <div id="vdiff" class="vdiff" hidden></div>
