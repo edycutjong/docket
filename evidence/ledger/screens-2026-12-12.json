@@ -1,5 +1,5 @@
 {
- "captured_at": "2026-12-12T06:55:19.378Z",
+ "captured_at": "2026-12-12T07:02:50.748Z",
  "base": "http://localhost:3103",
  "note": "API state at the moment the README screenshots were captured (assets/tools/screens.cjs)",
  "shots": [
@@ -9,10 +9,10 @@
   "/withheld"
  ],
  "ledger": {
-  "now": "2026-12-12T06:55:19.396Z",
+  "now": "2026-12-12T07:02:50.765Z",
   "epoch": "2026-12-11T20:46:01.639Z",
   "first_anchor_at": "2026-12-12T03:30:52.000Z",
-  "running_hours": 3.40761,
+  "running_hours": 3.532990277777778,
   "running_basis": "first anchor",
   "filings": 96,
   "event_filings": 19,
@@ -41,12 +41,12 @@
    "filed_at": "2026-12-12T06:01:05.416Z",
    "form": "LIQ-1"
   },
-  "anchors_confirmed": 7,
-  "anchors_total": 7,
-  "filings_anchored": 95,
+  "anchors_confirmed": 8,
+  "anchors_total": 8,
+  "filings_anchored": 96,
   "heartbeat": {
-   "at": "2026-12-12T06:54:54.621Z",
-   "age_s": 25,
+   "at": "2026-12-12T07:02:35.215Z",
+   "age_s": 16,
    "state": "ok",
    "reason": ""
   },
@@ -81,7 +81,7 @@
    "unbound": 0,
    "filings": 96,
    "problems": 0,
-   "at": "2026-12-12T06:54:47.026Z",
+   "at": "2026-12-12T07:02:08.245Z",
    "scope": "every filing re-rendered, every fact re-read from its stored body (sha256 checked), every hash recomputed"
   },
   "attribution": {

@@ -41,12 +41,22 @@ All four pictures are of the same real filing, `DKT-2026-000088`, captured from 
 The API state at capture time is pinned in [`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json),
 and the filing's offline proof bundle is [`evidence/verify/DKT-2026-000088.bundle.json`](evidence/verify/DKT-2026-000088.bundle.json).
 
-| | |
-|---|---|
-| <img src="docs/screenshots/filing-DKT-2026-000088.png" alt="Filing page DKT-2026-000088: Liquidity removed: $196,193 from the Optimus pool on pumpswap; blue figures open the stored call they were read from, the one derived share is marked derived; stamped FILED 04:02:20 UTC" width="100%"> | <img src="docs/screenshots/verify-DKT-2026-000088.png" alt="In-browser verification of DKT-2026-000088: five stored responses re-hashed, twelve cited values re-read, filing hash and the hour's Merkle root recomputed, matched byte for byte against the Solana memo" width="100%"> |
-| **`/f/DKT-2026-000088`** — the filed text. Blue figures open the stored call they were read from; the two clock times and the one derived share are labelled as such. | **`/verify/DKT-2026-000088`** — every check re-run in the browser, ending at the mainnet memo. |
-| <img src="docs/screenshots/call-c_01M9M6MJE143TYHYASDNDK695C.png" alt="Stored CoinGecko liquidity_events response c_01M9M6MJE143TYHYASDNDK695C cited by DKT-2026-000088, with the volume_in_usd value marked" width="100%"> | <img src="docs/screenshots/withheld-DKT-2026-000088.png" alt="The withheld register: 29 organic drafts struck against 95 accepted, then the two drafts struck at 04:02:19 (NUMBER_WORD, first) and 04:02:18 (CLAIM_MISMATCH, change) before DKT-2026-000088 was filed, with the reason for each and the digits masked" width="100%"> |
-| **`/c/c_01M9…695C`** — the stored CoinGecko response behind the `$196,193` in `DKT-2026-000088`, value marked. | **`/withheld`** — drafts struck before filing. The 04:02:18 and 04:02:19 cards (drafts #113 and #114) were the first two attempts at `DKT-2026-000088`; the third passed and was filed at 04:02:20 ([`evidence/ledger/DKT-2026-000088-withheld.json`](evidence/ledger/DKT-2026-000088-withheld.json)). |
+<p align="center"><a href="docs/screenshots/verify-DKT-2026-000088.png"><img src="docs/screenshots/verify-DKT-2026-000088.png" alt="In-browser verification of DKT-2026-000088: five stored responses re-hashed, twelve cited values re-read, the filing hash and the hour's Merkle root recomputed, then matched byte for byte against the Solana memo; result: record integrity verified in this browser" width="100%"></a></p>
+
+**`/verify/DKT-2026-000088`**: every check is re-run in your browser, ending at the mainnet memo. Nothing on the page is asserted by the server.
+
+<table>
+<tr>
+<td width="33%"><a href="docs/screenshots/filing-DKT-2026-000088.png"><img src="docs/screenshots/filing-DKT-2026-000088.png" alt="Filing page DKT-2026-000088: Liquidity removed: $196,193 from the Optimus pool on pumpswap; blue figures open the stored call they were read from, the one derived share is marked derived; chain check and the hour's anchor below; stamped FILED 04:02:20 UTC" width="100%"></a></td>
+<td width="33%"><a href="docs/screenshots/call-c_01M9M6MJE143TYHYASDNDK695C.png"><img src="docs/screenshots/call-c_01M9M6MJE143TYHYASDNDK695C.png" alt="Stored CoinGecko liquidity_events response c_01M9M6MJE143TYHYASDNDK695C cited by DKT-2026-000088, with the volume_in_usd value marked" width="100%"></a></td>
+<td width="33%"><a href="docs/screenshots/withheld-DKT-2026-000088.png"><img src="docs/screenshots/withheld-DKT-2026-000088.png" alt="The two drafts the Clerk struck before DKT-2026-000088 was filed: 04:02:19 NUMBER_WORD (first) and 04:02:18 CLAIM_MISMATCH (change), with the reason for each and the digits masked" width="100%"></a></td>
+</tr>
+<tr>
+<td valign="top"><b><code>/f/DKT-2026-000088</code></b>: the filed text. Blue figures open the stored call they were read from; the two clock times and the one derived share (100.6 %, the event's value over the reserve before it; the pool was left at $0.005800) are labelled as such.</td>
+<td valign="top"><b><code>/c/c_01M9…695C</code></b>: the stored CoinGecko response behind the <code>$196,193</code>, with the value marked.</td>
+<td valign="top"><b><code>/withheld</code></b>: the 04:02:18 and 04:02:19 drafts (#113, #114) were the first two attempts at <code>DKT-2026-000088</code>; the third passed and was filed at 04:02:20 (<a href="evidence/ledger/DKT-2026-000088-withheld.json"><code>evidence/ledger/DKT-2026-000088-withheld.json</code></a>).</td>
+</tr>
+</table>
 
 `35 s` is this one filing's time from block (04:01:46) to stamp (04:02:20.843), rounded. Across the 7 live filings in
 [`evidence/bench/latency.json`](evidence/bench/latency.json) the median is 61 s and the maximum 73 s.
