@@ -5,7 +5,7 @@
 //   ANCHOR_CLUSTER=devnet            — a throwaway devnet key in data/ (gitignored), devnet airdrop;
 //                                       output is LABELLED a devnet fixture and never shown as proof.
 import { Connection, LAMPORTS_PER_SOL } from '@solana/web3.js';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { loadKeypair, memoText, sendMemo } from '../src/lib/anchor.js';
 import { EMPTY_ROOT } from '../src/lib/merkle.js';
@@ -50,6 +50,6 @@ const solscan = cluster === 'localnet' ? '(local test validator — no explorer)
 const rec = { cluster, label: cluster === 'mainnet' ? 'mainnet' : `${cluster.toUpperCase()} FIXTURE — not the mainnet proof`, signer: payer.publicKey.toBase58(), memo: text, ...r, solscan, balance_before_sol: balanceBefore, memo_log_readback: logMemo ?? null, rpc, sent_at: new Date().toISOString() };
 writeFileSync(`evidence/anchor/${cluster}-heartbeat-${hourUtc}.json`, JSON.stringify(rec, null, 2));
 if (cluster === 'mainnet') {
-  appendFileSync('docs/PROOF.md', `| ${r.blockTime ?? rec.sent_at} | heartbeat anchor (n=0, slot ${r.slot}) | \`${text}\` | [${r.sig.slice(0, 16)}…](${solscan}) |\n`);
+  // docs/PROOF.md is rebuilt from the evidence (escaped memos, hourly roots included): `npx tsx scripts/proof_table.ts`
 }
 console.log(JSON.stringify(rec));
