@@ -197,7 +197,7 @@ export function filingPage(c: Ctx, no: string): string | null {
         const src = f.call_id
           ? `<a href="/c/${esc(f.call_id)}${f.pointer ? `?p=${encodeURIComponent(f.pointer)}` : ''}#hit"><code>${esc(shortId(f.call_id))}</code></a> <code class="ptr">${esc(f.pointer ?? '')}</code><br><span class="muted">${esc(factTip(f, v).split(' · ').slice(0, 2).join(' · '))}</span>`
           : f.type === 'derived'
-            ? `<span class="muted">derived by the Clerk: <code>${esc(f.expr ?? '')}</code>(${(f.inputs ?? []).map((i) => `<a href="#fig-${esc(i)}">${esc(i)}</a>`).join(', ')}) — recomputed on <a href="/verify/${esc(no)}">/verify</a></span>`
+            ? `<span class="muted">derived by the Clerk: <code>${esc(f.expr ?? '')}</code>(${(f.inputs ?? []).map((i) => `<a href="#fig-${esc(i)}">${esc(i)}</a>`).join(', ')}) — recomputed by the ledger audit (<code>scripts/audit_numerals.ts</code>); on <a href="/verify/${esc(no)}">/verify</a> it is sealed by the filing hash, not re-derived</span>`
             : `<span class="muted">${esc(factTip(f, v))}</span>`;
         return `<tr id="fig-${esc(f.id)}"><th scope="row">${esc(f.label ?? f.id)}</th><td class="num">${chipHtml(f, v)}</td><td class="src">${src}</td></tr>`;
       })
@@ -216,7 +216,7 @@ export function filingPage(c: Ctx, no: string): string | null {
   ${rest.map((b) => `<p class="prose prose--${b.kind}">${blockHtml(b, v)}</p>`).join('\n')}
   ${readingNote}
   <p class="actions"><a class="btn btn--ink" href="/verify/${esc(no)}">Verify this filing in your browser</a> <a class="btn" href="/api/v1/filings/${esc(no)}">JSON</a> <button class="btn" type="button" data-copy="${esc(`${no} — ${plainHead}`)}">Copy citation</button></p>
-  <p class="hint">Click any <a class="chip chip--demo" href="#figures"><span class="chip__v">blue figure</span><span class="chip__id">call</span></a> to open the stored response it was read from (CoinGecko, or a public Solana RPC for chain facts), with that exact value marked.</p>
+  <p class="hint">Click any <a class="chip chip--demo" href="#figures"><span class="chip__v">blue figure</span><span class="chip__id">call</span></a> to open the stored response it was read from (CoinGecko, or a public Solana RPC for chain facts), with that exact value marked. A figure tagged <i>derived</i> jumps to its formula below.</p>
 
   <section class="blk" aria-labelledby="chain-h"><h3 id="chain-h" class="sect">Chain check</h3>${level}</section>
   ${inv ? `<section class="blk" aria-labelledby="inv-h"><h3 id="inv-h" class="sect">Investigator note</h3>
