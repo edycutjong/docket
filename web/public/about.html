@@ -30,13 +30,22 @@
 @font-face{font-family:"Libre Franklin";font-weight:700;font-display:swap;src:url(/static/fonts/libre-franklin-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(/static/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(/static/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+/* metric-matched fallbacks (widths measured in Chromium against the web fonts) so the swap does not move a line break */
+@font-face{font-family:"LF Fallback";font-weight:400;src:local("Arial"),local("ArialMT");size-adjust:104.48%}
+@font-face{font-family:"LF Fallback";font-weight:400;font-style:italic;src:local("Arial Italic"),local("Arial-ItalicMT");size-adjust:104.48%}
+@font-face{font-family:"LF Fallback";font-weight:500;src:local("Arial"),local("ArialMT");size-adjust:105.59%}
+@font-face{font-family:"LF Fallback";font-weight:600 700;src:local("Arial Bold"),local("Arial-BoldMT");size-adjust:99.1%}
+@font-face{font-family:"OS Fallback";font-weight:400;src:local("Georgia");size-adjust:97.55%}
+@font-face{font-family:"OS Fallback";font-weight:400;font-style:italic;src:local("Georgia Italic"),local("Georgia-Italic");size-adjust:95.46%}
+@font-face{font-family:"OS Fallback";font-weight:700;src:local("Georgia Bold"),local("Georgia-Bold");size-adjust:97.55%}
+@font-face{font-family:"PM Fallback";font-weight:400 500;src:local("Menlo"),local("Menlo-Regular"),local("Consolas"),local("Courier New");size-adjust:99.67%}
 
 /* design.md §4, verbatim — the app and this page read the same values */
 :root{
   --bg:#F3EEDF;--ink:#1C1A16;--muted:#6A6455;--before:#726A59;--after:#1D3E91;--withheld:#A4251B;--rule:#CFC6AE;
-  --font-display:"Old Standard TT","Libre Caslon Text",Georgia,serif;
-  --font-body:"Libre Franklin","Helvetica Neue",Arial,sans-serif;
-  --font-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --font-display:"Old Standard TT","OS Fallback",Georgia,serif;
+  --font-body:"Libre Franklin","LF Fallback",Arial,sans-serif;
+  --font-data:"IBM Plex Mono","PM Fallback",Menlo,monospace;
   --sheet:color-mix(in srgb,#FFFDF6 70%,var(--bg));
   --sunk:#E9E2CE;
   --margin:clamp(28px,7vw,92px);
@@ -81,7 +90,7 @@ h1,h2,h3{font-family:var(--font-display);font-weight:400;margin:0}
 .hero__in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:clamp(28px,4vw,64px);align-items:start;padding:clamp(40px,7vw,88px) clamp(18px,4vw,40px) clamp(44px,6vw,76px) calc(var(--margin) + clamp(18px,3vw,34px));max-width:1300px;margin:0 auto}
 .gutter{position:absolute;left:0;top:clamp(40px,7vw,88px);width:calc(var(--margin) - 10px);text-align:right;font:500 11.5px/var(--pitch) var(--font-data);color:var(--muted);letter-spacing:.03em;z-index:1}
 .gutter b{display:block;color:var(--after);font-weight:500}
-.eyebrow{font:500 11.5px var(--font-data);letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+.eyebrow{font:500 11.5px/1.4 var(--font-data);letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
 .eyebrow i{font-style:normal;color:var(--ink)}
 h1{font-size:clamp(42px,5.1vw,78px);line-height:1.02;letter-spacing:-.012em;margin:0 0 24px}
 h1 .l{display:block;text-wrap:balance}
@@ -89,7 +98,7 @@ h1 em{font-style:italic;color:var(--withheld);position:relative;white-space:nowr
 h1 em .pen{position:absolute;left:-.04em;bottom:-.02em;width:calc(100% + .1em);height:.12em;overflow:visible}
 h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .sub{font-size:clamp(17px,1.45vw,19.5px);line-height:1.6;max-width:58ch;color:#2E2B25}
-.sub b{font-weight:600;color:var(--ink)}
+.sub b{font:400 1.12em/1 var(--font-display);color:var(--ink);letter-spacing:.005em}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 16px}
 .btn{display:inline-flex;align-items:center;gap:9px;font:600 15px var(--font-body);padding:13px 19px;border:1.5px solid var(--ink);color:var(--ink);background:transparent;text-decoration:none;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
 .btn:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--ink);background:var(--sunk)}
@@ -103,18 +112,18 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
 .cmd button{border:0;border-left:1px solid var(--rule);background:transparent;font:600 12px var(--font-body);padding:0 14px;cursor:pointer;color:var(--after)}
 .cmd button:hover{background:var(--sunk)}
 .strip{font:12.5px/1.7 var(--font-data);color:var(--muted);margin:0}
-.strip a{color:var(--muted)}
+.strip a{color:var(--muted);white-space:nowrap}
 
 /* the docket sheet in the hero: the strike, then the stamp */
 .sheet{position:relative;isolation:isolate;background:var(--sheet);border:1px solid var(--rule);box-shadow:0 1px 0 var(--rule),0 30px 60px -42px rgba(28,26,22,.55);padding:24px 28px 34px}
 .sheet::before{content:"";position:absolute;inset:0;z-index:-1;background:#E3E5EC;border:1px solid #C9CDDA;transform:translate(9px,11px) rotate(1.4deg);box-shadow:0 18px 40px -30px rgba(29,62,145,.45)}
 .sheet__h span:last-child{white-space:nowrap}
-.sheet__h{display:flex;justify-content:space-between;gap:12px;font:500 11.5px var(--font-data);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--ink);padding-bottom:9px;margin-bottom:6px}
+.sheet__h{display:flex;justify-content:space-between;gap:12px;font:500 11.5px/1.45 var(--font-data);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--ink);padding-bottom:9px;margin-bottom:6px}
 .entry{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;padding:13px 0;border-bottom:1px solid var(--rule)}
 .entry:last-child{border-bottom:0}
 .entry__t{font:500 12px/1.5 var(--font-data);color:var(--muted)}
 .entry__q{font-style:italic;color:var(--before);font-size:16px;line-height:1.55;margin:0}
-.entry__r{display:inline-block;margin-top:7px;font:500 11.5px var(--font-data);letter-spacing:.06em;color:var(--withheld)}
+.entry__r{display:inline-block;margin-top:7px;font:500 11.5px/1.45 var(--font-data);letter-spacing:.06em;color:var(--withheld)}
 .entry__g{margin:5px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
 .entry--filed .entry__q{font:400 22px/1.3 var(--font-display);font-style:normal;color:var(--ink)}
 .slot{font:500 .78em var(--font-data);font-style:normal;color:var(--before);border-bottom:1px dotted var(--before);white-space:nowrap}
@@ -137,7 +146,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
 .hero__l>*:nth-child(2){animation-delay:.06s}.hero__l>*:nth-child(3){animation-delay:.14s}.hero__l>*:nth-child(4){animation-delay:.22s}.hero__l>*:nth-child(5){animation-delay:.28s}.hero__l>*:nth-child(6){animation-delay:.34s}
 @keyframes rise{from{opacity:.001;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(max-width:960px){.hero__in{grid-template-columns:minmax(0,1fr);row-gap:0}.hero__l{display:contents}.eyebrow{order:1}h1{order:2}.sub{order:3}.hero__r{order:4;margin:26px 0 30px}.cta{order:5}.cmd{order:6}.strip{order:7}.gutter{display:none}.hero__in{padding-left:calc(var(--margin) + 14px)}.sheet{margin-bottom:22px}}
-@media(max-width:520px){:root{--margin:22px}.cmd{display:none}#try-in{font-size:16px}h1{font-size:43px}.entry{grid-template-columns:minmax(0,1fr);gap:4px}.stamp{right:8px}.hero__in{padding-right:16px}}
+@media(max-width:520px){:root{--margin:22px}.cmd{display:none}#try-in{font-size:16px;min-height:132px}h1{font-size:43px}.entry{grid-template-columns:minmax(0,1fr);gap:4px}.stamp{right:8px}.hero__in{padding-right:16px}}
 
 /* ---------- live strip ---------- */
 .live{background:var(--ink);color:#E9E3D1;font:12.5px/1.6 var(--font-data)}
@@ -172,7 +181,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
 /* ---------- exhibits ---------- */
 .ex{padding:clamp(56px,8vw,104px) 0}
 .ex--sunk{background:var(--sunk);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.label{display:inline-flex;gap:10px;align-items:center;font:500 11px var(--font-data);letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.label{display:inline-flex;gap:10px;align-items:center;font:500 12px var(--font-data);letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
 .label::before{content:"";width:26px;height:1.5px;background:currentColor}
 .h2{font-size:clamp(34px,4.4vw,60px);line-height:1.04;letter-spacing:-.01em;max-width:18ch;margin-bottom:18px;text-wrap:balance}
 .h2 em{font-style:italic}
@@ -183,7 +192,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
 .docket::before{content:"";position:absolute;top:0;bottom:0;left:132px;width:1px;background:rgba(114,106,89,.42)}
 .drow{display:grid;grid-template-columns:132px minmax(0,1fr);border-bottom:1px solid var(--rule)}
 .drow:last-child{border-bottom:0}
-.drow__m{padding:22px 16px 18px 20px;font:500 11px/1.6 var(--font-data);color:var(--muted)}
+.drow__m{padding:22px 16px 18px 20px;font:500 12px/1.6 var(--font-data);color:var(--muted)}
 .drow__m b{display:block;color:var(--ink);font-weight:500;font-size:12px}
 .drow__m .verdict{display:inline-block;margin-top:8px;padding:2px 6px;border:1px solid currentColor;letter-spacing:.08em}
 .drow--w .verdict{color:var(--withheld)}
@@ -234,7 +243,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
 .btn[disabled]{opacity:.45;cursor:default;transform:none;box-shadow:none}
 .tnote{font-size:13px;color:var(--muted);margin:10px 0 0;max-width:60ch}
 .term{background:var(--ink);color:#E6E0CD;border:1px solid #000;box-shadow:0 28px 60px -40px rgba(28,26,22,.8)}
-.term__h{display:flex;justify-content:space-between;gap:10px;font:500 11px var(--font-data);color:#A39C88;padding:10px 14px;border-bottom:1px solid #34312A}
+.term__h{display:flex;justify-content:space-between;gap:10px;font:500 12px var(--font-data);color:#A39C88;padding:10px 14px;border-bottom:1px solid #34312A}
 .term pre{margin:0;padding:16px 16px 20px;font:12.5px/1.75 var(--font-data);white-space:pre-wrap;overflow-wrap:anywhere;min-height:300px}
 .term .ok{color:#8FD19E}.term .v{color:#fff;font-weight:500}.term .c{color:#8A846F}
 .term .cur{display:inline-block;width:8px;height:1.1em;background:#E6E0CD;vertical-align:-2px;animation:blink 1s steps(1) infinite}
@@ -244,7 +253,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
 /* exhibit C — the running app */
 .film{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,3vw,32px);margin-top:36px;max-width:1000px}
 .frame{border:1px solid var(--ink);background:#fff;box-shadow:10px 10px 0 -1px var(--sunk),10px 10px 0 0 var(--rule)}
-.frame__h{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--ink);font:11px var(--font-data);color:var(--muted);background:var(--sheet)}
+.frame__h{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--ink);font:12px var(--font-data);color:var(--muted);background:var(--sheet)}
 .frame__h i{width:9px;height:9px;border:1px solid var(--ink);border-radius:50%;display:inline-block}
 .frame img,.frame video{display:block;width:100%;height:auto;background:var(--sheet)}
 .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -292,6 +301,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
 .tv__r{margin:0;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
 .tv__r b{color:var(--after);font-weight:600;background:color-mix(in srgb,var(--after) 7%,transparent);border-bottom:1.5px solid color-mix(in srgb,var(--after) 40%,transparent)}
 .tv__w{margin:0;font-size:15px;color:var(--ink)}
+.tv--w .tv__w{margin:0 0 10px;font-weight:500}.tv--w .tv__d{margin:0}
 /* Exhibit B verdict stamp */
 .vcol{position:relative;min-width:0}
 .vstamp{position:absolute;left:calc(100% + clamp(30px,5vw,72px));bottom:118px;z-index:2;white-space:nowrap;pointer-events:none;transform:rotate(-9deg);font:700 clamp(30px,3.6vw,46px)/1 var(--font-display);letter-spacing:.14em;text-transform:uppercase;border:4px double currentColor;padding:12px 20px 10px;background:rgba(243,238,223,.78);mix-blend-mode:multiply;opacity:0;filter:url(#ink)}
@@ -305,7 +315,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
 .card{background:var(--sheet);border:1px solid var(--rule);padding:22px 22px 20px;position:relative;display:flex;flex-direction:column}
 .card:nth-child(3){grid-column:1/3;grid-row:1/4}.card:nth-child(1){grid-column:3/7;grid-row:1}.card:nth-child(2){grid-column:3/5;grid-row:2}.card:nth-child(4){grid-column:5/7;grid-row:2}.card:nth-child(5){grid-column:3/5;grid-row:3}.card:nth-child(6){grid-column:5/7;grid-row:3}
 .card--clerk h3{font-size:30px}.card--clerk .rule{font-size:13px}
-.card__no{position:absolute;right:16px;top:14px;font:500 11px var(--font-data);color:var(--muted)}
+.card__no{position:absolute;right:16px;top:14px;font:500 12px var(--font-data);color:var(--muted)}
 .card svg{width:38px;height:38px;color:var(--ink);margin-bottom:14px}
 .card h3{font-size:23px;line-height:1.2;margin-bottom:8px}
 .card p{font-size:15px;color:#36322B;margin:0 0 14px}
@@ -392,13 +402,13 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
     <div class="hero__l">
       <p class="eyebrow">Superteam Long Tail · <i>AI Agents</i></p>
       <h1 id="h1"><span class="l">The model drafts.</span> <span class="l"><em>The clerk strikes.<svg class="pen" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6 C 30 3, 60 8, 99 4"/></svg></em></span> <span class="l">Solana keeps the receipt.</span></h1>
-      <p class="sub">At 04:01:46 UTC someone pulled <b>$196,193</b> out of the “Optimus” pool on PumpSwap. Docket’s model drafted the report three times. Its Clerk struck <b>two drafts</b> for words no stored call could back, and filed the third <b>35 seconds</b> after the block, each market figure linked to its stored CoinGecko response.</p>
+      <p class="sub">At 04:01:46 UTC someone pulled <b>$196,193</b> out of the “Optimus” pool on PumpSwap. Docket’s model drafted the report three times. Its Clerk struck <b>two drafts</b> for words its rules forbid and filed the third <b>35 seconds</b> after the block, each market figure linked to its stored CoinGecko response.</p>
       <div class="cta">
         <a class="btn btn--ink" href="#verify"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Verify DKT-2026-000088 here</a>
         <a class="btn" href="/">Open the ledger</a>
       </div>
       <div class="cmd"><code id="cmd" tabindex="0">npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000088.bundle.json --chain</code><button type="button" data-copy="cmd" aria-label="Copy the command">Copy</button></div>
-      <p class="strip">no API key · no wallet · the memo is read from a public Solana RPC, not from us · <a href="https://www.coingecko.com/en/api" rel="noopener">Data by CoinGecko API</a></p>
+      <p class="strip">no API key · no wallet · memo read from a public Solana RPC · <a href="https://www.coingecko.com/en/api" rel="noopener">Data by CoinGecko API</a></p>
     </div>
     <div class="hero__r">
     <div class="sheet" id="hsheet" role="figure" aria-label="The docket sheet for DKT-2026-000088">
@@ -419,7 +429,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
 
 <section class="receipts" id="receipts" aria-labelledby="rh">
   <div class="wrap">
-    <div class="receipts__h"><h2 id="rh">Receipts</h2><p>Measured 2026-12-12 09:32 UTC on the committed snapshot. The live line above is today’s.</p></div>
+    <div class="receipts__h"><h2 id="rh">Receipts</h2><p>Snapshot: ledger 2026-12-12 09:32 UTC, evals 09:22 UTC, tests at this commit. The live line above is today’s.</p></div>
     <div class="rgrid">
       <div class="r"><span class="r__n" data-count="98">98</span><span class="r__l">filings on the record</span><span class="r__s">77 opening statements, 21 liquidity-event filings</span><span class="r__src">README · Engineering Rigor</span></div>
       <div class="r r--blue"><span class="r__n" data-count="0">0</span><span class="r__l">unbound numerals</span><span class="r__s">every digit in 98 filings sits inside a Clerk fact slot; 2,148 facts re-verified</span><span class="r__src">evidence/audit/numerals-docket.json</span></div>
@@ -434,7 +444,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
   <div class="wrap">
     <span class="label">Exhibit A · the strike</span>
     <h2 class="h2" id="ha">One event. Three drafts. <em>One filing.</em></h2>
-    <p class="lede">The model never types a figure. It writes slots; the Clerk, plain code, reads every word and fills the slots from stored CoinGecko responses. The real drafts for DKT-2026-000088, then yours.</p>
+    <p class="lede">The model never types a figure. It writes slots; the Clerk, plain code, reads every word and fills the slots from stored responses and its own clock. The real drafts for DKT-2026-000088, then yours.</p>
     <div class="docket">
       <div class="drow drow--w">
         <div class="drow__m"><b>04:02:18 UTC</b>draft 1 · Haiku · #113<br><span class="verdict">WITHHELD</span></div>
@@ -459,9 +469,9 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
         </div>
       </div>
       <div class="drow drow--y" id="try">
-        <div class="drow__m"><b>your turn</b>draft 4 · you<br><span class="verdict" id="try-v">NOT SENT</span></div>
+        <div class="drow__m"><b>your turn</b>draft 4 · you<br><span class="verdict" id="try-v">WAITING</span></div>
         <div class="drow__b">
-          <p class="try__k">Pick a sample or write your own, and try to get a claim past the Clerk.</p>
+          <p class="try__k">Try to get a claim past the Clerk. Figures go in as slots like <code>{{fact:volume}}</code>, which the Clerk fills from stored facts.</p>
           <div class="try__p" role="group" aria-label="Sample drafts">
             <button type="button" data-try="Someone pulled $2.4M out of the {{fact:token}} pool on {{fact:dex}}.">Type a figure</button>
             <button type="button" data-try="About two hundred thousand dollars left the {{fact:token}} pool on {{fact:dex}}.">Spell it out</button>
@@ -563,7 +573,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
       <article class="card"><span class="card__no">01 · Watcher</span>
         <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 30h32M4 22h32M4 14h32" stroke-dasharray="2 3"/><path d="M4 26c5-1 7-10 12-10s6 13 11 13 6-6 9-7"/></g></svg>
         <h3>Reads CoinGecko’s onchain API, every minute</h3>
-        <p>The megafilter picked 50 long-tail Solana pools (once, by script); snapshots read their reserves every 60 s, and a move past the trigger pulls the pool’s liquidity events.</p>
+        <p>A script picked 50 long-tail Solana pools with the megafilter (re-picked once after kill-test run 1). Snapshots read reserves every 60 s; a trigger or the 15-minute sweep pulls liquidity events.</p>
         <div class="chips"><code>onchain.pools.megafilter</code><code>pools.multi</code><code>pools.liquidityEvents</code><code>tokens.info</code></div>
       </article>
       <article class="card"><span class="card__no">02 · Drafter</span>
@@ -607,7 +617,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
     <h2 class="h2" id="hf">Questions a judge <em>would ask.</em></h2>
     <div class="faq">
       <details><summary>Can the model put a number into a filing?</summary><div class="a"><p>No. The Drafter gets fact slots, never values; a digit, number word or ordinal in its prose withholds the draft (16 of the 30 struck: 9 digits, 7 number words). The audit found 0 unbound numerals in 98 filings.</p></div></details>
-      <details><summary>What does the Solana memo prove — and what doesn’t it?</summary><div class="a"><p>That this exact set of filings existed by the anchor’s block time: change one figure and the hour’s root stops matching (try Tamper above). It does not prove CoinGecko’s response was true, and the detected and filed times are Docket’s own clock.</p></div></details>
+      <details><summary>What does the Solana memo prove — and what doesn’t it?</summary><div class="a"><p>That this exact set of filings existed by the anchor’s block time: change one figure and the hour’s root stops matching (try Tamper above). It does not prove CoinGecko’s response was true.</p></div></details>
       <details><summary>How hard does it lean on CoinGecko?</summary><div class="a"><p>Every market figure is read from CoinGecko’s onchain API; slot and block time come from a public Solana RPC; the rest is Docket’s clock and arithmetic. Kill-test run 1 projected 10,792 credits a day; the worker stops at 23,000 minus a 2,000 credit ringfence for visitors’ admissions.</p></div></details>
       <details><summary>What is staged?</summary><div class="a"><p>The clip’s inputs are scripted; the wallet flow is tested against a scripted stand-in, not a real wallet; no outside user has signed a “count me” message, and there is no public URL yet. The filings, struck drafts and Solana memos are real.</p></div></details>
     </div>

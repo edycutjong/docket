@@ -1,7 +1,7 @@
 // /about — the landing page. Everything here runs in the visitor's browser on committed evidence:
 // the proof bundle for DKT-2026-000088 (evidence/verify/) and the same verify-lib.js the /verify page uses.
-// Network: this server's /api/v1/ledger (live strip), one getTransaction from a public Solana RPC, and — only when the
-// visitor presses "Send to the Clerk" — a POST of their draft to this server's /api/v1/clerk (stored nowhere).
+// Network: this server's /api/v1/ledger (live strip), one getTransaction from a public Solana RPC, and — only on a visitor's
+// action (a sample button, Ctrl/Cmd+Enter or "Send to the Clerk") — a POST of their draft to /api/v1/clerk (stored nowhere).
 import { filingHash, getPointer, memoFromTx, memoText, merkleRoot, sameValue, sha256Hex } from '/static/verify-lib.js';
 
 const NO = 'DKT-2026-000088';
@@ -83,12 +83,12 @@ const tryOut = $('#try-out');
 const tryV = $('#try-v');
 const tryRun = $('#try-run');
 const WHY = {
-  DIGIT_IN_PROSE: () => 'A digit in the prose. Figures enter a filing only through slots, filled from stored calls; the Clerk never repeats the digit back.',
+  DIGIT_IN_PROSE: () => 'A digit in the prose. Figures enter a filing only through slots, filled from stored facts; the Clerk’s answer never carries the digit.',
   NUMBER_WORD: (w) => `“${w}” is a number in words. The Clerk withholds those too, whatever they refer to.`,
-  CLAIM_MISMATCH: (w) => `“${w}” is not what the record says. For this event it says only that liquidity was removed: observed, with no verified actor, motive or advice.`,
+  CLAIM_MISMATCH: (w) => `“${w}” is not what the record says. For this event it says only that liquidity was removed: observed, with no verified actor, motive, verdict or advice.`,
   UNKNOWN_SLOT: (w) => `There is no “${w}” fact on this filing, so there is nothing to fill that slot from.`,
   UNBOUND_FACT: (w) => `“${w}” has no stored value on this filing.`,
-  OOV_WORD: (w) => `“${w}” is outside the Clerk’s vocabulary, a guard against injected text.`,
+  OOV_WORD: (w) => `“${w}” has characters the Clerk does not read as plain a–z letters (accents, other scripts, underscores), so it withholds it: a guard against injected text.`,
   UNANCHORED_SENTENCE: () => 'A sentence with no fact slot. Every sentence the model writes must cite at least one stored fact.',
   SCHEMA: () => 'Empty, too long, or a malformed slot.',
 };
@@ -115,17 +115,17 @@ async function sendDraft() {
   try {
     const r = await fetch('/api/v1/clerk', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ context: text }) });
     const j = await r.json();
-    if (!r.ok || !j.verdict) throw new Error(j.error === 'rate_limited' ? 'Too many tries from this address; wait half a minute.' : `HTTP ${r.status}`);
-    tryV.textContent = j.verdict === 'filed' ? 'WOULD FILE' : 'WITHHELD';
+    if (!r.ok || !j.verdict) throw new Error(j.error === 'rate_limited' ? 'Too many tries from this address; wait a minute.' : `HTTP ${r.status}`);
+    tryV.textContent = j.verdict === 'filed' ? 'WOULD FILE · DRY RUN' : 'WITHHELD';
     tryV.dataset.v = j.verdict;
     if (j.verdict === 'filed') {
-      tryOut.innerHTML = `<div class="tv tv--f"><span class="tv__s">Would file<small>${esc(j.clerk)} · ${esc(j.filing)}</small></span><p class="tv__r">${renderFiled(j.rendered)}</p><p class="tv__w">Every figure above was filled by the Clerk from this filing’s stored facts. Nothing was recorded: this is a dry run.</p></div>`;
+      tryOut.innerHTML = `<div class="tv tv--f"><span class="tv__s">Would file<small>dry run · nothing recorded · ${esc(j.clerk)}</small></span><p class="tv__r">${renderFiled(j.rendered)}</p><p class="tv__w">Every figure above was filled by the Clerk from this filing’s stored facts.</p></div>`;
     } else {
       const why = (WHY[j.reason] ?? (() => j.reason_text ?? ''))(j.word ?? '');
-      tryOut.innerHTML = `<div class="tv tv--w"><span class="tv__s">Withheld<small>${esc(j.reason)}</small></span><p class="tv__d">${strikeWord(text, j.word)}</p><p class="tv__w">${esc(why)}</p></div>`;
+      tryOut.innerHTML = `<div class="tv tv--w"><span class="tv__s">Withheld<small>${esc(j.reason)}</small></span><p class="tv__w">${esc(why)}</p><p class="tv__d">${strikeWord(text, j.word)}</p></div>`;
     }
   } catch (e) {
-    tryV.textContent = 'NOT SENT';
+    tryV.textContent = 'WAITING';
     tryOut.innerHTML = `<div class="tv"><p class="tv__w">The Clerk could not be reached from this copy of the page (${esc(e.message)}). The struck drafts above are the recorded ones.</p></div>`;
   } finally {
     tryRun.disabled = false;
