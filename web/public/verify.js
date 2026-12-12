@@ -87,7 +87,7 @@ async function main() {
   const derived = f.facts.filter((x) => x.type === 'derived').length;
   wrong
     ? step('pointers', 'bad', `${wrong} of ${n} cited values do not match their stored response`)
-    : step('pointers', 'ok', `${n} of ${n} cited values read out of their stored responses and equal to the filing${derived ? ` · ${derived} derived figure${derived === 1 ? ' is' : 's are'} recomputed by the ledger audit, not here` : ''}`);
+    : step('pointers', 'ok', `${n} of ${n} cited values read out of their stored responses and equal to the filing${derived ? ` · ${derived} derived figure${derived === 1 ? ' is' : 's are'} not recomputed on this page (the ledger audit recomputes it)` : ''}`);
   await sleep(120);
 
   // 4. filing hash
@@ -156,7 +156,7 @@ async function main() {
   if (mismatch.length) verdict('bad', `Mismatch — ${mismatch.length} check${mismatch.length === 1 ? '' : 's'} failed: ${mismatch[0]}`);
   else if (!a) verdict('pend', 'Record intact so far. Its hour is not anchored yet — reload after the seal.');
   else if (failures.length) verdict('pend', 'Record intact; the on-chain memo could not be fetched from this network.');
-  else verdict('ok', 'Verified in this browser: this filing is exactly what was anchored on Solana.');
+  else verdict('ok', 'Record integrity verified in this browser: this filing is byte-identical to what the Solana memo committed to. It does not re-check CoinGecko’s numbers; the chips do that.');
 }
 
 main().catch((e) => verdict('bad', 'Verification could not run: ' + e.message));

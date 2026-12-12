@@ -4,7 +4,7 @@ import type { DB } from '../lib/db.js';
 import type { Fact } from '../worker/facts.js';
 import {
   anchorState, chainLevel, chipCount, citedBy, featuredFiling, filingView, integrationsView, investigatorNote, isEventForm, ledgerStats, listFilings, rawCall,
-  REASON_TEXT, tokenSheet, withheldCounts, withheldList, type FilingRow, type FilingView, type LedgerStats,
+  REASON_TEXT, nextSealIso, tokenSheet, withheldCounts, withheldList, type FilingRow, type FilingView, type LedgerStats,
 } from './data.js';
 import { ago, blockHtml, chipHtml, esc, factRank, factTip, hhmmss, layout, notFound, shortId, shortMint, solscanAcct, solscanTx, stamp, utc } from './html.js';
 import { renderJson } from './jsonview.js';
@@ -22,6 +22,8 @@ export interface Ctx {
 
 const fmtInt = (n: number) => n.toLocaleString('en-US');
 const hours = (h: number | null) => (h === null ? '—' : h < 10 ? h.toFixed(1) : String(Math.round(h)));
+/** unattended age: minutes under 2 h (0.8 h reads as a demo that just started), hours after */
+const unattended = (h: number | null) => (h === null ? '—' : h < 2 ? `${Math.max(1, Math.round(h * 60))} min` : `${hours(h)} h`);
 
 // ---------- shared pieces ----------
 function badge(a: ReturnType<typeof anchorState>): string {
@@ -80,9 +82,9 @@ export function ledgerPage(c: Ctx, q: URLSearchParams): string {
   const hero = `<section class="hero" aria-labelledby="h1">
   <div class="hero__grid">
     <div class="hero__main">
-      <p class="eyebrow">The record · ran unattended <strong>${esc(hours(s.running_hours))} h</strong> since the ${esc(s.running_basis)}${s.first_anchor_at ? ` (<a href="${esc(c.anchorWallet ? solscanAcct(c.anchorWallet) : '/integrations/verify')}" rel="noopener">${esc(utc(s.first_anchor_at))}</a>)` : ''}</p>
+      <p class="eyebrow">The record · ran unattended <strong>${esc(unattended(s.running_hours))}</strong> since the ${esc(s.running_basis)}${s.first_anchor_at ? ` (<a href="${esc(c.anchorWallet ? solscanAcct(c.anchorWallet) : '/integrations/verify')}" rel="noopener">${esc(utc(s.first_anchor_at))}</a>)` : ''}</p>
       <h1 id="h1" class="hero__title">Filed minutes after it happens. <em>Anchored on Solana.</em></h1>
-      <p class="lede">An autonomous clerk watches ${esc(String(s.universe.core + s.universe.admitted))} long-tail Solana pools and files a numbered report when liquidity moves — every figure a link to the stored CoinGecko call it came from.</p>
+      <p class="lede">A clerk watches <span class="tag">${esc(String(s.universe.core + s.universe.admitted))} pools</span> and files a numbered report when long-tail liquidity moves; every figure links to the stored CoinGecko call it came from.</p>
     </div>
     <section class="admit" aria-labelledby="admit-h">
       <h2 id="admit-h" class="sect sect--tight">Is your token on the record?</h2>
@@ -91,16 +93,18 @@ export function ledgerPage(c: Ctx, q: URLSearchParams): string {
         <input id="mint" name="mint" class="input" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a Solana token mint" pattern="[1-9A-HJ-NP-Za-km-z]{32,44}" required>
         <button class="btn btn--ink" type="submit">Put it on the record</button>
       </form>
-      <p class="hint">An explicit click is the only way a token is admitted. A pool in the long-tail band gets a numbered opening statement within minutes; anything else gets a labelled preview that is <em>not</em> on the record.</p>
+      <p class="hint">Only an explicit click admits a token. Long-tail pools get a numbered opening statement; others get a labelled preview, <em>not</em> on the record.</p>
       <div id="admit-out" class="admit__out" role="status" aria-live="polite"></div>
     </section>
   </div>
   <ul class="figs" aria-label="Headline figures">
     <li class="fig"><a href="#register"><span class="fig__v">${fmtInt(s.event_filings)}</span><span class="fig__l">event filings</span></a><span class="fig__s">liquidity events ≥ $${fmtInt(floor)} · ${fmtInt(s.opening_statements)} opening statements shown apart</span></li>
-    <li class="fig"><a href="/api/v1/ledger"><span class="fig__v">${p50 === null ? '—' : `${p50} s`}</span><span class="fig__l">p50 · block time → filing</span></a><span class="fig__s">${s.live_latency.n ? `n=${s.live_latency.n} filed live, max ${s.live_latency.max} s` : 'no live event filed yet — never estimated'}${s.late_event_filings ? ` · ${s.late_event_filings} filed late, counted apart` : ''}</span></li>
-    <li class="fig"><a href="${lastAnchor ? esc(solscanTx(lastAnchor.memo_sig)) : '/integrations/verify'}" rel="noopener"><span class="fig__v">${fmtInt(s.anchors_confirmed)}</span><span class="fig__l">anchors on mainnet</span></a><span class="fig__s">${fmtInt(s.filings_anchored)} of ${fmtInt(s.filings)} filings sealed in a Merkle root, posted as a Solana memo</span></li>
+    <li class="fig"><a href="/api/v1/ledger"><span class="fig__v">${p50 === null ? '—' : `${p50} s`}</span><span class="fig__l">p50 block time → filing${s.live_latency.n ? ` · n=${s.live_latency.n}` : ''}</span></a><span class="fig__s">${s.live_latency.n ? `filed live, max ${s.live_latency.max} s` : 'no live event filed yet — never estimated'}${s.late_event_filings ? ` · ${s.late_event_filings} late, counted apart` : ''}</span></li>
+    <li class="fig"><a href="${lastAnchor ? esc(solscanTx(lastAnchor.memo_sig)) : '/integrations/verify'}" rel="noopener"><span class="fig__v">${fmtInt(s.anchors_confirmed)}</span><span class="fig__l">hourly anchors on mainnet</span></a><span class="fig__s">${fmtInt(s.filings_anchored)} of ${fmtInt(s.filings)} filings sealed in a Merkle root</span></li>
   </ul>
-  <details class="more"><summary>All the ledger’s own numbers</summary>
+</section>`;
+
+  const more = `<details class="more"><summary>All the ledger’s own numbers</summary>
   <dl class="stats">
     <div><dt>filings, all forms</dt><dd><a href="/?all=1#register">${fmtInt(s.filings)}</a> <span class="tag">ledger</span></dd></div>
     <div><dt>withheld by the gate (organic)</dt><dd><a href="/withheld">${fmtInt(s.withheld_organic)}</a></dd></div>
@@ -110,8 +114,7 @@ export function ledgerPage(c: Ctx, q: URLSearchParams): string {
     <div><dt>last filing</dt><dd>${s.last_filing ? `<a href="/f/${esc(s.last_filing.no)}">${esc(s.last_filing.no)}</a> · ${esc(ago(s.last_filing.filed_at, now.getTime()))}` : '—'}</dd></div>
     <div><dt>worker heartbeat</dt><dd>${s.heartbeat.age_s === null ? '—' : `${s.heartbeat.age_s} s ago · ${esc(s.heartbeat.state)}`}</dd></div>
     <div><dt>universe</dt><dd>${s.universe.core} core pools (megafilter, picked once) + ${s.universe.admitted} admitted</dd></div>
-  </dl></details>
-</section>`;
+  </dl></details>`;
 
   const featured = feat ? featuredCard(c, feat) : `<section class="featured featured--empty" aria-label="Latest event filing">
   <p class="eyebrow">Latest event filing</p>
@@ -120,14 +123,14 @@ export function ledgerPage(c: Ctx, q: URLSearchParams): string {
   const reg = `<section id="register" class="register" aria-labelledby="reg-h">
   <div class="register__head"><h2 id="reg-h" class="sect">The register</h2>
   <p class="toggle">${all ? '<a href="/#register">Event filings only</a><span aria-current="true">+ opening statements</span>' : '<span aria-current="true">Event filings only</span><a href="/?all=1#register">+ opening statements</a>'}</p></div>
-  ${rows.length ? `<ol class="rows" id="rows" data-head="${s.head_seq}">${rows.map((r) => row(c.db, r)).join('\n')}</ol>` : `<p class="empty">Nothing filed yet${all ? '' : ' at event level — opening statements are behind the toggle'}.</p>`}
+  ${rows.length ? `<ol class="rows" id="rows" data-head="${s.head_seq}">${rows.map((r) => row(c.db, r)).join('\n')}</ol>` : `<p class="empty" role="status">${all ? 'The register is empty: the clerk has not filed anything yet.' : 'No event-level filing yet. The clerk files one when a pool moves ≥ $' + fmtInt(floor) + '; opening statements are behind the toggle.'}</p>`}
 </section>`;
 
   return layout({
     title: 'Docket — filed minutes after it happens, anchored on Solana',
     path: '/',
     description: 'An autonomous clerk files numbered, cited reports about long-tail Solana liquidity — every figure bound to its stored CoinGecko call, each hour anchored to Solana mainnet.',
-    body: `${degradedBanner(s)}${hero}${featured}${reg}`,
+    body: `${degradedBanner(s)}${hero}${featured}${more}${reg}`,
     scripts: ['/static/app.js'],
   });
 }
@@ -212,11 +215,13 @@ export function filingPage(c: Ctx, no: string): string | null {
 
   return layout({
     title: `${no} — ${plainHead} · Docket`,
+    ogTitle: `${no} · ${plainHead.length > 78 ? `${plainHead.slice(0, 77)}…` : plainHead}`,
+    ogType: 'article',
     description: `${plainHead}. Filed ${utc(r.filed_at)}; every figure links to its stored CoinGecko call.`,
     path: `/f/${no}`,
     body,
     scripts: ['/static/app.js'],
-    head: `<link rel="canonical" href="/f/${esc(no)}">`,
+    head: `<link rel="canonical" href="/f/${esc(no)}">\n<meta property="article:published_time" content="${esc(r.filed_at)}">`,
   });
 }
 
@@ -243,6 +248,12 @@ export function tokenPage(c: Ctx, mint: string): string | null {
   <header class="sheet__head"><div><p class="eyebrow">Docket sheet${sh.admitted ? ' · admitted by request' : ' · core universe'}</p>
   <h1 id="t-h" class="title">${esc(sh.name ?? shortMint(mint))}</h1>
   <p class="muted"><code>${esc(mint)}</code>${sh.pool ? ` · pool <code>${esc(shortMint(sh.pool))}</code>` : ''}${sh.dex ? ` on ${esc(sh.dex)}` : ''}</p></div></header>
+  <dl class="stats stats--sheet" aria-label="What the clerk does for this token">
+    <div><dt>filings on this sheet</dt><dd>${sh.entries.length} <span class="tag">ledger</span></dd></div>
+    <div><dt>watched since</dt><dd>${esc(utc(opened?.filed_at ?? sh.entries[sh.entries.length - 1]?.filed_at ?? null))}</dd></div>
+    <div><dt>checked</dt><dd>every ${c.forms.cadence.snapshot_s} s, last at ${esc(hhmmss(sh.last_snapshot_at))}</dd></div>
+    <div><dt>next anchor</dt><dd>${sh.entries[0] ? esc(nextSealIso(new Date(c.now()).toISOString())) : '—'} — the hour root is posted as a Solana memo</dd></div>
+  </dl>
   <ol class="rows rows--sheet">${sh.entries.map((r) => row(c.db, r)).join('\n')}</ol>
   <p class="nothing">${sh.last_event_filing
     ? `Last event filed: <a href="/f/${esc(sh.last_event_filing.no)}">${esc(sh.last_event_filing.no)}</a> at ${esc(utc(sh.last_event_filing.filed_at))}.`

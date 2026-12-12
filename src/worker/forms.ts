@@ -186,6 +186,11 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
   }
 
   const claim = claimFor('LIQ-1', at.kind ?? null, a.verified.label);
+  const rawOf = (id: string) => Number(facts.find((f) => f.id === id)?.raw);
+  // P1c (judgment review of DKT-2026-000087): after a removal the next snapshot's reserve was not lower. CoinGecko's pool snapshots are
+  // periodic and not tied to one event, so say so instead of letting the two reserve figures read as a contradiction.
+  const reserveNotLower = claim.direction === 'removed' && !!reserveBefore && facts.some((f) => f.id === 'reserve_after') && rawOf('reserve_after') >= rawOf('reserve_before');
+  const contextNote = reserveNotLower ? "The reserve after the block time is not lower than before it: CoinGecko's pool snapshots are periodic and are not tied to this one event, so the two reserve figures describe the pool, not the effect of this removal." : undefined;
   const kindWord = claim.direction === 'removed' ? 'remove' : 'add';
   const t: string[] = [
     hasAmounts
@@ -211,6 +216,7 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
     claim,
     facts,
     templateContext: t.join(' '),
+    contextNote,
     chainLine: chain.line,
     chain_check: chain.check,
     proposedLabel: a.verified.proposed,

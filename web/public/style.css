@@ -295,3 +295,27 @@ pre.json mark{background:rgba(29,62,145,.16);color:inherit;outline:2px solid var
   a.chip{white-space:normal}
 }
 @media print{.top,.foot,.actions,.admit,.skip{display:none}body{background:#fff}}
+
+/* ---- P1c reflow: the latest filing (headline, chips, chain level) lands inside the first 1280x720 viewport ---- */
+.hero__title{font-size:clamp(28px,3vw,38px);margin:0 0 6px}
+.hero .eyebrow{margin:14px 0 4px}
+.hero .lede{font-size:16px;margin:0 0 6px;max-width:58ch}
+.hero__grid{gap:30px;align-items:start}
+.hero__grid .admit{margin:0 0 6px;padding-left:24px}
+.hero__grid .admit .sect--tight{margin-top:12px}
+.admit .hint{font-size:13.5px;line-height:1.4}
+.figs{margin:6px 0 4px}
+.fig{padding:8px 18px 8px 0;margin-right:18px}
+.fig__v{font-size:clamp(28px,2.8vw,34px)}
+.fig__l{font-size:12.5px;margin-top:4px}
+.fig__s{font-size:13px;margin-top:3px;max-width:none}
+.more{margin:2px 0 0}
+.featured{margin:4px 0 6px;padding-bottom:12px}
+.featured .eyebrow{margin:10px 0 2px}
+.featured .stamp{margin-right:6px}
+.vdiff .l{overflow-wrap:anywhere;word-break:break-all}
+@media (max-width:760px){.hero__grid .admit{padding-left:0}}
+.featured .headline{font-size:clamp(26px,2.5vw,32px);line-height:1.12;margin:4px 0 6px}
+.featured .no{margin:0}
+.featured .stamp{transform:rotate(-3deg) scale(.86);transform-origin:top right;margin:2px 0 0}
+.more{margin:4px 0 0}

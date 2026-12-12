@@ -124,6 +124,8 @@ export interface FilingInput {
   templateContext: string;
   /** the chain-check line (Clerk-authored) and its status */
   chainLine: string;
+  /** a Clerk-authored caveat appended after the context (no slots, no digits), e.g. the reserve did not fall after a removal */
+  contextNote?: string;
   chain_check: string | null;
   proposedLabel?: Label | null;
   trigger_id?: number | null;
@@ -213,7 +215,7 @@ export function fileNow(db: DB, input: FilingInput, context: string, drafterName
     }
     const template: FilingTemplate = {
       headline: headlineFor(input.claim),
-      context,
+      context: input.contextNote ? `${context} ${input.contextNote}` : context,
       label: input.form === 'LIQ-1' ? labelSentence(input.claim.label, input.proposedLabel && input.proposedLabel !== input.claim.label ? input.proposedLabel : null) : '',
       chain: input.chainLine,
     };

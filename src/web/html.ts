@@ -43,10 +43,19 @@ export const factRank = (f: Fact) => {
 const QUANT = new Set(['cg', 'derived', 'chain']);
 
 /** The tooltip for a chip: endpoint + fetched-at (from the stored call), or the derivation. */
+/** a multi-pool call lists up to 50 mint addresses: show the shape in a tooltip, the full URL lives on /c/ */
+export function shortPath(p: string): string {
+  const q = p.replace('/onchain/networks/solana', '…');
+  const m = /^(.*\/pools\/multi\/)([^?]*)(.*)$/.exec(q);
+  if (!m) return q.length > 90 ? `${q.slice(0, 87)}…` : q;
+  const n = (m[2] ?? '').split(',').length;
+  return `${m[1]}(${n} pool${n === 1 ? '' : 's'})${m[3]}`;
+}
+
 export function factTip(f: Fact, v: FilingView): string {
   if (f.call_id) {
     const m = v.calls.get(f.call_id);
-    if (m) return `${m.source === 'solana_rpc' ? 'Solana RPC' : 'GET'} ${m.path.replace('/onchain/networks/solana', '…')} · fetched ${m.fetched_at.slice(11, 19)} UTC · ${f.call_id}`;
+    if (m) return `${m.source === 'solana_rpc' ? 'Solana RPC' : 'GET'} ${shortPath(m.path)} · fetched ${m.fetched_at.slice(11, 19)} UTC · ${f.call_id}`;
     return f.call_id;
   }
   if (f.type === 'derived') return `derived: ${f.expr}(${(f.inputs ?? []).join(', ')}) — computed by the Clerk from the cited inputs`;
@@ -59,7 +68,7 @@ export function chipHtml(f: Fact, v: FilingView): string {
   const tip = esc(factTip(f, v));
   if (QUANT.has(f.type) && f.call_id) {
     const p = f.pointer ? `?p=${encodeURIComponent(f.pointer)}` : '';
-    return `<a class="chip" href="/c/${esc(f.call_id)}${p}#hit" data-tip="${tip}"><span class="chip__v">${esc(f.formatted)}</span><span class="chip__id">c_…${esc(f.call_id.slice(-4))}</span></a>`;
+    return `<a class="chip" href="/c/${esc(f.call_id)}${p}#hit" data-tip="${tip}" aria-label="${esc(f.formatted)}, source call ${esc(f.call_id)}"><span class="chip__v">${esc(f.formatted)}</span><span class="chip__id" aria-hidden="true">c_…${esc(f.call_id.slice(-4))}</span></a>`;
   }
   if (f.type === 'derived') {
     const fb = (v as { figBase?: string }).figBase ?? '';
@@ -100,7 +109,13 @@ export interface LayoutOpts {
   nav?: string;
   canonical?: string;
   bodyClass?: string;
+  /** social title when the page <title> is too long to unfurl (a filing headline) */
+  ogTitle?: string;
+  ogType?: 'website' | 'article';
 }
+
+/** the public origin, for absolute og:image / canonical URLs (crawlers ignore relative ones). Set PUBLIC_URL at deploy time. */
+const ORIGIN = (process.env.PUBLIC_URL ?? '').replace(/\/+$/, '');
 const NAV = [
   ['/', 'Ledger'],
   ['/withheld', 'Withheld'],
@@ -117,11 +132,18 @@ export function layout(o: LayoutOpts): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta property="og:title" content="${esc(o.title)}">
+<meta property="og:title" content="${esc(o.ogTitle ?? o.title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${o.ogType ?? 'website'}">
+<meta property="og:url" content="${esc(ORIGIN + o.path)}">
+<meta property="og:image" content="${esc(ORIGIN)}/static/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A blue FILED stamp beside the line: filed minutes after it happens, anchored on Solana. Data by CoinGecko API.">
 <meta property="og:site_name" content="Docket">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(o.ogTitle ?? o.title)}">
+<meta name="twitter:image" content="${esc(ORIGIN)}/static/og.png">
 <meta name="theme-color" content="#F3EEDF">
 <link rel="preload" href="/static/fonts/old-standard-tt-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/libre-franklin-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>

@@ -433,6 +433,7 @@ process.on('SIGTERM', () => (stopping = true));
 process.on('SIGINT', () => (stopping = true));
 
 async function main() {
+  kv('status', status); // a restart starts 'ok': never leave the previous process's degraded row behind
   log(`START pid ${process.pid} epoch ${EPOCH} pools ${pools.length} llm ${ai ? 'on' : 'off'} credits_today ${cg.creditsToday()}`);
   let nextSnapAt = Date.now();
   let nextHb = 0;

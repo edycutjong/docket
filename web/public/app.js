@@ -55,7 +55,12 @@ if (rows) {
         const n = j.head_seq - head;
         bar.innerHTML = `${n} new filing${n === 1 ? '' : 's'} since this page loaded — latest <a href="/f/${esc(j.last_filing.no)}">${esc(j.last_filing.no)}</a>. <a href="/">Reload the register</a>`;
       }
-    } catch { /* offline: the page is a snapshot, and says when it was taken */ }
+    } catch (err) {
+      const t = document.getElementById('newbar');
+      if (!t) { const rows = document.getElementById('rows'); if (rows) { const b = document.createElement('p'); b.id = 'newbar'; b.className = 'banner banner--degraded'; b.setAttribute('role', 'status'); rows.parentElement.insertBefore(b, rows); } }
+      const bar = document.getElementById('newbar');
+      if (bar && !bar.querySelector('a')) bar.textContent = 'Live updates paused: could not reach /api/v1/head (' + (err && err.message ? err.message : 'network') + '). This register is a snapshot; reload to refresh.';
+    }
   };
   setInterval(poll, 20000);
 }

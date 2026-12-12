@@ -90,6 +90,24 @@ describe('pages', () => {
     // clock / count chrome carries its label instead of a call link
     expect(html).toMatch(/ledger|clock/);
   });
+  it('a filing unfurls as a large card with an og:image, and chips read as "value, source call" to a screen reader', async () => {
+    const html = await (await get('/f/DKT-2026-000001')).text();
+    expect(html).toContain('name="twitter:card" content="summary_large_image"');
+    expect(html).toMatch(/property="og:image" content="[^"]*\/static\/og\.png"/);
+    expect(html).toContain('property="og:type" content="article"');
+    expect(html).toMatch(/class="chip"[^>]*aria-label="\$13,554, source call c_/);
+    expect(html).toContain('class="chip__id" aria-hidden="true"');
+    const og = await get('/static/og.png');
+    expect(og.status).toBe(200);
+    expect(og.headers.get('content-type')).toContain('image/png');
+  });
+  it('a multi-pool endpoint is shortened in tooltips (the full URL lives on the /c/ page)', async () => {
+    const { shortPath } = await import('../src/web/html.js');
+    const many = Array.from({ length: 50 }, (_, i) => `Addr${i}x`.padEnd(44, 'A')).join(',');
+    const out = shortPath(`/onchain/networks/solana/pools/multi/${many}?include=dex`);
+    expect(out).toBe('…/pools/multi/(50 pools)?include=dex');
+    expect(shortPath('/onchain/networks/solana/pools/X')).toBe('…/pools/X');
+  });
   it('unknown / malformed ids are honest 404s that never touch the database with user text', async () => {
     for (const p of ['/f/DKT-2026-999999', '/f/x', '/t/not-base58!', '/c/c_nope', '/verify/..%2f..', '/zzz']) expect((await get(p)).status, p).toBe(404);
   });
