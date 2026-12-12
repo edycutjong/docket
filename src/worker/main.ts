@@ -67,14 +67,14 @@ function setStatus(state: typeof status.state, reason = '') {
     log(`STATUS ${state} ${reason}`);
   }
 }
-const counters = { snapshots: 0, trigger_checks: 0, rechecks: 0, recheck_deferred: 0, sweeps: 0, diag: 0, diag_skipped: 0, events: 0, filed: 0, open0: 0, withheld: 0, template: 0, errors: 0 };
+const counters = { snapshots: 0, trigger_checks: 0, rechecks: 0, recheck_deferred: 0, recheck_failed: 0, sweeps: 0, diag: 0, diag_skipped: 0, events: 0, filed: 0, open0: 0, withheld: 0, template: 0, errors: 0 };
 
 // ---- snapshot state ----
 let prev = new Map<string, PoolSnap>();
 let lastSnap: { call_id: string; index: Map<string, number> } | null = null;
 const lastChecked = new Map<string, number>();
 const budget = new TokenBucket(forms['LIQ-1'].trigger_budget_per_day, 120, Date.now());
-const rechecks: { pool: string; due: number; lagIdx: number; since: number }[] = [];
+const rechecks: { pool: string; due: number; lagIdx: number; since: number; fails?: number }[] = [];
 let sweepIdx = 0;
 let nextSweepAt = Date.now() + 5_000;
 const open0Bucket = new TokenBucket(OPEN0_PER_15MIN * 96, OPEN0_PER_15MIN, Date.now());
@@ -123,17 +123,18 @@ async function snapshot() {
     lastChecked.set(t.pool, Date.now());
     counters.trigger_checks++;
     const found = await checkPool(t.pool, 'trigger');
-    if (found === 0) rechecks.push({ pool: t.pool, due: Date.now() + RECHECK_S[0]! * 1000, lagIdx: 0, since: Date.now() });
+    if (!found) rechecks.push({ pool: t.pool, due: Date.now() + RECHECK_S[0]! * 1000, lagIdx: 0, since: Date.now() });
     else db.prepare(`INSERT INTO checks (pool, at, via, result, n_rows, call_ids, note) VALUES (?,?,?,?,?,?,?)`).run(t.pool, new Date().toISOString(), 'trigger', 'events_found', found, null, `price-adjusted move $${Math.round(t.move)}`);
   }
 }
 
 /** liquidity_events walk with the floor (events.ts); new filable rows are queued for filing. */
-async function checkPool(pool: string, via: string): Promise<number> {
+/** Returns the number of filable events found, or null when the call FAILED (a2a r03: a failed call is not "no event"). */
+async function checkPool(pool: string, via: string): Promise<number | null> {
   const w = await walkEvents(cg, db, pool, { floor: FLOOR, epochMs: EPOCH_MS, via });
   if (!w.ok) {
     setStatus('degraded', `liquidity_events ${w.status}`);
-    return 0;
+    return null;
   }
   if (status.state === 'degraded' && status.reason.startsWith('liquidity_events')) setStatus('ok');
   let found = 0;
@@ -413,6 +414,12 @@ async function main() {
         }
         counters.rechecks++;
         const n = await checkPool(rc.pool, 'recheck');
+        if (n === null) {
+          // the call failed: retry the SAME lag rung in 30 s instead of advancing the ladder as if nothing was there
+          counters.recheck_failed++;
+          if ((rc.fails ?? 0) < 3) rechecks.push({ ...rc, fails: (rc.fails ?? 0) + 1, due: Date.now() + 30_000 });
+          continue;
+        }
         if (n > 0) continue;
         if (rc.lagIdx + 1 < RECHECK_S.length) rechecks.push({ ...rc, lagIdx: rc.lagIdx + 1, due: rc.since + RECHECK_S[rc.lagIdx + 1]! * 1000 });
         else await diagProbe(rc.pool, rc.since - 15 * 60_000);
