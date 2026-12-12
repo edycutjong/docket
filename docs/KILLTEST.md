@@ -1,5 +1,12 @@
 # KILLTEST — can Docket see real liquidity events within 5 minutes, on budget?
 
+> **Update 2026-12-12 03:30 UTC (10:30 WIB) — run 2.** After this FAIL the human chose the widen-once retry that was
+> pre-registered before any data (reserve band 10K–5M USD, LIQ-1 floor $500, the same 3 covered DEXes; universe re-picked
+> by the same rule = 50 PumpSwap pools; `config/universe.json`, commit 9fa471e). Run 2 records 09:30:40 → 15:30:40 UTC into
+> `evidence/killtest-run2/` against the **same bar** (≥ 10 events detected ≤ 300 s, ≤ 25,000 credits/day). Its verdict
+> will be added below as "Run 2"; a FAIL there ends the project, with no third run. Run 1 below stands exactly as published
+> and is never re-scored. The worker was restarted on the widened universe, on the same ledger.
+
 **Result: FAIL — 2 of the required 10 events were detected within 5 minutes of their onchain time.** Credits were within
 budget. Under the pre-registered rule, Docket is dropped (see "Consequence" below).
 
@@ -29,8 +36,8 @@ in time, while the recorder only caught it on the sweep at 804 s. Counting the w
 so the verdict stands either way. Its numbers:
 `evidence/ledger/status-at-kill.json`, first filing `evidence/ledger/DKT-2026-000051.json`.
 
-**Consequence:** under the decided kill rule (autopilot rule 13), docket is dropped. The worker is stopped and the repo is kept.
-The drop itself (`hack set … dropped`) is left to the human.
+**Consequence (run 1, at the time):** under the pre-registered kill rule, Docket is dropped — superseded at 03:30 UTC by the human's widen-once decision (see the update at the top). The worker is stopped and the repo is kept.
+The drop itself was left to the human.
 
 ## Pre-registered before any data (config/forms.json `kill_test`, config/universe.json)
 
