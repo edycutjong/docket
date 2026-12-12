@@ -1,19 +1,31 @@
 {
-  "measured_at": "2026-12-12T13:32:40.073Z",
+  "measured_at": "2026-12-12T15:40:23.366Z",
   "anchors_by_status": {
-    "confirmed": 11
+    "confirmed": 13
   },
-  "confirmed": 11,
+  "confirmed": 13,
   "newest_confirmed": {
-    "hour_utc": "2026-12-12T12",
-    "memo_sig": "3vaDtLiJWQhbjx47XvHkaqP4n62wpFMcMHuBKRSwVW5nZyXHP22viFhWErchN3F9RhyLAL9phXFWjBoPN3of9qXP",
-    "slot": 480614339
+    "hour_utc": "2026-12-12T14",
+    "memo_sig": "YHvwnricq5G9wMPjcSHdVnFGcBP8znTcx1wWXaZBxV3eJCTR3iwNtQF8RdEHKGUvzZAYBaKGsyq4ziHrzUHwFux",
+    "slot": 480647911
   },
-  "filings_total": 99,
+  "filings_total": 104,
   "unanchored_filings": 0,
   "oldest_unanchored": null,
   "note": "filings of the hour still open are unanchored by design (anchors only at the next hour boundary); a growing age beyond ~1 h would mean the Anchorer is failing",
   "chain": [
+    {
+      "hour_utc": "2026-12-12T14",
+      "memo_sig": "YHvwnricq5G9wMPjcSHdVnFGcBP8znTcx1wWXaZBxV3eJCTR3iwNtQF8RdEHKGUvzZAYBaKGsyq4ziHrzUHwFux",
+      "slot": 480647911,
+      "onchain_memo_equals_ledger": true
+    },
+    {
+      "hour_utc": "2026-12-12T13",
+      "memo_sig": "5b6Q3tmig8bG5oLq3JHt3GB4URsGMXF6ahasgdgtHbRb918DmNhvBqdKQsKvEYp1HxWhTJM8QXzssqRVQD91md3i",
+      "slot": 480631000,
+      "onchain_memo_equals_ledger": true
+    },
     {
       "hour_utc": "2026-12-12T12",
       "memo_sig": "3vaDtLiJWQhbjx47XvHkaqP4n62wpFMcMHuBKRSwVW5nZyXHP22viFhWErchN3F9RhyLAL9phXFWjBoPN3of9qXP",
@@ -36,18 +48,6 @@
       "hour_utc": "2026-12-12T06",
       "memo_sig": "q8pxBSnWzGNxpZfiz97DMyFy9fafkuwEf9iFGeqKC7C428e7HCcRKQYZQf4JLv55hKh3BuxBrpzyriJJAZ6sqno",
       "slot": 480513516,
-      "onchain_memo_equals_ledger": true
-    },
-    {
-      "hour_utc": "2026-12-12T05",
-      "memo_sig": "3TN7WFEmUeQJsSBJE2Qh6WUwSyPGvJYxxEjUU2t9aqtKgWuNfK9bYwx8VA3KqFdzr9KuCJHvHMfGJz4y1EvUHwJ2",
-      "slot": 480496535,
-      "onchain_memo_equals_ledger": true
-    },
-    {
-      "hour_utc": "2026-12-12T04",
-      "memo_sig": "3CYuGwhsbi7pj5zziCvidqs6csJ96CJZ4Dmf6EJL5msFtYj9vFARGaE4xZwv6u2mHmJaBzw1dMXPiTnu12UHgmCc",
-      "slot": 480479863,
       "onchain_memo_equals_ledger": true
     }
   ]

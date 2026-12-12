@@ -69,8 +69,8 @@ and the filing's portable proof bundle is [`evidence/verify/DKT-2026-000088.bund
 `35 s` is this one filing's time from block (04:01:46) to stamp (04:02:20.843), rounded; the stamp time is Docket's own clock,
 sealed into the filing hash, and the Solana memo proves the record existed by 05:00:41 UTC. "Live median 61 s" on the images is the
 median over filings made within 300 s of block time as captured (n = 10 at 07:17 UTC,
-[`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json)); the final bench has n = 11, p50 61 s, max 130 s
-([`evidence/bench/latency.json`](evidence/bench/latency.json)). The other 11 of the 22 event filings were late and are counted
+[`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json)); the final bench has n = 12, p50 63 s, max 240 s
+([`evidence/bench/latency.json`](evidence/bench/latency.json)). The other 14 of the 26 event filings were late and are counted
 separately under [Engineering Rigor](#-engineering-rigor).
 
 ## 💡 The Problem & Solution
@@ -146,7 +146,7 @@ with other work on the account, so 21,000 is a ceiling, not a target.
 **The No-Numerals gate** (`src/worker/clerk.ts`, `claims.ts`, `numwords.ts`): the model drafts only sentence
 templates with `{{fact:ID}}` slots; digits and number words in model prose are rejected, and each slot is filled by
 the Clerk from a fact that carries `call_id` + JSON pointer. `scripts/audit_numerals.ts` re-reads every stored body
-and recomputes every filed figure: **0 unbound numerals in 99 filings (2,172 facts re-verified)**
+and recomputes every filed figure: **0 unbound numerals in 104 filings (2,302 facts re-verified)**
 (`evidence/audit/numerals-docket.json`). `scripts/eval_agents.ts`: 11/11 agent evals pass
 (`evidence/evals/eval-agents.json`).
 
@@ -156,8 +156,8 @@ and recomputes every filed figure: **0 unbound numerals in 99 filings (2,172 fac
 
 - **Onchain anchoring (Solana mainnet).** Hourly Merkle root of the filings → one Solana Memo transaction
   (`docket:v1|root|<hour>|seq=<a>-<b>|n=<count>|<root>`). Every transaction is listed with its Solscan link in
-  [`docs/PROOF.md`](docs/PROOF.md) (generated from the ledger by `scripts/proof_table.ts`: 12 confirmed mainnet
-  transactions on 2026-12-12 13:27 UTC — 1 heartbeat and 11 hourly roots, covering 99 of the 99 filings). The `/verify`
+  [`docs/PROOF.md`](docs/PROOF.md) (generated from the ledger by `scripts/proof_table.ts`: 14 confirmed mainnet
+  transactions on 2026-12-12 15:40 UTC — 1 heartbeat and 13 hourly roots, covering 104 of the 104 filings). The `/verify`
   page and `verify_filing.ts --chain` read the Memo back from the chain and compare it byte for byte with the root they
   recompute.
 - **Onchain verification of each event.** The Clerk reads the event's transaction from a public Solana RPC
@@ -181,20 +181,20 @@ and recomputes every filed figure: **0 unbound numerals in 99 filings (2,172 fac
 
 ## 📊 Engineering Rigor
 
-Numbers below come from scripts in `scripts/`; most write to `evidence/`. The Filings, Withheld and all-filings latency rows are read from `scripts/docket_status.ts` console output (its `p50` prints the upper of the two middle values, 466 s; the 298 s median in the latency row is the mean of the two middle values, 130 s and 466 s). The test count is `npm test` run by hand. Measured 2026-12-12
-13:27 UTC (evals run 09:22 UTC); the ledger keeps growing, so re-run the scripts for current values.
+Numbers below come from scripts in `scripts/`; most write to `evidence/`. The Filings, Withheld and all-filings latency rows are read from `scripts/docket_status.ts` console output (its `p50` prints the upper of the two middle values, 584 s; the 525 s median in the latency row is the mean of the two middle values, 466 s and 584 s). The test count is `npm test` run by hand. Measured 2026-12-12
+15:40 UTC (evals, audit and benches re-run on HEAD 215a0f3); the ledger keeps growing, so re-run the scripts for current values.
 
 | Metric | Value | Source |
 |---|---|---|
 | Tests | 139 passing (vitest, 13 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
-| Filings | 99 (77 opening statements, 22 liquidity-event filings) | `scripts/docket_status.ts` |
-| Unbound numerals | 0 of 99 filings; 2,172 facts re-verified | `evidence/audit/numerals-docket.json` |
+| Filings | 104 (78 opening statements, 26 liquidity-event filings) | `scripts/docket_status.ts` |
+| Unbound numerals | 0 of 104 filings; 2,302 facts re-verified | `evidence/audit/numerals-docket.json` |
 | Agent evals | 11 / 11 | `evidence/evals/eval-agents.json` |
-| Anchors | 11 hourly roots + 1 heartbeat = 12 mainnet transactions; 99 of 99 filings sealed; newest 6 memos re-read and equal | `scripts/anchor_status.ts --chain`, `docs/PROOF.md` |
-| Block time → filing, live | 11 event filings within 300 s: **p50 61 s, max 130 s** | `evidence/bench/latency.json` |
-| Block time → filing, all | 22 event filings: median 298 s (the two middle values are 130 s and 466 s), p95 18,755 s. **11 of 22 were filed more than 300 s after block time** (worker restarts and gaps, and pools that joined the watch list after the event) and are counted apart. The product does not claim a latency it did not measure | `scripts/docket_status.ts` |
-| Withheld drafts (organic) | 30 (13 `CLAIM_MISMATCH`, 9 `DIGIT_IN_PROSE`, 7 `NUMBER_WORD`, 1 `OOV_WORD`), all public at `/withheld` | `scripts/docket_status.ts` |
-| Chain check levels on event filings | `match` 14 · `amounts_match` 6 · `unavailable` 2 | `evidence/bench/latency.json` |
+| Anchors | 13 hourly roots + 1 heartbeat = 14 mainnet transactions; 104 of 104 filings sealed; newest 6 memos re-read and equal | `scripts/anchor_status.ts --chain`, `docs/PROOF.md` |
+| Block time → filing, live | 12 event filings within 300 s: **p50 63 s, max 240 s** | `evidence/bench/latency.json` |
+| Block time → filing, all | 26 event filings: median 525 s (the two middle values are 466 s and 584 s), p95 22,551 s. **14 of 26 were filed more than 300 s after block time** (worker restarts and gaps, and pools that joined the watch list after the event) and are counted apart. The product does not claim a latency it did not measure | `scripts/docket_status.ts` |
+| Withheld drafts (organic) | 33 (15 `CLAIM_MISMATCH`, 9 `DIGIT_IN_PROSE`, 8 `NUMBER_WORD`, 1 `OOV_WORD`), all public at `/withheld` | `scripts/docket_status.ts` |
+| Chain check levels on event filings | `match` 14 · `amounts_match` 10 · `unavailable` 2 | `evidence/bench/latency.json` |
 
 ### Attacks defeated
 
@@ -219,7 +219,7 @@ Numbers below come from scripts in `scripts/`; most write to `evidence/`. The Fi
    [`docs/KILLTEST.md`](docs/KILLTEST.md) and neither is re-scored. The worker was stopped on the verdict and restarted at 18:58 WIB the same day; the bar was not changed and neither run is re-scored.
 2. **No public URL, no outside users.** The worker and web server ran on one machine; no outside user has signed or
    verified through them (`/my` prints "Outside wallets that signed “count me”: N"). Latency is claimed only where measured:
-   11 live filings, p50 61 s; 11 of 22 were late and are shown as late.
+   12 live filings, p50 63 s; 14 of 26 were late and are shown as late.
 3. **The amount check covers only swaps that move the pool's own token accounts**; routed transactions stay at
    signature + block time.
 4. **The Investigator's follow-up tools produced no usable result on the ledger.** 9 of the 10 wallet-trade calls got HTTP

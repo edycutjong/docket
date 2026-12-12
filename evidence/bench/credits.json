@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-12T13:38:58.293Z",
+  "measured_at": "2026-12-12T15:40:17.734Z",
   "counted_from": "the calls table (every CoinGecko call passes cg.fetch() and is stored with its credits)",
   "caps": {
     "worker_daily": 21000,
@@ -9,13 +9,13 @@
   },
   "today": {
     "utc_day": "2026-12-12",
-    "credits": 6040,
-    "share_of_daily_total": 0.263
+    "credits": 7049,
+    "share_of_daily_total": 0.306
   },
   "month": {
     "utc_month": "2026-12",
-    "credits": 7679,
-    "share_of_sub_cap": 0.048
+    "credits": 8688,
+    "share_of_sub_cap": 0.054
   },
   "by_day": [
     {
@@ -25,40 +25,46 @@
     },
     {
       "day": "2026-12-12",
-      "credits": 6040,
-      "calls": 6059
+      "credits": 7049,
+      "calls": 7068
     }
   ],
   "by_family": [
     {
       "family": "liquidity_events",
-      "credits": 6278,
-      "calls": 6286,
-      "avg_latency_ms": 351
+      "credits": 7034,
+      "calls": 7042,
+      "avg_latency_ms": 354
     },
     {
       "family": "pools_multi",
-      "credits": 1204,
-      "calls": 1206,
-      "avg_latency_ms": 421
+      "credits": 1446,
+      "calls": 1448,
+      "avg_latency_ms": 419
     },
     {
       "family": "top_holders",
-      "credits": 102,
-      "calls": 102,
-      "avg_latency_ms": 318
+      "credits": 107,
+      "calls": 107,
+      "avg_latency_ms": 310
     },
     {
       "family": "token_info",
-      "credits": 80,
-      "calls": 80,
-      "avg_latency_ms": 371
+      "credits": 81,
+      "calls": 81,
+      "avg_latency_ms": 370
     },
     {
       "family": "token_pools",
-      "credits": 7,
-      "calls": 7,
-      "avg_latency_ms": 429
+      "credits": 8,
+      "calls": 8,
+      "avg_latency_ms": 425
+    },
+    {
+      "family": "wallet_trades",
+      "credits": 5,
+      "calls": 14,
+      "avg_latency_ms": 307
     },
     {
       "family": "wallet_balances",
@@ -71,12 +77,6 @@
       "credits": 3,
       "calls": 3,
       "avg_latency_ms": 598
-    },
-    {
-      "family": "wallet_trades",
-      "credits": 1,
-      "calls": 10,
-      "avg_latency_ms": 299
     }
   ],
   "non_2xx_calls": [

@@ -1,25 +1,25 @@
 {
-  "measured_at": "2026-12-12T13:32:33.107Z",
+  "measured_at": "2026-12-12T15:40:17.312Z",
   "definition": "seconds from the transaction block time (CoinGecko block_timestamp) to filed_at, per LIQ-1 filing; live = late_by_s is 0",
   "live": {
-    "n": 11,
-    "p50_s": 61,
-    "p95_s": 130,
+    "n": 12,
+    "p50_s": 63,
+    "p95_s": 240,
     "min_s": 20,
-    "max_s": 130,
-    "within_300s": 11
+    "max_s": 240,
+    "within_300s": 12
   },
   "late": {
-    "n": 11,
+    "n": 14,
     "note": "filed after a worker gap or for a pool that joined the universe after the event; each carries late_by_s on its filing"
   },
   "chain_levels": {
     "match": 14,
     "unavailable": 2,
-    "amounts_match": 6
+    "amounts_match": 10
   },
   "by_drafter": {
-    "model": 21,
+    "model": 25,
     "template": 1
   },
   "filings": [
@@ -218,6 +218,42 @@
       "filed_at": "2026-12-12T12:00:00.811Z",
       "latency_s": 3344,
       "late_by_s": 3044,
+      "drafter": "claude-haiku-5-5",
+      "chain": "amounts_match"
+    },
+    {
+      "no": "DKT-2026-000101",
+      "event_time": "2026-12-12T09:57:21.000Z",
+      "filed_at": "2026-12-12T13:58:20.533Z",
+      "latency_s": 14460,
+      "late_by_s": 14160,
+      "drafter": "claude-haiku-5-5",
+      "chain": "amounts_match"
+    },
+    {
+      "no": "DKT-2026-000102",
+      "event_time": "2026-12-12T08:11:37.000Z",
+      "filed_at": "2026-12-12T13:58:29.222Z",
+      "latency_s": 20812,
+      "late_by_s": 20512,
+      "drafter": "claude-haiku-5-5",
+      "chain": "amounts_match"
+    },
+    {
+      "no": "DKT-2026-000103",
+      "event_time": "2026-12-12T06:47:03.000Z",
+      "filed_at": "2026-12-12T13:58:38.300Z",
+      "latency_s": 25895,
+      "late_by_s": 25595,
+      "drafter": "claude-haiku-5-5",
+      "chain": "amounts_match"
+    },
+    {
+      "no": "DKT-2026-000104",
+      "event_time": "2026-12-12T14:03:22.000Z",
+      "filed_at": "2026-12-12T14:07:21.841Z",
+      "latency_s": 240,
+      "late_by_s": 0,
       "drafter": "claude-haiku-5-5",
       "chain": "amounts_match"
     }

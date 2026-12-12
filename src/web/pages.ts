@@ -95,7 +95,7 @@ export function ledgerPage(c: Ctx, q: URLSearchParams): string {
   const hero = `<section class="hero" aria-labelledby="h1">
   <div class="hero__grid">
     <div class="hero__main">
-      <p class="eyebrow">The record · ran unattended <strong>${esc(unattended(s.running_hours))}</strong> since the ${esc(s.running_basis)}${s.first_anchor_at ? ` (<a href="${esc(c.anchorWallet ? solscanAcct(c.anchorWallet) : '/integrations/verify')}" rel="noopener">${esc(utc(s.first_anchor_at))}</a>)` : ''}</p>
+      <p class="eyebrow">The record · <strong>${esc(unattended(s.running_hours))}</strong> since the ${esc(s.running_basis)}${s.first_anchor_at ? ` (<a href="${esc(c.anchorWallet ? solscanAcct(c.anchorWallet) : '/integrations/verify')}" rel="noopener">${esc(utc(s.first_anchor_at))}</a>)` : ''}</p>
       <h1 id="h1" class="hero__title">Every cited figure filed with its call. <em>Anchored on Solana.</em></h1>
       <p class="lede">A clerk watches <span class="tag">${esc(String(s.universe.core + s.universe.admitted))} pools</span> and files a numbered report when long-tail liquidity moves; every figure links to the stored CoinGecko call it came from.</p>
     </div>
