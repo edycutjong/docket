@@ -1,0 +1,15 @@
+{
+  "cluster": "mainnet",
+  "label": "mainnet",
+  "signer": "Fwz43mQ78o8EzzAtFZjQQN1Sq9EFuwQwniFhSjeKLkjo",
+  "memo": "docket:v1|hb|2026-12-12T03|n=0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sig": "5cHJiFnNauM51WEK98sQMgnBW3KYadK4cnpHM8itz3mcqQdHZ3rNdZggBXUUg9UV8t7CZdQhP84QYUaQmextbYj9",
+  "slot": 480454520,
+  "blockTime": "2026-12-12T03:30:18.000Z",
+  "fee": 5000,
+  "solscan": "https://solscan.io/tx/5cHJiFnNauM51WEK98sQMgnBW3KYadK4cnpHM8itz3mcqQdHZ3rNdZggBXUUg9UV8t7CZdQhP84QYUaQmextbYj9",
+  "balance_before_sol": 0.08,
+  "memo_log_readback": "Program log: Memo (len 95): \"docket:v1|hb|2026-12-12T03|n=0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"",
+  "rpc": "https://solana-rpc.publicnode.com",
+  "sent_at": "2026-12-12T03:30:20.120Z"
+}
