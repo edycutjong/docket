@@ -143,7 +143,7 @@ export async function myDocket(d: WalletDeps, wallet: string, ip: string): Promi
       continue;
     }
     budget--; // every attempt spends a credit, so the cap counts attempts, not successes (a wallet of 50 pool-less tokens must not cost 50 credits)
-    const out = await admit(d, c.mint, `wallet:${ip}`, { via: 'wallet' });
+    const out = await admit(d, c.mint, `wallet:${ip}`, { via: 'wallet', band: d.band });
     const body = out.body as Json;
     if (body.status === 'admitted' || body.status === 'already_on_record') {
       c.status = body.status === 'admitted' ? 'admitted_now' : 'on_record';

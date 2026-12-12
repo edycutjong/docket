@@ -164,3 +164,17 @@ describe('admission only takes pools on DEXes that publish liquidity events (fou
     expect((db.prepare(`SELECT pool FROM tokens WHERE mint=?`).get(M2) as { pool: string }).pool).toMatch(/^PumpPool/);
   });
 });
+
+describe('a wallet admission also applies the reserve band to the POOL it would watch, not only to the token total', () => {
+  it('a $1,120 pool of a token whose total reserve is in band is previewed, not admitted', async () => {
+    const { admit } = await import('../src/worker/ctl.js');
+    const { d, db } = deps();
+    const M3 = 'P'.repeat(40);
+    const data = [{ attributes: { address: 'TinyPool' + '3'.repeat(30), name: 'W / SOL', reserve_in_usd: '1120', volume_usd: { h24: '1' }, fdv_usd: '1' }, relationships: { base_token: { data: { id: `solana_${M3}` } }, dex: { data: { id: 'pumpswap' } } } }];
+    d.cfg = { ...FORMS.admission, dexes: ['pumpswap'] };
+    d.cg = { ...d.cg, tokenPools: async () => ({ id: 'c_x', ok: true, status: 200, body: { data } }) as never };
+    const r = await admit(d, M3, 'ip', { via: 'wallet', band: d.band });
+    expect((r.body as any).reason).toBe('out_of_band'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(db.prepare(`SELECT COUNT(*) n FROM tokens`).get()).toEqual({ n: 0 });
+  });
+});

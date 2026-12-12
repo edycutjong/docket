@@ -70,7 +70,7 @@ function figures(r: CallResult, idx: number, row: Json): Figure[] {
   return out;
 }
 
-export async function admit(d: CtlDeps, mint: string, ip: string, opts: { via?: 'paste' | 'wallet' } = {}): Promise<AdmitReply> {
+export async function admit(d: CtlDeps, mint: string, ip: string, opts: { via?: 'paste' | 'wallet'; band?: { min: number; max: number } } = {}): Promise<AdmitReply> {
   const now = (d.now ?? (() => new Date()))();
   const iso = now.toISOString();
   const via = opts.via === 'wallet' ? ' via wallet' : '';
@@ -131,7 +131,7 @@ export async function admit(d: CtlDeps, mint: string, ip: string, opts: { via?: 
   const dex = String(top.row.relationships?.dex?.data?.id ?? '') || null;
   const slotsUsed = (d.db.prepare(`SELECT COUNT(*) n FROM tokens WHERE tracked=1`).get() as { n: number }).n;
 
-  const preview = (reason: 'major_pool' | 'slots_full'): AdmitReply => {
+  const preview = (reason: 'major_pool' | 'slots_full' | 'out_of_band'): AdmitReply => {
     rec('preview', pool, reason);
     const reply: AdmitReply = {
       code: 200,
@@ -139,12 +139,15 @@ export async function admit(d: CtlDeps, mint: string, ip: string, opts: { via?: 
         status: 'preview', reason, title, pool, dex, figures: figs, source_call: r.id,
         reason_text: reason === 'major_pool'
           ? `Major pool — not on the record. Its reserve is above the $${d.cfg.paste_reserve_max_usd.toLocaleString('en-US')} admission cap for pasted tokens, so it is not admitted.`
-          : `Watch list full — not on the record. All ${d.cfg.user_slots} slots for admitted tokens are in use.`,
+          : reason === 'out_of_band'
+            ? `Not on the record. The pool the clerk would watch for this token has a reserve of ${format('usd', String(reserve))}, outside the band wallet admissions use (${format('usd', String(opts.band?.min ?? 0))}–${format('usd', String(opts.band?.max ?? 0))}); paste the mint to admit it by choice.`
+            : `Watch list full — not on the record. All ${d.cfg.user_slots} slots for admitted tokens are in use.`,
       },
     };
     previewCache.set(mint, { at: Date.now(), reply });
     return reply;
   };
+  if (opts.via === 'wallet' && opts.band && (reserve < opts.band.min || reserve > opts.band.max)) return preview('out_of_band');
   if (reserve > d.cfg.paste_reserve_max_usd) return preview('major_pool');
   if (slotsUsed >= d.cfg.user_slots) return preview('slots_full');
 
