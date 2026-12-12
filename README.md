@@ -10,10 +10,8 @@ any visitor can recompute the whole chain in their browser.
 
 Data by [CoinGecko API](https://www.coingecko.com/en/api).
 
-**Track:** Long Tail — AI Agents with CoinGecko Data. **Built from 1 Dec 2026**, from scratch (first commit
-2026-12-12; nothing pre-existing is reused).
-
-*(Screenshots/GIFs, the architecture diagram and the DX report are added to this README before submission.)*
+**Track:** Long Tail — AI Agents with CoinGecko Data. Built for this hackathon from an empty repository (first commit
+2026-12-12 03:05 +07:00); nothing pre-existing is reused.
 
 ## Check it without any key (about 2 minutes)
 
@@ -29,19 +27,21 @@ npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.js
 ```
 
 The last command prints `PASS` for `bodies · pointers · filing_hash · merkle_root · memo_text · chain_memo` and
-`VERIFIED DKT-2026-000092` (a live $154,869 liquidity removal on a PumpSwap pool, amounts matched against the
-pool's own token accounts on chain).
+`VERIFIED DKT-2026-000092` (a $154,869 liquidity removal on a PumpSwap pool, filed 466 s after block time — one of
+the late filings counted below — with amounts matched against the pool's own token accounts on chain). The `--chain`
+step reads a public Solana RPC, so it needs network access; drop `--chain` for a fully offline check.
 
 The same checks run in the browser on `/verify/<filing no>` of the running app.
 
 ## Run it for real
 
 ```bash
-# the code reads process.env only (there is no .env loader): export the variables listed in .env.example, plus the keys.
-# keys are never stored in the repo:
-export COINGECKO_API_KEY=...        # CoinGecko API key (demo or pro; the worker caps itself at 21,000 credits/day)
+# the code reads process.env only (there is no .env loader): export the optional settings in .env.example
+# (PORT, DOCKET_DB, SOLANA_RPC_URL, ANCHOR_KEYPAIR) and the keys below. Keys are never stored in the repo:
+export COINGECKO_API_KEY=...        # a CoinGecko Pro API key (the onchain endpoints are used through the pro host); the worker caps itself at 21,000 credits/day
 export ANTHROPIC_API_KEY=...        # the Drafter/Investigator; (with none, or `DOCKET_LLM=off`, filings are template-only)
 npx tsx src/worker/main.ts          # the always-on loop (one SQLite writer, data/docket.db)
+# start the worker first: it creates data/docket.db, and the web UI exits with "ledger not found" until that file exists
 PORT=3103 npx tsx src/web/server.ts # the read-only web UI; it holds no keys. Open http://localhost:3103
 ```
 
@@ -62,11 +62,12 @@ and the credits spent).
 |---|---|
 | `pools/multi/{addresses}` | a 60 s snapshot of every watched pool; the Differ's reserve moves trigger event checks |
 | `pools/{pool}/liquidity_events` | the event rows a LIQ-1 filing is made from (amounts, sender, tx, block time) |
-| `tokens/{mint}/info`, `pools/{pool}/trades` | labels and context an opening statement or follow-up cites |
+| `tokens/{mint}/info` | token labels in opening statements |
 | `tokens/{mint}/top_holders` | holder facts for opening statements |
-| `wallets/{addr}/trades`, `wallets/{addr}/transfers` | the Investigator's fenced follow-ups on the event's sender |
-| wallet balances | `/my`: a connected or pasted wallet's long-tail holdings |
-| `dexes`, `token_pools`, `megafilter` | universe selection and admission checks |
+| `pools/{pool}/trades`, `wallets/{addr}/trades`, `wallets/{addr}/transfers` | Investigator follow-up tools, fenced by code to the event's pool/sender and window. Wired and tested; **not yet exercised on this ledger** (0 pool-trade calls; 1 wallet call, which returned HTTP 400) |
+| `tokens/{mint}/pools` | admission check when a visitor pastes a mint |
+| `onchain/wallets/{addr}/balances` (no `networks/solana` segment) | `/my`: a pasted or connected wallet's long-tail holdings |
+| `megafilter`, `dexes` | one-off universe selection and DEX coverage discovery, run as scripts (`scripts/pick_universe.ts`, `scripts/spike_coverage.ts`), not by the worker |
 
 Measured on this ledger (`/integrations/verify`, `evidence/bench/credits.json`): see the live counts of calls and
 credits per endpoint; the worker stops itself at 21,000 credits/day and keeps 2,000 in reserve for visitors.
@@ -87,7 +88,7 @@ and recomputes every filed figure: **0 unbound numerals in 93 filings (2,029 fac
   the chain and compare it byte for byte with the root they recompute.
 - **Onchain verification of each event.** The Clerk reads the event's transaction from a public Solana RPC
   (`getTransaction`) and checks signature, block time and — when the swap hit the pool's own token accounts —
-  the exact base and quote amounts against CoinGecko's event row (`chain_check`: `match` / `amounts_match`; the
+  the exact base and quote amounts against CoinGecko's event row (`chain_check`: `amounts_match`, `match`, or a named downgrade such as `unavailable` or `amounts_unchecked`; the
   filing says plainly when the RPC was unavailable and the filing rests on CoinGecko alone).
 - **Wallets.** `/my` accepts a Wallet Standard wallet (Phantom/Solflare/Backpack) or a pasted public address and
   shows that wallet's long-tail holdings against the ledger. "Count me" is a free `signMessage`, never a
@@ -97,15 +98,18 @@ and recomputes every filed figure: **0 unbound numerals in 93 filings (2,029 fac
 
 All numbers below come from scripts in `scripts/` writing to `evidence/`; none is typed by hand.
 
-- Ledger at the time of writing: 93 filings (77 opening statements, 16 liquidity-event filings), 7 mainnet
-  anchors covering 93 of 93 (`scripts/anchor_status.ts --chain`).
-- Time from block time to filing: 7 event filings were filed live, **p50 61 s, max 73 s**
-  (`evidence/bench/latency.json`). **9 of the 16 event filings are late** (worker gap, or the pool joined the
-  watch list after the event), and they are counted apart: over all 16, p50 is 584 s and p95 22,551 s. The product
+- Ledger at the time of writing: 93 filings (77 opening statements, 16 liquidity-event filings), 6 hourly mainnet
+  anchors (plus 1 heartbeat memo: 7 mainnet transactions) covering 93 of 93
+  (`scripts/anchor_status.ts --chain`: confirmed 6, chain memos equal 6/6).
+- Time from block time to filing: 7 event filings were filed live (within 300 s of block time), **p50 61 s, max 73 s**
+  (`evidence/bench/latency.json`). **9 of the 16 event filings were filed more than 300 s after block time** (a worker
+  gap, a pool that joined the watch list after the event, or an event that reached the trigger path late), and
+  they are counted apart: over all 16, p50 is 584 s and p95 22,551 s (`scripts/docket_status.ts`). The product
   does not claim a latency it did not measure.
 - The 6-hour kill test of the original 50-pool universe **failed its pre-registered bar** (3 events in 6 h against
-  10 needed): see [`docs/KILLTEST.md`](docs/KILLTEST.md). The universe was then widened once, as pre-registered, and
-  the second run is documented there too. Both runs are published; run 1 is never re-scored.
+  10 needed): see [`docs/KILLTEST.md`](docs/KILLTEST.md). The universe was then widened once, as pre-registered; the
+  second run (same bar) is in progress and its verdict will be added to the same document, pass or fail. Run 1 is
+  never re-scored.
 - Not built, and not claimed: holder-concentration filings (HOLD-1), push notifications (feeds are pull: Atom + JSON
   per token and per wallet), releasing idle admission slots. The amount check covers only swaps that move the pool's
   own token accounts; routed transactions stay at signature + block time.

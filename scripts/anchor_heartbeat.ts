@@ -11,7 +11,7 @@ import { loadKeypair, memoText, sendMemo } from '../src/lib/anchor.js';
 import { EMPTY_ROOT } from '../src/lib/merkle.js';
 
 const cluster = (process.env.ANCHOR_CLUSTER ?? 'mainnet') as 'mainnet' | 'devnet' | 'localnet';
-const rpc = cluster === 'mainnet' ? (process.env.SOLANA_RPC ?? 'https://solana-rpc.publicnode.com') : cluster === 'devnet' ? 'https://api.devnet.solana.com' : 'http://127.0.0.1:8899';
+const rpc = cluster === 'mainnet' ? (process.env.SOLANA_RPC_URL ?? process.env.SOLANA_RPC ?? 'https://solana-rpc.publicnode.com') : cluster === 'devnet' ? 'https://api.devnet.solana.com' : 'http://127.0.0.1:8899';
 const conn = new Connection(rpc, 'confirmed');
 mkdirSync('evidence/anchor', { recursive: true });
 

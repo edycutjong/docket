@@ -11,3 +11,4 @@ coverage/
 *.db-shm
 data/
 graphify-out/
+!.env.example
