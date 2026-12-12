@@ -2,8 +2,9 @@
 
 > **Update 2026-12-12 03:30 UTC (10:30 WIB) — run 2.** After this FAIL the human chose the widen-once retry that was
 > pre-registered before any data: this file's first version (commit 357db0b, 20:27 UTC — before run 1's first event at
-> 21:25 UTC) already reads "A widen-once retry (wider band, $500 floor) happens only if the human […]", and the band (reserve
-> 10K–5M USD) was fixed in the build's decision record before the build began. Applied unchanged: reserve 10K–5M USD, LIQ-1
+> 21:25 UTC) already reads "A widen-once retry (wider band, $500 floor) happens only if the human […]". The exact band (reserve
+> 10K–5M USD) is first committed in 9fa471e, after run 1 failed, so what was pre-registered in public is the retry and the $500
+> floor; the band numbers are the retry's own. Applied as chosen: reserve 10K–5M USD, LIQ-1
 > floor $500, the same 3 covered DEXes; universe re-picked by the same rule = 50 PumpSwap pools (`config/universe.json`,
 > commit 9fa471e; the `amendment` timestamp there is when it was applied, not when it was chosen). Run 2 records 03:30:40 → 09:30:40 UTC (10:30:40 → 16:30:40 WIB) into
 > `evidence/killtest-run2/` against the **same bar** (≥ 10 events detected ≤ 300 s, ≤ 25,000 credits/day). Its verdict
@@ -102,8 +103,8 @@ Same bar as run 1, applied unchanged: ≥ 10 events detected ≤ 300 s after onc
 | Window | 2026-12-12 03:30:40Z → 09:30:40Z (6 h), 50 PumpSwap pools | 6 h |
 | Events recorded (remove, ≥ $500) | **10** | — |
 | Detected ≤ 300 s after block time | **6** (49, 30, 216, 198, 14, 193 s) | ≥ 10 |
-| Detected later (sweep or recheck path) | 4 (844, 864, 515, 568 s) | — |
-| Latency p50 / max / min (all 10) | 216 s / 864 s / 14 s | — |
+| Detected later | 4 (844, 864 and 568 s via the sweep, 515 s via a trigger check) | — |
+| Latency, all 10 | median 207 s (the recorder's nearest-rank p50 is 216 s), max 864 s, min 14 s | — |
 | Credits per day, projected | 10,792 (2,698 local credits in the window) | ≤ 25,000 ✓ |
 | Errors / non-2xx | 0 / 0 | — |
 

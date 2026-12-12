@@ -31,11 +31,11 @@
 Data by [CoinGecko API](https://www.coingecko.com/en/api).
 
 **Track:** Long Tail — AI Agents with CoinGecko Data. Built for this hackathon from an empty repository (first commit
-2026-12-12 03:05 +07:00); nothing pre-existing is reused.
+2026-12-12 03:05 +07:00).
 
 **Status, stated plainly:** the pre-registered 6-hour kill test missed its bar on both runs (run 2 ended 16:30 WIB:
 10 events recorded, 6 detected within 5 minutes, 10 needed — [`docs/KILLTEST.md`](docs/KILLTEST.md)). The worker was
-stopped at 16:36 WIB on 2026-12-12 and the ledger is frozen at 98 filings; everything below is measured on that
+stopped at 16:32 WIB on 2026-12-12 and the ledger is frozen at 98 filings; everything below is measured on that
 ledger. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
 quickest way to see the system work is the no-key check under [Getting Started](#-getting-started).
 
@@ -83,11 +83,12 @@ from. An LLM asked to write that report will happily write a plausible number.
 
 ### The Solution
 
-Docket is an autonomous clerk for long-tail Solana tokens. It watches pools on PumpSwap and Meteora (the DEXes where
-CoinGecko tracks liquidity events), and when liquidity moves it files a numbered report (`DKT-2026-000092`). **Every
-figure that comes from CoinGecko or from the chain carries a pointer into the stored API response it was read from; the
-few values Docket makes itself (two clock times, one derived share, a few counts) are labelled as such and sealed by the
-filing hash. A draft containing a number the Clerk cannot trace to a stored call is struck and never filed.**
+Docket is an autonomous clerk for long-tail Solana tokens. It watches 50 PumpSwap pools, plus any pool a visitor admits (so far one Meteora pool);
+CoinGecko tracks liquidity events on PumpSwap and two Meteora pool types. When liquidity moves it files a numbered report (`DKT-2026-000092`). **Every
+dollar figure, date and address that comes from CoinGecko or from the chain carries a pointer into the stored API response it was
+read from. The values Docket computes itself (clock times, shares and differences derived from cited figures, and counts,
+including counts of CoinGecko rows) are typed as such and sealed by the filing hash. A draft containing a number the Clerk
+cannot trace to a stored call is struck and never filed.**
 
 The parts, in the order a liquidity event passes through them: the **Differ** spots reserve moves in 60-second pool
 snapshots; the **Investigator** (a model) proposes one label for the event from fenced tool calls; the **Drafter** (a
@@ -154,7 +155,7 @@ and recomputes every filed figure: **0 unbound numerals in 98 filings (2,148 fac
 - **Onchain anchoring (Solana mainnet).** Hourly Merkle root of the filings → one Solana Memo transaction
   (`docket:v1|root|<hour>|seq=<a>-<b>|n=<count>|<root>`). Every transaction is listed with its Solscan link in
   [`docs/PROOF.md`](docs/PROOF.md) (generated from the ledger by `scripts/proof_table.ts`: 10 confirmed mainnet
-  transactions on 2026-12-12 09:19 UTC — 1 heartbeat and 9 hourly roots, covering 97 of the 98 filings). The `/verify`
+  transactions on 2026-12-12 09:32 UTC — 1 heartbeat and 9 hourly roots, covering 97 of the 98 filings). The `/verify`
   page and `verify_filing.ts --chain` read the Memo back from the chain and compare it byte for byte with the root they
   recompute.
 - **Onchain verification of each event.** The Clerk reads the event's transaction from a public Solana RPC
@@ -169,8 +170,8 @@ and recomputes every filed figure: **0 unbound numerals in 98 filings (2,148 fac
 
 ## 📊 Engineering Rigor
 
-All numbers below come from scripts in `scripts/` writing to `evidence/`; none is typed by hand. Measured 2026-12-12
-09:19 UTC; the ledger keeps growing, so re-run the scripts for current values.
+All numbers below come from scripts in `scripts/` writing to `evidence/`, except the test count, which is `npm test` run by hand. Measured 2026-12-12
+09:32 UTC (evals run 09:22 UTC); the ledger keeps growing, so re-run the scripts for current values.
 
 | Metric | Value | Source |
 |---|---|---|
@@ -202,11 +203,11 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`; none i
 ### Honest limits (10)
 
 1. **The pre-registered 6-hour kill test missed its bar on both runs.** Run 1: 3 events recorded in 6 h, 2 of them
-   detected within 5 minutes, 10 needed. The universe was then widened once, as pre-registered. Run 2 (same bar): 10
+   detected within 5 minutes, 10 needed. The universe was then widened once (the retry and its $500 floor were committed before run 1; the exact band numbers were first committed after it, see the note at the top of that file). Run 2 (same bar): 10
    events recorded, **6 detected within 5 minutes, 10 needed**; credits fine. Both are published in
    [`docs/KILLTEST.md`](docs/KILLTEST.md) and neither is re-scored. The worker was stopped on the verdict, so the ledger is frozen.
 2. **No public URL, no outside users.** The worker and web server ran on one machine; no outside user has signed or
-   verified through them (`/my` prints "Outside wallets that signed: N"). Latency is claimed only where measured:
+   verified through them (`/my` prints "Outside wallets that signed “count me”: N"). Latency is claimed only where measured:
    11 live filings, p50 61 s; 10 of 21 were late and are shown as late.
 3. **The amount check covers only swaps that move the pool's own token accounts**; routed transactions stay at
    signature + block time.
@@ -214,7 +215,7 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`; none i
    400 (our request window reached past now; fixed in code, never run live). Pool trades were never called and have no
    test. `DKT-2026-000088` did have an Investigator run (3 stored calls, label `unknown`) that its page and API did not
    show: the lookup compared `…:46Z` with `…:46.000Z` as strings. Fixed after the filings were captured, so the pinned
-   `evidence/ledger/DKT-2026-000088.json` still says `"investigator": null`. Runs shown with their tool calls are on `DKT-2026-000051`.
+   `evidence/ledger/DKT-2026-000088.json` still says `"investigator": null`. The string compare hid the run on the page and API of all 21 liquidity-event filings. A run with its tool calls is exported in `evidence/ledger/DKT-2026-000051.json` (`investigator_runs`).
 5. **Not every figure carries a pointer.** In `DKT-2026-000088`, 7 of 19 facts (detected and filed times, the derived
    share, latency, Investigator call count, form, event call id) point into no stored response; the hash seals them, nothing re-derives them.
 6. **Clock times are Docket's own clock**; the Solana memo proves only that the record existed by the anchor's block time.
@@ -224,7 +225,7 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`; none i
    2026-12-12T04:59:07Z. The fix is a schema migration on an append-only table; it was held while run 2 recorded and
    then the worker stopped.
 8. **Outside model review found real defects, kept as regressions** ([`test/a2a-r03.test.ts`](test/a2a-r03.test.ts)).
-   Held, not fixed: credit accounting scoped to the interactive caller, negative latency clamping to 0 s on a clock
+   Held, not fixed, among others: credit accounting scoped to the interactive caller, negative latency clamping to 0 s on a clock
    behind chain time, schema migrations (`user_version`), and a null `trigger_id` on Drafter run records.
 9. **Wallet flow**: no run with a real Phantom/Solflare/Backpack extension is recorded; it is tested against a scripted stand-in.
 10. **Not built, and not claimed:** holder-concentration filings, push notifications (feeds are pull: Atom + JSON

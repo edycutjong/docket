@@ -1,6 +1,6 @@
 # DX report — building on the CoinGecko On-Chain API (SDK 9.1.0) in one day
 
-Written for the CoinGecko team and for anyone reading the repo. Source: the spike on 2026-12-11 20:09–20:30 UTC (40 Solana DEXes listed, 35 had a pool to test)
+Written for the CoinGecko team and for anyone reading the repo. Source: the spike on 2026-12-11 20:09–20:23 UTC (40 Solana DEXes listed, 35 had a pool to test)
 ([`SPIKE.md`](SPIKE.md), raw files in `evidence/spike/`) plus what the live ledger stored afterwards
 (`calls` table, 2026-12-12). Every number here comes from those files (approximate values are marked ≈ or "about"). Where we do not know the cause we say so.
 
@@ -63,5 +63,5 @@ Source: `evidence/spike/credits.json`, background traffic on the shared key subt
 ## Cost of the spike
 
 202 calls through our choke point (local count 127 credits before we knew `/key` was billed; about 172 with the 45 `/key`
-calls), plus about 2 credits for each of the 40 DEXes and 90 burst calls in `spike_coverage.ts`, and 50 in `spike_rate.ts`.
+calls), plus the per-DEX probes in `spike_coverage.ts` and the burst calls behind the credits table (not separately metered here), and the 50-pool look-back in `spike_rate.ts`.
 The account-wide `/key` moved 267 during `spike.ts`, but sibling entries shared the key and were active.

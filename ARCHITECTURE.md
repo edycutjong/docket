@@ -72,13 +72,14 @@ flowchart LR
   API --> DBR
   PG -- "POST routes only" --> CTL
   V -- "1 loads the proof bundle" --> LIB
-  LIB -- "2 re-hash stored bodies · 3 re-read cited values<br/>4 filing hash (RFC 8785) · 5 Merkle root<br/>6 memo text" --> V
-  LIB -- "7 read the Memo tx back, compare" --> RPC
+  LIB -- "2 re-hash stored bodies · 3 re-read cited values<br/>4 filing hash (RFC 8785) · 5 Merkle root" --> V
+  LIB -- "6 fetch the anchor tx, decode its memo" --> RPC
+  LIB -- "7 compare it with the memo computed here" --> V
 ```
 
-`/verify/<no>` runs seven numbered steps in the browser (fetch the bundle, then the six checks on the edges above); the CLI,
+`/verify/<no>` runs seven numbered steps in the browser (fetch the bundle, then six checks on the edges above); the CLI,
 `npx tsx scripts/verify_filing.ts check <bundle> --chain`, runs the same library from a terminal with no Docket server and
-prints them as six named checks: `bodies · pointers · filing_hash ·
+prints them as six named checks (`memo_text` is its own check there, `chain_memo` covers steps 6 and 7): `bodies · pointers · filing_hash ·
 merkle_root · memo_text · chain_memo`.
 
 ## 3. Ledger tables that carry the guarantees

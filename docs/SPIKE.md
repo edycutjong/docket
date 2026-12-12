@@ -1,4 +1,4 @@
-# SPIKE — CoinGecko SDK + Solana + model ids, measured 2026-12-11 20:09–20:30 UTC
+# SPIKE — CoinGecko SDK + Solana + model ids, measured 2026-12-11 20:09–20:23 UTC
 
 Every number below comes from a file in `evidence/spike/` that a script in `scripts/` wrote. Nothing is
 estimated unless it says so.
@@ -141,6 +141,5 @@ registered anyway; no value was tuned to this number. The widen-once option (HUM
 ## Spike cost
 
 `results.json`: 202 calls through `cg.fetch`. The local count was 127 credits, before `/key` was known to be billed;
-add 45 `/key` calls ≈ 172. `spike_coverage.ts` used about 2 credits for each of 40 DEXes plus 90 calls of bursts, and
-`spike_rate.ts` used 50. The account-wide `/key` moved 267 during `spike.ts`, but sibling entries were active at the
+add 45 `/key` calls ≈ 172. `spike_coverage.ts` (per-DEX probes plus the bursts) and `spike_rate.ts` (50 calls) were not metered separately. The account-wide `/key` moved 267 during `spike.ts`, but sibling entries were active at the
 same time.
