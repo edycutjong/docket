@@ -166,6 +166,11 @@ async function diagProbe(pool: string, sinceMs: number) {
 const LIQ1_MAX_ERRORS = 3;
 const RECONCILE_S = 300;
 const queuedLiq1 = new Set<string>();
+// a2a r03 (P1-11): model spend is bounded per UTC day by the tokens agent_runs already records; past the cap the Clerk files
+// on the deterministic path (no Investigator) with template text — visible in the heartbeat, never silent
+const LLM_DAILY_TOKENS = 2_000_000;
+const llmTokensToday = () => (db.prepare(`SELECT COALESCE(SUM(COALESCE(tokens_in,0) + COALESCE(tokens_out,0)),0) n FROM agent_runs WHERE started_at >= ?`).get(new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z') as { n: number }).n;
+const llmOn = () => !!ai && llmTokensToday() < LLM_DAILY_TOKENS;
 const liq1Key = (pool: string, ref: EventRowRef) => `LIQ-1|${pool}|${(loadBody(db, ref.call_id).body as Json).data[ref.index].id}`;
 const attempt = (key: string, outcome: 'error' | 'deferred' | 'skipped_tx_error' | 'abandoned', note: string) =>
   db.prepare(`INSERT INTO liq1_attempts (key, at, outcome, note) VALUES (?,?,?,?)`).run(key, new Date().toISOString(), outcome, note.slice(0, 300));
@@ -215,7 +220,7 @@ function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string
     const ctx = { pool, mint, kind: a.kind, event_time: a.block_timestamp, tx_hash: a.tx_hash ?? null, tx_from_address: a.tx_from_address ?? null, volume_in_usd: a.volume_in_usd };
     let proposed: string = 'unknown';
     let invCalls: string[] = [];
-    if (ai && !deterministic) {
+    if (ai && !deterministic && llmOn()) {
       const inv = await investigate(ai, cg, db, ctx, triggerId);
       proposed = inv.label;
       invCalls = inv.call_ids;
@@ -241,7 +246,7 @@ function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string
       return;
     }
     for (const s of input.sanitised) db.prepare(`INSERT INTO sanitised (mint, field, why, call_id, at) VALUES (?,?,?,?,?)`).run(mint, s.field, s.why, null, new Date().toISOString());
-    const res = await file(db, input, deterministic ? null : drafter);
+    const res = await file(db, input, deterministic || !llmOn() ? null : drafter);
     if (res) {
       counters.filed++;
       counters.withheld += res.withheld.length;
@@ -326,7 +331,7 @@ async function open0(pool: string) {
     backfill: { call_ids: ids, rows, window_h: windowH, floor_usd: FLOOR, coverage }, detected_at: new Date().toISOString(),
   });
   for (const s of input.sanitised) db.prepare(`INSERT INTO sanitised (mint, field, why, call_id, at) VALUES (?,?,?,?,?)`).run(mint, s.field, s.why, ti.id, new Date().toISOString());
-  const res = await file(db, input, drafter);
+  const res = await file(db, input, llmOn() ? drafter : null);
   if (res) {
     counters.open0++;
     counters.withheld += res.withheld.length;
@@ -343,7 +348,8 @@ function heartbeat() {
     status,
     counters,
     credits_today: cg.creditsToday(),
-    llm: ai ? 'on' : 'off (template mode)',
+    llm: !ai ? 'off (template mode)' : llmOn() ? 'on' : `daily model budget reached (${LLM_DAILY_TOKENS} tokens) — template mode until 00:00 UTC`,
+    llm_tokens_today: llmTokensToday(),
     queue: filingQueue.length,
     rechecks: rechecks.length,
     budget_tokens: budget.available(Date.now()),
