@@ -1,0 +1,171 @@
+{
+  "measured_at": "2026-12-12T04:55:52.727Z",
+  "definition": "seconds from the transaction block time (CoinGecko block_timestamp) to filed_at, per LIQ-1 filing; live = late_by_s is 0",
+  "live": {
+    "n": 7,
+    "p50_s": 61,
+    "p95_s": 73,
+    "min_s": 20,
+    "max_s": 73,
+    "within_300s": 7
+  },
+  "late": {
+    "n": 9,
+    "note": "filed after a worker gap or for a pool that joined the universe after the event; each carries late_by_s on its filing"
+  },
+  "chain_levels": {
+    "match": 14,
+    "unavailable": 1,
+    "amounts_match": 1
+  },
+  "by_drafter": {
+    "model": 15,
+    "template": 1
+  },
+  "filings": [
+    {
+      "no": "DKT-2026-000051",
+      "event_time": "2026-12-11T21:25:41.000Z",
+      "filed_at": "2026-12-11T21:26:26.173Z",
+      "latency_s": 45,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000052",
+      "event_time": "2026-12-12T00:36:17.000Z",
+      "filed_at": "2026-12-12T00:37:29.457Z",
+      "latency_s": 72,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000053",
+      "event_time": "2026-12-12T01:21:53.000Z",
+      "filed_at": "2026-12-12T01:22:53.714Z",
+      "latency_s": 61,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000056",
+      "event_time": "2026-12-12T01:14:05.000Z",
+      "filed_at": "2026-12-12T03:30:55.358Z",
+      "latency_s": 8210,
+      "late_by_s": 7910,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000057",
+      "event_time": "2026-12-11T21:15:11.000Z",
+      "filed_at": "2026-12-12T03:31:02.477Z",
+      "latency_s": 22551,
+      "late_by_s": 22251,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000060",
+      "event_time": "2026-12-12T00:39:59.000Z",
+      "filed_at": "2026-12-12T03:31:16.716Z",
+      "latency_s": 10278,
+      "late_by_s": 9978,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000062",
+      "event_time": "2026-12-11T22:18:54.000Z",
+      "filed_at": "2026-12-12T03:31:28.827Z",
+      "latency_s": 18755,
+      "late_by_s": 18455,
+      "drafter": "claude-haiku-5-5",
+      "chain": "unavailable"
+    },
+    {
+      "no": "DKT-2026-000065",
+      "event_time": "2026-12-12T02:13:04.000Z",
+      "filed_at": "2026-12-12T03:31:42.211Z",
+      "latency_s": 4718,
+      "late_by_s": 4418,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000066",
+      "event_time": "2026-12-11T23:06:02.000Z",
+      "filed_at": "2026-12-12T03:31:50.306Z",
+      "latency_s": 15948,
+      "late_by_s": 15648,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000073",
+      "event_time": "2026-12-12T03:24:14.000Z",
+      "filed_at": "2026-12-12T03:33:58.010Z",
+      "latency_s": 584,
+      "late_by_s": 284,
+      "drafter": "template",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000081",
+      "event_time": "2026-12-12T03:21:39.000Z",
+      "filed_at": "2026-12-12T03:44:23.073Z",
+      "latency_s": 1364,
+      "late_by_s": 1064,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000085",
+      "event_time": "2026-12-12T03:49:52.000Z",
+      "filed_at": "2026-12-12T03:51:05.301Z",
+      "latency_s": 73,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000086",
+      "event_time": "2026-12-12T03:57:11.000Z",
+      "filed_at": "2026-12-12T03:57:30.999Z",
+      "latency_s": 20,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000087",
+      "event_time": "2026-12-12T03:57:15.000Z",
+      "filed_at": "2026-12-12T03:58:26.120Z",
+      "latency_s": 71,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000088",
+      "event_time": "2026-12-12T04:01:46.000Z",
+      "filed_at": "2026-12-12T04:02:20.843Z",
+      "latency_s": 35,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "match"
+    },
+    {
+      "no": "DKT-2026-000092",
+      "event_time": "2026-12-12T04:46:22.000Z",
+      "filed_at": "2026-12-12T04:54:07.518Z",
+      "latency_s": 466,
+      "late_by_s": 166,
+      "drafter": "claude-haiku-5-5",
+      "chain": "amounts_match"
+    }
+  ]
+}

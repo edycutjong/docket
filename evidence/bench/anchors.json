@@ -1,0 +1,52 @@
+{
+  "measured_at": "2026-12-12T04:55:55.364Z",
+  "anchors_by_status": {
+    "confirmed": 5
+  },
+  "confirmed": 5,
+  "newest_confirmed": {
+    "hour_utc": "2026-12-12T03",
+    "memo_sig": "3SW7gRCmY54LVBGgPD6SqVcK9UyubxQDefYRu83mqZi4eNh6uQ8FDVvaQnmf2eaQLpQNXZWuhWrPDLTqm92t8LeS",
+    "slot": 480462924
+  },
+  "filings_total": 92,
+  "unanchored_filings": 5,
+  "oldest_unanchored": {
+    "no": "DKT-2026-000088",
+    "filed_at": "2026-12-12T04:02:20.843Z",
+    "age_min": 54
+  },
+  "note": "filings of the hour still open are unanchored by design (anchors only at the next hour boundary); a growing age beyond ~1 h would mean the Anchorer is failing",
+  "chain": [
+    {
+      "hour_utc": "2026-12-12T03",
+      "memo_sig": "3SW7gRCmY54LVBGgPD6SqVcK9UyubxQDefYRu83mqZi4eNh6uQ8FDVvaQnmf2eaQLpQNXZWuhWrPDLTqm92t8LeS",
+      "slot": 480462924,
+      "onchain_memo_equals_ledger": true
+    },
+    {
+      "hour_utc": "2026-12-12T01",
+      "memo_sig": "UuHoBmNLhACcxEiYNMQyArYYi4VreKm5HqCDrksVcKG88ajM2PDW6HmMA9aS2jHsxnvDpk8LBZ64NqnWZuZibHz",
+      "slot": 480454702,
+      "onchain_memo_equals_ledger": true
+    },
+    {
+      "hour_utc": "2026-12-12T00",
+      "memo_sig": "3smKDWDYhvkDGnk4zUYPtJTV2xqtHDHneXP8xz53bBjMRtCvziCXAGjKv7RLFK2aSpz6QoNQwj5EXBAxCcJaVLqi",
+      "slot": 480454695,
+      "onchain_memo_equals_ledger": true
+    },
+    {
+      "hour_utc": "2026-12-11T21",
+      "memo_sig": "mPP3cCP8ZvcZqh62xJgvx5pHSMkKZpQ69EfX8vDtgtmgDazYGxuVY15JZcPmQVHL3JoMnsUd5kRzmWdzkvoydky",
+      "slot": 480454688,
+      "onchain_memo_equals_ledger": true
+    },
+    {
+      "hour_utc": "2026-12-11T20",
+      "memo_sig": "CEsAVKdNyN2L5soJwCusjTk7cVpwtkZV5VcmahTwpMQV8nzRVAqoePKgj3KRwA1rDL6hR3nN7NmR7cgbNdjotFU",
+      "slot": 480454682,
+      "onchain_memo_equals_ledger": true
+    }
+  ]
+}

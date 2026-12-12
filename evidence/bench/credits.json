@@ -1,0 +1,88 @@
+{
+  "measured_at": "2026-12-12T04:55:53.127Z",
+  "counted_from": "the calls table (every CoinGecko call passes cg.fetch() and is stored with its credits)",
+  "caps": {
+    "worker_daily": 21000,
+    "daily_total": 23000,
+    "ringfence_interactive": 2000,
+    "monthly_sub_cap": 160000
+  },
+  "today": {
+    "utc_day": "2026-12-12",
+    "credits": 2423,
+    "share_of_daily_total": 0.105
+  },
+  "month": {
+    "utc_month": "2026-12",
+    "credits": 4062,
+    "share_of_sub_cap": 0.025
+  },
+  "by_day": [
+    {
+      "day": "2026-12-11",
+      "credits": 1639,
+      "calls": 1639
+    },
+    {
+      "day": "2026-12-12",
+      "credits": 2423,
+      "calls": 2430
+    }
+  ],
+  "by_family": [
+    {
+      "family": "liquidity_events",
+      "credits": 3431,
+      "calls": 3435,
+      "avg_latency_ms": 336
+    },
+    {
+      "family": "pools_multi",
+      "credits": 452,
+      "calls": 454,
+      "avg_latency_ms": 402
+    },
+    {
+      "family": "top_holders",
+      "credits": 93,
+      "calls": 93,
+      "avg_latency_ms": 318
+    },
+    {
+      "family": "token_info",
+      "credits": 77,
+      "calls": 77,
+      "avg_latency_ms": 376
+    },
+    {
+      "family": "token_pools",
+      "credits": 4,
+      "calls": 4,
+      "avg_latency_ms": 403
+    },
+    {
+      "family": "megafilter",
+      "credits": 3,
+      "calls": 3,
+      "avg_latency_ms": 598
+    },
+    {
+      "family": "wallet_balances",
+      "credits": 2,
+      "calls": 2,
+      "avg_latency_ms": 1181
+    },
+    {
+      "family": "wallet_trades",
+      "credits": 0,
+      "calls": 1,
+      "avg_latency_ms": 301
+    }
+  ],
+  "non_2xx_calls": [
+    {
+      "status": 400,
+      "n": 7
+    }
+  ]
+}
