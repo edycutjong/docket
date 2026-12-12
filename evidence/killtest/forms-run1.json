@@ -1,0 +1,22 @@
+{
+  "_comment": "Pre-registered 2026-12-12 before the first data call (architecture.md 'Pre-registered values'). Constants, printed on /integrations/verify; never tuned silently after the kill test — any change is dated here.",
+  "registered_at": "2026-12-12T03:00:00+07:00",
+  "cadence": { "snapshot_s": 60, "sweep_min": 15, "recheck_lag_s": [60, 120, 240] },
+  "LIQ-1": {
+    "liq_event_usd": 1000,
+    "trigger": "|Δreserve_in_usd − 0.5·reserve_in_usd·Δbase_token_price_usd%| ≥ liq_event_usd between consecutive snapshots",
+    "cooldown_s": 180,
+    "trigger_budget_per_day": 4000
+  },
+  "HOLD-1": { "hold_move_pp": 3 },
+  "readd": { "readd_window_s": 120, "readd_min_frac": 0.8 },
+  "admission": { "paste_reserve_max_usd": 20000000, "user_slots": 25, "per_ip_per_hour": 3, "global_per_day": 20 },
+  "credits": { "worker_daily_cap": 23000, "interactive_ringfence_daily": 2000, "kill_rule_daily_max": 25000 },
+  "kill_test": {
+    "duration_h": 6,
+    "pass_events": 10,
+    "pass_latency_s": 300,
+    "branch_c_reading": "amended",
+    "branch_c_note": "if CoinGecko + RPC give no event time (spike item g → branch c), the onchain-time clause becomes appearance-to-filing ≤ 5 min, printed as an amendment (HUMAN-TODO 22 default)"
+  }
+}
