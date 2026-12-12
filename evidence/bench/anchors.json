@@ -1,23 +1,25 @@
 {
-  "measured_at": "2026-12-12T04:55:55.364Z",
+  "measured_at": "2026-12-12T05:02:25.541Z",
   "anchors_by_status": {
-    "confirmed": 5
+    "confirmed": 6
   },
-  "confirmed": 5,
+  "confirmed": 6,
   "newest_confirmed": {
-    "hour_utc": "2026-12-12T03",
-    "memo_sig": "3SW7gRCmY54LVBGgPD6SqVcK9UyubxQDefYRu83mqZi4eNh6uQ8FDVvaQnmf2eaQLpQNXZWuhWrPDLTqm92t8LeS",
-    "slot": 480462924
+    "hour_utc": "2026-12-12T04",
+    "memo_sig": "3CYuGwhsbi7pj5zziCvidqs6csJ96CJZ4Dmf6EJL5msFtYj9vFARGaE4xZwv6u2mHmJaBzw1dMXPiTnu12UHgmCc",
+    "slot": 480479863
   },
-  "filings_total": 92,
-  "unanchored_filings": 5,
-  "oldest_unanchored": {
-    "no": "DKT-2026-000088",
-    "filed_at": "2026-12-12T04:02:20.843Z",
-    "age_min": 54
-  },
+  "filings_total": 93,
+  "unanchored_filings": 0,
+  "oldest_unanchored": null,
   "note": "filings of the hour still open are unanchored by design (anchors only at the next hour boundary); a growing age beyond ~1 h would mean the Anchorer is failing",
   "chain": [
+    {
+      "hour_utc": "2026-12-12T04",
+      "memo_sig": "3CYuGwhsbi7pj5zziCvidqs6csJ96CJZ4Dmf6EJL5msFtYj9vFARGaE4xZwv6u2mHmJaBzw1dMXPiTnu12UHgmCc",
+      "slot": 480479863,
+      "onchain_memo_equals_ledger": true
+    },
     {
       "hour_utc": "2026-12-12T03",
       "memo_sig": "3SW7gRCmY54LVBGgPD6SqVcK9UyubxQDefYRu83mqZi4eNh6uQ8FDVvaQnmf2eaQLpQNXZWuhWrPDLTqm92t8LeS",

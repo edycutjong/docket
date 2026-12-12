@@ -1,11 +1,11 @@
 {
-  "measured_at": "2026-12-12T04:55:53.521Z",
+  "measured_at": "2026-12-12T05:02:23.700Z",
   "wallets_counted_signed": 0,
   "wallets_looked_up": 2,
-  "wallet_lookups": 2,
+  "wallet_lookups": 4,
   "distinct_lookup_visitors": 1,
-  "tokens_admitted_by_wallets": 3,
+  "tokens_admitted_by_wallets": 4,
   "tokens_admitted_by_paste": 1,
-  "receipts_issued": 2,
+  "receipts_issued": 10,
   "caveat": "lookups of a public address are not users; only signed count-me wallets are counted, and the team’s own tests are among them unless submission/traction.md separates them"
 }

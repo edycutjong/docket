@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-12T04:55:52.727Z",
+  "measured_at": "2026-12-12T05:02:22.899Z",
   "definition": "seconds from the transaction block time (CoinGecko block_timestamp) to filed_at, per LIQ-1 filing; live = late_by_s is 0",
   "live": {
     "n": 7,
