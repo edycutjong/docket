@@ -37,7 +37,11 @@ The same checks run in the browser on `/verify/<filing no>` of the running app.
 
 ## One filing, four pages (running app, 2026-12-12)
 
-All four pictures are of the same real filing, `DKT-2026-000088`, captured from a local instance of the running app (no public URL yet) at 1280 px wide.
+<p align="center"><img src="docs/broll.gif" alt="Screen capture of filing DKT-2026-000088 in the running app, 11 seconds, looped: two AI drafts withheld by the Clerk at 04:02:18 and 04:02:19 UTC; the filing page loads and its FILED stamp presses, 04:02:20 UTC; a click on $196,193 opens the stored CoinGecko response with that value marked; the in-browser check ticks its seven steps and ends at the Solana memo, 107 bytes identical." width="100%"></p>
+
+**In motion (11.4 s, looped):** one browser session on the running app, in the order a reader would go: the two struck drafts, the FILED stamp, a click on a cited figure, the in-browser check. Cropped and cut between pages, never sped up; the pointer is drawn where the real mouse moved (a headless browser paints none). Every click, the verify timings and the source time of each shot: [`evidence/ledger/broll-2026-12-12.json`](evidence/ledger/broll-2026-12-12.json).
+
+The four screenshots below are of the same real filing, `DKT-2026-000088`, captured from a local instance of the running app (no public URL yet) at 1280 px wide.
 The API state at capture time is pinned in [`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json),
 and the filing's portable proof bundle is [`evidence/verify/DKT-2026-000088.bundle.json`](evidence/verify/DKT-2026-000088.bundle.json).
 

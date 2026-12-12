@@ -1,0 +1,344 @@
+{
+ "what": "State behind the b-roll of filing DKT-2026-000088: one continuous browser session on the running app, captured as a lossless screencast at 2x and edited without changing playback speed. Every number on screen is in this file or elsewhere in evidence/.",
+ "captured_from": "http://localhost:3103 (the running app on this machine; no public URL yet)",
+ "session_utc": [
+  "2026-12-12T08:14:57.537Z",
+  "2026-12-12T08:15:17.085Z"
+ ],
+ "viewport": "1120x880 CSS px at device scale 2",
+ "frames_captured": 152,
+ "console_errors": 0,
+ "pages_in_order": [
+  "/f/DKT-2026-000088",
+  "/c/c_01M9M6MJE143TYHYASDNDK695C?p=%2Fdata%2F0%2Fattributes%2Fvolume_in_usd#hit",
+  "/f/DKT-2026-000088",
+  "/verify/DKT-2026-000088"
+ ],
+ "real_inputs": {
+  "clicks": [
+   {
+    "at_s": 7.165,
+    "on": "chip $196,193"
+   },
+   {
+    "at_s": 10.656,
+    "on": "recompute here"
+   },
+   {
+    "at_s": 13.956,
+    "on": "verify this filing"
+   }
+  ],
+  "wheel_scrolls": [
+   {
+    "end_s": 9.417,
+    "dy_css_px": -330
+   },
+   {
+    "end_s": 16.619,
+    "dy_css_px": 330
+   }
+  ]
+ },
+ "recompute_here_result": "✓ matches",
+ "verify_in_browser": {
+  "clicked_s": 13.956,
+  "state_changes_ms_after_click": [
+   {
+    "ms": 107,
+    "id": "vs-calls",
+    "class": "vstep vstep--ok"
+   },
+   {
+    "ms": 228,
+    "id": "vs-bodies",
+    "class": "vstep vstep--run"
+   },
+   {
+    "ms": 235,
+    "id": "vs-bodies",
+    "class": "vstep vstep--ok"
+   },
+   {
+    "ms": 358,
+    "id": "vs-pointers",
+    "class": "vstep vstep--ok"
+   },
+   {
+    "ms": 358,
+    "id": "vs-pointers",
+    "class": "vstep vstep--ok"
+   },
+   {
+    "ms": 479,
+    "id": "vs-filing",
+    "class": "vstep vstep--run"
+   },
+   {
+    "ms": 479,
+    "id": "vs-filing",
+    "class": "vstep vstep--ok"
+   },
+   {
+    "ms": 600,
+    "id": "vs-merkle",
+    "class": "vstep vstep--run"
+   },
+   {
+    "ms": 600,
+    "id": "vs-merkle",
+    "class": "vstep vstep--ok"
+   },
+   {
+    "ms": 722,
+    "id": "vs-memo",
+    "class": "vstep vstep--run"
+   },
+   {
+    "ms": 934,
+    "id": "vs-memo",
+    "class": "vstep vstep--ok"
+   },
+   {
+    "ms": 1056,
+    "id": "vs-match",
+    "class": "vstep vstep--ok"
+   },
+   {
+    "ms": 1056,
+    "id": "vs-match",
+    "class": "vstep vstep--ok"
+   },
+   {
+    "ms": 1056,
+    "id": "vresult",
+    "class": "vresult vresult--ok"
+   }
+  ],
+  "result": "Record integrity verified in this browser: this filing is byte-identical to what the Solana memo committed to. It does not re-check CoinGecko’s numbers; the chi"
+ },
+ "editing": {
+  "speed": "1x: inside every source range, output time equals source time; a hold repeats one frame only where the screen was static; dissolves mark skipped time; the cursor is drawn at the logged position of each real mouse move (headless browsers do not paint one), with a ring at each real click",
+  "cuts": {
+   "readme": {
+    "file": "docs/broll.gif",
+    "fps": 20,
+    "seconds": 11.4,
+    "segments": [
+     {
+      "shot": "struck",
+      "source_s": [
+       [
+        0.3,
+        3.25
+       ]
+      ],
+      "transition_in": [
+       "dissolve",
+       0.4
+      ]
+     },
+     {
+      "shot": "filed",
+      "source_s": [
+       [
+        4.015269041061401,
+        7.27
+       ]
+      ],
+      "transition_in": [
+       "cut",
+       0
+      ]
+     },
+     {
+      "shot": "cited",
+      "source_s": [
+       [
+        7.31514310836792,
+        8.36
+       ],
+       [
+        "hold",
+        8.36,
+        0.75
+       ]
+      ],
+      "transition_in": [
+       "cut",
+       0
+      ]
+     },
+     {
+      "shot": "verified",
+      "source_s": [
+       [
+        14.064887046813965,
+        17.55
+       ],
+       [
+        "hold",
+        17.55,
+        0.6
+       ]
+      ],
+      "transition_in": [
+       "dissolve",
+       0.28
+      ]
+     }
+    ]
+   },
+   "x": {
+    "file": "X post video (1920x1080, 30 fps)",
+    "fps": 30,
+    "seconds": 16.74,
+    "segments": [
+     {
+      "shot": "struck",
+      "source_s": [
+       [
+        0.3,
+        3.25
+       ]
+      ],
+      "transition_in": [
+       "dissolve",
+       0.4
+      ]
+     },
+     {
+      "shot": "filed",
+      "source_s": [
+       [
+        4.015269041061401,
+        7.27
+       ]
+      ],
+      "transition_in": [
+       "cut",
+       0
+      ]
+     },
+     {
+      "shot": "cited",
+      "source_s": [
+       [
+        7.31514310836792,
+        11.95
+       ]
+      ],
+      "transition_in": [
+       "cut",
+       0
+      ]
+     },
+     {
+      "shot": "verify-click",
+      "source_s": [
+       [
+        12.164958953857422,
+        14.064
+       ]
+      ],
+      "transition_in": [
+       "dissolve",
+       0.28
+      ]
+     },
+     {
+      "shot": "verified",
+      "source_s": [
+       [
+        14.064887046813965,
+        17.55
+       ],
+       [
+        "hold",
+        17.55,
+        1.2
+       ]
+      ],
+      "transition_in": [
+       "cut",
+       0
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls_cited_by_DKT-2026-000088": {
+  "c_01M9M6MJE143TYHYASDNDK695C": {
+   "id": "c_01M9M6MJE143TYHYASDNDK695C",
+   "path": "/onchain/networks/solana/pools/8aSET1SmoM2GB712wej4DbDCZ1A3YCXRnEXYND1ws5o4/liquidity_events",
+   "source": "coingecko",
+   "family": "liquidity_events",
+   "credits": 1,
+   "status": 200,
+   "fetched_at": "2026-12-12T04:02:05.889Z",
+   "latency_ms": 310,
+   "body_sha256": "bd339d8b245da2bf5974d775dd0e39e2245deabb7f1ac08aa889d953ba293e2b",
+   "params": {
+    "per_page": "50",
+    "volume_in_usd_greater_than": "500"
+   }
+  },
+  "c_01M9M6MWYX30FH70KV8FR90KFH": {
+   "id": "c_01M9M6MWYX30FH70KV8FR90KFH",
+   "path": "solana-rpc.publicnode.com#getTransaction",
+   "source": "solana_rpc",
+   "family": "getTransaction",
+   "credits": 0,
+   "status": 200,
+   "fetched_at": "2026-12-12T04:02:16.669Z",
+   "latency_ms": 272,
+   "body_sha256": "425aa5d7cef6a3f5093e333a8ddf60f411f8f5b9130f21d2e88889e5c09114e0",
+   "params": [
+    "22ERjX9n63vEVREySenqy1f1s47Trxe4aMKD8Ao5zjHHQWQ7zZzXf9Xy5h6iBFUC9784QZaEDhobvQEYmUmj6qWH",
+    {
+     "encoding": "jsonParsed",
+     "maxSupportedTransactionVersion": 0,
+     "commitment": "confirmed"
+    }
+   ]
+  },
+  "c_01M9M6JPWP345N99TG5YGX2BYB": {
+   "id": "c_01M9M6JPWP345N99TG5YGX2BYB",
+   "path": "/onchain/networks/solana/pools/multi/A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq,BRYMedvYCpZtps3xdzrU3dWsi37eTZeqw6bZkAWvGNWU,H5kb9njWZ1YzqgTm1rUcB8eue1BgPpAeBgHFjpvEbZLH,A8VhhAW1csun1CSdoeRYH8giZu8ZU8h4Swdj9cbjVGuP,5enUU5Q6FZhMa643KRhX2UrXyfs4dtCrvj9S4uSEEGCh,45YzTFoNHrkgvg2UDmCGGALhYcarVXutu3C3Y4bwBkWX,4P1nKjnW8enijMRD7r9ueJT4ZuKrfRddC7K5boqTdyUy,HCFEit8q3xkxj1GV6qRUMDLreWHHy3njtyEFQb3KEeLr,DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc,4xhLMdWLPbwpjRhrCxz2XhjGzWMTFtqNzQNLPKYVRahX,8LRRZjca6D91B2zovK24AHcSzoJSF6Ny5eReBeMeBZJF,8M5d7mEbAaGd6TZaQU96M15XHqevJAe8iUdHvdqazdjJ,9VDySCDNnQiHtxTMT6dSGtDajYm33VsZmoQ3V9gdAVGB,CFbnEbxiy5VB2d9cBz5dGKGAbuS9uP9NwoNvdrYHpYpz,7phc3o2pSpXCw1aA6j3QeDK5sqsKrSCS2iXTkJJaMcVf,HpsG7ebmTusaJSy76rH9Ci44sN3PkEo5aW6LZXJY6A1H,1EZ9JtLTgvYYSqkYsmT2ai5EWrd4Ua7Ea7ADy2nN3PH,BJ95wP5e4RmLJVcGd1KCG2L8k4tsSCQuik9DhBTGaGwv,2PjSpnqGmGenm3MaXrLFTmJXjf4w5kesiZQouvyz6q7V,HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo,6JDBfkTi94zsL2bMJ7yrn4Zz3ZmsYh8bmQwQaqAa1GKw,8eQQR7raQtM3t62KxPUGRoFGbD45u3YxXN44tAXVUjMH,8aSET1SmoM2GB712wej4DbDCZ1A3YCXRnEXYND1ws5o4,6zvYs47nQUqLzLujx43BtFwdyReqQ1bbhE1C1eBoos9s,FnMRwJWA9N4j4GjdXhvt2DHuS6XC4aCpfubrWbmSHmVT,CHZXLbWGzkVt4D9g5KwqkYyM4uP6xzXu9fA7PKiC7ujx,7HeMtGSp97saxPSD5umyz9cPQDA1KbVq9hhz6uv9xfSv,bz32evY5wFmuWL3NFzcPhWfJH6ZHfKf4CbdcjWcL58N,7G9X5MDMFgx3s3KCeQ6fbwQJGwJ2Kw2KDCby7bYxYuS6,AvEnWyT5nZeiSrtXfLxSGimSh7C8BjfP1eQvPxPvRQjw,Fsu1pBLn6riJP2npHLR9Ka4tEk8jebFnjhYAfQPSt4ib,57LqFAKa9uJTPKq7dJmqANjcPYpg6wc3mbpJ9weH3i6i,7MhS2vr9PiB1JhAwHUzuesNTrVxmkwVrwyED9YvPPD1K,2LvDZRTRwkdaUuPUJET7eDACtA9dtawutkwq3unqgQW3,HAUVBmNthCFmG9SRXMvZ1GAXNpU955hkPdSAsC2cx4C8,7pNXqyaLgGsoyKNX2h4Fvs1XHekLjTiuZWaFFQGtnLad,6qi4yJ9CbH1hX3HYQ12yN8MCEWoZ3nBf4nF3NV9tas1R,72tbpkkVbumdTR5bWyVaLpGpnRe53nesPErNmBAkrABa,FLEozZkusdLDbX6B6mWBvoRkaYSWBXAyBz3AMkb2gr3W,GptmWiGNXcPyHVMARBXa4NoWV5MXiYatGf9ahDxY3RUS,Eq4MgbWU7QUbWhjWjiSiBTQUx2Br9KgwP7qz9sSip5rv,8txmXEynnuWJVLRC9P4B8886ui46k3VCUwWgx99jFe3J,ExKuwuau3NHkmeWJ95LD9hiGqB55DJB2XHz4VEHvjUp,GSNcPVep3aoQyFPRNuKZH5BLmSjgkw8ddWLveFCo8nSK,ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG,HftTgHwVPFJZXQVQeWT161oRwtKLRwoNCvkkWfVhR15P,4iS1og2hwwbDbgNfaZ3UxMFUxz3MdxtLpazAKMrEgaTP,Gzjz3nwVaGAJ913vwrGRNmGn8zaDL3bq26rBLb6mNH75,8WmGTkHQNZJ4tEkiM6ungtiJvSiXkWEbhjRUhAE4j9hK,AhmnZve8AngAptHaQUxbxzKh47LnBGrUfY8WZS5MoT1G",
+   "source": "coingecko",
+   "family": "pools_multi",
+   "credits": 1,
+   "status": 200,
+   "fetched_at": "2026-12-12T04:01:04.918Z",
+   "latency_ms": 708,
+   "body_sha256": "7fcebc2dc9203402bf32d05fcab429ca2b05ed6cce0655c127c1b286f542cf30",
+   "params": {}
+  },
+  "c_01M9M6MJ3CRAMRPHHXJY073R8D": {
+   "id": "c_01M9M6MJ3CRAMRPHHXJY073R8D",
+   "path": "/onchain/networks/solana/pools/multi/A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq,BRYMedvYCpZtps3xdzrU3dWsi37eTZeqw6bZkAWvGNWU,H5kb9njWZ1YzqgTm1rUcB8eue1BgPpAeBgHFjpvEbZLH,A8VhhAW1csun1CSdoeRYH8giZu8ZU8h4Swdj9cbjVGuP,5enUU5Q6FZhMa643KRhX2UrXyfs4dtCrvj9S4uSEEGCh,45YzTFoNHrkgvg2UDmCGGALhYcarVXutu3C3Y4bwBkWX,4P1nKjnW8enijMRD7r9ueJT4ZuKrfRddC7K5boqTdyUy,HCFEit8q3xkxj1GV6qRUMDLreWHHy3njtyEFQb3KEeLr,DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc,4xhLMdWLPbwpjRhrCxz2XhjGzWMTFtqNzQNLPKYVRahX,8LRRZjca6D91B2zovK24AHcSzoJSF6Ny5eReBeMeBZJF,8M5d7mEbAaGd6TZaQU96M15XHqevJAe8iUdHvdqazdjJ,9VDySCDNnQiHtxTMT6dSGtDajYm33VsZmoQ3V9gdAVGB,CFbnEbxiy5VB2d9cBz5dGKGAbuS9uP9NwoNvdrYHpYpz,7phc3o2pSpXCw1aA6j3QeDK5sqsKrSCS2iXTkJJaMcVf,HpsG7ebmTusaJSy76rH9Ci44sN3PkEo5aW6LZXJY6A1H,1EZ9JtLTgvYYSqkYsmT2ai5EWrd4Ua7Ea7ADy2nN3PH,BJ95wP5e4RmLJVcGd1KCG2L8k4tsSCQuik9DhBTGaGwv,2PjSpnqGmGenm3MaXrLFTmJXjf4w5kesiZQouvyz6q7V,HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo,6JDBfkTi94zsL2bMJ7yrn4Zz3ZmsYh8bmQwQaqAa1GKw,8eQQR7raQtM3t62KxPUGRoFGbD45u3YxXN44tAXVUjMH,8aSET1SmoM2GB712wej4DbDCZ1A3YCXRnEXYND1ws5o4,6zvYs47nQUqLzLujx43BtFwdyReqQ1bbhE1C1eBoos9s,FnMRwJWA9N4j4GjdXhvt2DHuS6XC4aCpfubrWbmSHmVT,CHZXLbWGzkVt4D9g5KwqkYyM4uP6xzXu9fA7PKiC7ujx,7HeMtGSp97saxPSD5umyz9cPQDA1KbVq9hhz6uv9xfSv,bz32evY5wFmuWL3NFzcPhWfJH6ZHfKf4CbdcjWcL58N,7G9X5MDMFgx3s3KCeQ6fbwQJGwJ2Kw2KDCby7bYxYuS6,AvEnWyT5nZeiSrtXfLxSGimSh7C8BjfP1eQvPxPvRQjw,Fsu1pBLn6riJP2npHLR9Ka4tEk8jebFnjhYAfQPSt4ib,57LqFAKa9uJTPKq7dJmqANjcPYpg6wc3mbpJ9weH3i6i,7MhS2vr9PiB1JhAwHUzuesNTrVxmkwVrwyED9YvPPD1K,2LvDZRTRwkdaUuPUJET7eDACtA9dtawutkwq3unqgQW3,HAUVBmNthCFmG9SRXMvZ1GAXNpU955hkPdSAsC2cx4C8,7pNXqyaLgGsoyKNX2h4Fvs1XHekLjTiuZWaFFQGtnLad,6qi4yJ9CbH1hX3HYQ12yN8MCEWoZ3nBf4nF3NV9tas1R,72tbpkkVbumdTR5bWyVaLpGpnRe53nesPErNmBAkrABa,FLEozZkusdLDbX6B6mWBvoRkaYSWBXAyBz3AMkb2gr3W,GptmWiGNXcPyHVMARBXa4NoWV5MXiYatGf9ahDxY3RUS,Eq4MgbWU7QUbWhjWjiSiBTQUx2Br9KgwP7qz9sSip5rv,8txmXEynnuWJVLRC9P4B8886ui46k3VCUwWgx99jFe3J,ExKuwuau3NHkmeWJ95LD9hiGqB55DJB2XHz4VEHvjUp,GSNcPVep3aoQyFPRNuKZH5BLmSjgkw8ddWLveFCo8nSK,ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG,HftTgHwVPFJZXQVQeWT161oRwtKLRwoNCvkkWfVhR15P,4iS1og2hwwbDbgNfaZ3UxMFUxz3MdxtLpazAKMrEgaTP,Gzjz3nwVaGAJ913vwrGRNmGn8zaDL3bq26rBLb6mNH75,8WmGTkHQNZJ4tEkiM6ungtiJvSiXkWEbhjRUhAE4j9hK,AhmnZve8AngAptHaQUxbxzKh47LnBGrUfY8WZS5MoT1G",
+   "source": "coingecko",
+   "family": "pools_multi",
+   "credits": 1,
+   "status": 200,
+   "fetched_at": "2026-12-12T04:02:05.547Z",
+   "latency_ms": 468,
+   "body_sha256": "b6cfd3e76e5ed0ceee01cb8aa4750cb2011017668d24cbef95835301aceb7986",
+   "params": {}
+  },
+  "c_01M9M539Z5S709160BX65W9NQ6": {
+   "id": "c_01M9M539Z5S709160BX65W9NQ6",
+   "path": "/onchain/networks/solana/tokens/5CZMsvv7t34dJkqKmomq5yExi8q7skFxZ12kjq4Xj31/info",
+   "source": "coingecko",
+   "family": "token_info",
+   "credits": 1,
+   "status": 200,
+   "fetched_at": "2026-12-12T03:35:11.589Z",
+   "latency_ms": 349,
+   "body_sha256": "6d62192098b8d5b09ba5f393423dcb25c748e7b7de5ce9fdb479730a030c0541",
+   "params": {}
+  }
+ },
+ "attribution": "Data by CoinGecko API (https://www.coingecko.com/en/api)"
+}
