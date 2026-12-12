@@ -1,0 +1,13 @@
+# Demo video, admit beat: a mint pasted into the live app, then its first filing, with no further input.
+# Source: the admissions table of the live ledger (read-only query; the hashed-IP column is omitted) + the pinned filing.
+admission_id     8
+mint             3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump
+admitted_at      2026-12-12T13:57:17.324Z
+outcome          admitted
+pool             12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2
+note             reserve 76702.9247
+filing           DKT-2026-000100  form OPEN-0
+filed_at         2026-12-12T13:58:13.800Z
+admit_to_filed_s 56.476
+# Video: the "Admitted" reply and the filing page are 56 s apart in real time; the wait is cut, and labelled on screen
+# "Cut · 56 s later, real time". In the capture log the reply appears at 7.94 s and the browser lands on the filing at 64.08 s.

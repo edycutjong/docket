@@ -1,0 +1,5 @@
+# Demo video, withheld beat: the /withheld page text as captured from the live app (CDP capture log).
+captured_at  2026-12-12T13:54:22.347000+00:00
+page_text    "...Here are the drafts it struck — 30 organic so far, against 98 model drafts it accepted. A struck draft never reaches the ledger..."
+# Four minutes later the count had moved on: status-2026-12-12T1400Z.txt (13:58:42Z) shows withheld_organic
+# CLAIM_MISMATCH 15 + DIGIT_IN_PROSE 9 + NUMBER_WORD 7 + OOV_WORD 1 = 32. The video says "thirty so far", the count on screen at capture time.

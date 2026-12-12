@@ -1,0 +1,362 @@
+{
+  "no": "DKT-2026-000096",
+  "seq": 96,
+  "form": "LIQ-1",
+  "mint": "7x7gRqz2khJiixmJHwo5VhrKZ3CRHRfLhY9DXrWg17RS",
+  "pool": "4P1nKjnW8enijMRD7r9ueJT4ZuKrfRddC7K5boqTdyUy",
+  "event_time": "2026-12-12T06:00:30.000Z",
+  "filed_at": "2026-12-12T06:01:05.416Z",
+  "late_by_s": 0,
+  "latency_s": 35,
+  "drafter": "claude-haiku-5-5",
+  "filing_hash": "23d2b70295533afb3fd8a61a089a19469eb86aae15a183b3762313797218d36f",
+  "clerk_version": "clerk/1",
+  "text": "Liquidity removed: $81,293 from the “predict” pool on pumpswap\n\nOn 2026-12-12 06:00:30 UTC, a liquidity removal of $81,293 was recorded on pumpswap in transaction 4EC7…tjwH, sent by Guv9…5WPd, which held 40.1% of supply in the pre-event top-holder list. The pool moved 31,167,255 of the base token and 700.0 of the quote token in the onchain record at slot 480,496,623, and the event equaled 40.4% of the pool reserve before the block time.\n\nObserved: the transaction's sender appears in the stored top-holder list fetched before the event. A sender is not necessarily the liquidity owner, and a top-holder list is not an event-time liquidity record.\n\nSolana check: the signature is confirmed at slot 480,496,623 with block time 2026-12-12 06:00:30 UTC, equal to CoinGecko's block time. Amount check: the pool's own token accounts in this transaction left by 31,167,255 of the base token and 700.0 of the quote token, equal to the amounts CoinGecko lists.",
+  "claim": {
+    "form": "LIQ-1",
+    "direction": "removed",
+    "observation": "change",
+    "label": "sender_in_top_holders",
+    "modality": "observed"
+  },
+  "chain_check": {
+    "level": "amounts ✓",
+    "rank": 3,
+    "raw": {
+      "status": "amounts_match",
+      "amounts": "amounts_match",
+      "call_id": "c_01M9MDECZ27FKN13AE2D5CBDEM"
+    }
+  },
+  "facts": [
+    {
+      "id": "base_amount",
+      "type": "cg",
+      "fmt": "amount",
+      "raw": "31167254.576623",
+      "formatted": "31,167,255",
+      "call_id": "c_01M9MDE6C7BK63D26RHS28J48D",
+      "pointer": "/data/0/attributes/base_token_amount",
+      "body_sha256": "1cd0f52808c0e5bac20a07056f115072194c0c55ad6b98b3ffcbff1419184956",
+      "label": "base token amount"
+    },
+    {
+      "id": "chain_slot",
+      "type": "chain",
+      "fmt": "int",
+      "raw": "480496623",
+      "formatted": "480,496,623",
+      "call_id": "c_01M9MDECZ27FKN13AE2D5CBDEM",
+      "pointer": "/result/slot",
+      "body_sha256": "5cf134d0977afe268e0feeaacdcf3b5d3222f2dda8ab66579faf9615dbbd9f53",
+      "label": "slot (Solana RPC)"
+    },
+    {
+      "id": "chain_time",
+      "type": "chain",
+      "fmt": "utc",
+      "raw": "1797055230",
+      "formatted": "2026-12-12 06:00:30 UTC",
+      "call_id": "c_01M9MDECZ27FKN13AE2D5CBDEM",
+      "pointer": "/result/blockTime",
+      "body_sha256": "5cf134d0977afe268e0feeaacdcf3b5d3222f2dda8ab66579faf9615dbbd9f53",
+      "label": "block time (Solana RPC)"
+    },
+    {
+      "id": "detected_at",
+      "type": "clock",
+      "fmt": "utc",
+      "raw": "2026-12-12T06:00:56.967Z",
+      "formatted": "2026-12-12 06:00:56 UTC",
+      "label": "detected at"
+    },
+    {
+      "id": "dex",
+      "type": "cg",
+      "fmt": "text",
+      "raw": "pumpswap",
+      "formatted": "pumpswap",
+      "call_id": "c_01M9MDCA9KNA5XQ3B3G2CZD4A8",
+      "pointer": "/data/6/relationships/dex/data/id",
+      "body_sha256": "0dc89ff3dbf586f6bbae4d4da2fcf2395001bf9a118c1eca9faaf9667dbe74e3",
+      "label": "DEX (CoinGecko id)"
+    },
+    {
+      "id": "event_call",
+      "type": "id",
+      "fmt": "id",
+      "raw": "c_01M9MDE6C7BK63D26RHS28J48D",
+      "formatted": "c_01M9MDE6C7BK63D26RHS28J48D",
+      "label": "the liquidity_events call"
+    },
+    {
+      "id": "event_time",
+      "type": "cg",
+      "fmt": "utc",
+      "raw": "2026-12-12T06:00:30Z",
+      "formatted": "2026-12-12 06:00:30 UTC",
+      "call_id": "c_01M9MDE6C7BK63D26RHS28J48D",
+      "pointer": "/data/0/attributes/block_timestamp",
+      "body_sha256": "1cd0f52808c0e5bac20a07056f115072194c0c55ad6b98b3ffcbff1419184956",
+      "label": "block time (CoinGecko)"
+    },
+    {
+      "id": "filed_at",
+      "type": "clock",
+      "fmt": "utc",
+      "raw": "2026-12-12T06:01:05.416Z",
+      "formatted": "2026-12-12 06:01:05 UTC",
+      "label": "filed at"
+    },
+    {
+      "id": "form",
+      "type": "id",
+      "fmt": "id",
+      "raw": "LIQ-1",
+      "formatted": "LIQ-1",
+      "label": "form"
+    },
+    {
+      "id": "holder_pct",
+      "type": "cg",
+      "fmt": "pct_nz",
+      "raw": "40.1321",
+      "formatted": "40.1%",
+      "call_id": "c_01M9M4W044G0BJ184W0RMZPBJE",
+      "pointer": "/data/attributes/holders/0/percentage",
+      "body_sha256": "3d80d83698e29d163bb738d62447a6cfac1e2ca98f6bc5269113d43d70f3a5f0",
+      "label": "the sender in the pre-event top-holder list: share of supply"
+    },
+    {
+      "id": "inv_calls",
+      "type": "count",
+      "fmt": "int",
+      "raw": "3",
+      "formatted": "3",
+      "label": "Investigator follow-up calls"
+    },
+    {
+      "id": "label_call",
+      "type": "id",
+      "fmt": "id",
+      "raw": "c_01M9M4W044G0BJ184W0RMZPBJE",
+      "formatted": "c_01M9M4W044G0BJ184W0RMZPBJE",
+      "label": "call that verified the label"
+    },
+    {
+      "id": "latency",
+      "type": "count",
+      "fmt": "seconds",
+      "raw": "35",
+      "formatted": "35 s",
+      "label": "block time to filing"
+    },
+    {
+      "id": "moved_base",
+      "type": "derived",
+      "fmt": "amount",
+      "raw": "31167254.576623",
+      "formatted": "31,167,255",
+      "expr": "diff",
+      "inputs": [
+        "pool_base_post",
+        "pool_base_pre"
+      ],
+      "label": "base token moved in the pool (Solana RPC)"
+    },
+    {
+      "id": "moved_quote",
+      "type": "derived",
+      "fmt": "amount",
+      "raw": "700",
+      "formatted": "700.0",
+      "expr": "diff",
+      "inputs": [
+        "pool_quote_post",
+        "pool_quote_pre"
+      ],
+      "label": "quote token moved in the pool (Solana RPC)"
+    },
+    {
+      "id": "pool_base_post",
+      "type": "chain",
+      "fmt": "amount",
+      "raw": "45943476.502578",
+      "formatted": "45,943,477",
+      "call_id": "c_01M9MDECZ27FKN13AE2D5CBDEM",
+      "pointer": "/result/meta/postTokenBalances/3/uiTokenAmount/uiAmountString",
+      "body_sha256": "5cf134d0977afe268e0feeaacdcf3b5d3222f2dda8ab66579faf9615dbbd9f53",
+      "label": "pool base-token balance after (Solana RPC)"
+    },
+    {
+      "id": "pool_base_pre",
+      "type": "chain",
+      "fmt": "amount",
+      "raw": "77110731.079201",
+      "formatted": "77,110,731",
+      "call_id": "c_01M9MDECZ27FKN13AE2D5CBDEM",
+      "pointer": "/result/meta/preTokenBalances/3/uiTokenAmount/uiAmountString",
+      "body_sha256": "5cf134d0977afe268e0feeaacdcf3b5d3222f2dda8ab66579faf9615dbbd9f53",
+      "label": "pool base-token balance before (Solana RPC)"
+    },
+    {
+      "id": "pool_quote_post",
+      "type": "chain",
+      "fmt": "amount",
+      "raw": "1031.863771039",
+      "formatted": "1,032",
+      "call_id": "c_01M9MDECZ27FKN13AE2D5CBDEM",
+      "pointer": "/result/meta/postTokenBalances/1/uiTokenAmount/uiAmountString",
+      "body_sha256": "5cf134d0977afe268e0feeaacdcf3b5d3222f2dda8ab66579faf9615dbbd9f53",
+      "label": "pool quote-token balance after (Solana RPC)"
+    },
+    {
+      "id": "pool_quote_pre",
+      "type": "chain",
+      "fmt": "amount",
+      "raw": "1731.863771039",
+      "formatted": "1,732",
+      "call_id": "c_01M9MDECZ27FKN13AE2D5CBDEM",
+      "pointer": "/result/meta/preTokenBalances/1/uiTokenAmount/uiAmountString",
+      "body_sha256": "5cf134d0977afe268e0feeaacdcf3b5d3222f2dda8ab66579faf9615dbbd9f53",
+      "label": "pool quote-token balance before (Solana RPC)"
+    },
+    {
+      "id": "quote_amount",
+      "type": "cg",
+      "fmt": "amount",
+      "raw": "700.0",
+      "formatted": "700.0",
+      "call_id": "c_01M9MDE6C7BK63D26RHS28J48D",
+      "pointer": "/data/0/attributes/quote_token_amount",
+      "body_sha256": "1cd0f52808c0e5bac20a07056f115072194c0c55ad6b98b3ffcbff1419184956",
+      "label": "quote token amount"
+    },
+    {
+      "id": "reserve_after",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "119816.6065",
+      "formatted": "$119,817",
+      "call_id": "c_01M9MDE5HHYFMNQ5DMVPBSH364",
+      "pointer": "/data/6/attributes/reserve_in_usd",
+      "body_sha256": "1e6f078c7e67cc5cc184328c5d8eb04cc86dbcc95fc9f7b21ddba2328b526cee",
+      "label": "pool reserve, first snapshot after the block time"
+    },
+    {
+      "id": "reserve_before",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "201111.2117",
+      "formatted": "$201,111",
+      "call_id": "c_01M9MDCA9KNA5XQ3B3G2CZD4A8",
+      "pointer": "/data/6/attributes/reserve_in_usd",
+      "body_sha256": "0dc89ff3dbf586f6bbae4d4da2fcf2395001bf9a118c1eca9faaf9667dbe74e3",
+      "label": "pool reserve, last snapshot before the block time"
+    },
+    {
+      "id": "sender",
+      "type": "cg",
+      "fmt": "sig_short",
+      "raw": "Guv9jBqUJmGeBQPXfUfyFz23q3BRhRd6wMrysqZS5WPd",
+      "formatted": "Guv9…5WPd",
+      "call_id": "c_01M9MDE6C7BK63D26RHS28J48D",
+      "pointer": "/data/0/attributes/tx_from_address",
+      "body_sha256": "1cd0f52808c0e5bac20a07056f115072194c0c55ad6b98b3ffcbff1419184956",
+      "label": "transaction sender"
+    },
+    {
+      "id": "share",
+      "type": "derived",
+      "fmt": "pct_nz",
+      "raw": "40.421796522868995",
+      "formatted": "40.4%",
+      "expr": "pct_of",
+      "inputs": [
+        "volume",
+        "reserve_before"
+      ],
+      "label": "event value ÷ reserve before the block time"
+    },
+    {
+      "id": "token",
+      "type": "token",
+      "fmt": "text",
+      "raw": "predict",
+      "formatted": "“predict”",
+      "call_id": "c_01M9M4VV2DQ11XCA4Q2CXSTV7P",
+      "pointer": "/data/attributes/name",
+      "body_sha256": "e8b64a2dea90321b62ca36fb35d1c3e9cc4620a34f638dc1852f86ba889103e0",
+      "label": "token-supplied text"
+    },
+    {
+      "id": "tx",
+      "type": "cg",
+      "fmt": "sig_short",
+      "raw": "4EC7ecNEaSWZtoGPTjnyr95S3vEuM9mgn3wgu4WZYbkKvnxWcptLLCXuzq3Lkp1R2J7J5cggTT1p84fe2NBXtjwH",
+      "formatted": "4EC7…tjwH",
+      "call_id": "c_01M9MDE6C7BK63D26RHS28J48D",
+      "pointer": "/data/0/attributes/tx_hash",
+      "body_sha256": "1cd0f52808c0e5bac20a07056f115072194c0c55ad6b98b3ffcbff1419184956",
+      "label": "transaction signature"
+    },
+    {
+      "id": "volume",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "81292.7647780503191901824471985585694432925632958075030456395456655578206762",
+      "formatted": "$81,293",
+      "call_id": "c_01M9MDE6C7BK63D26RHS28J48D",
+      "pointer": "/data/0/attributes/volume_in_usd",
+      "body_sha256": "1cd0f52808c0e5bac20a07056f115072194c0c55ad6b98b3ffcbff1419184956",
+      "label": "event value in USD (CoinGecko)"
+    }
+  ],
+  "call_ids": [
+    "c_01M9MDE6C7BK63D26RHS28J48D",
+    "c_01M9MDECZ27FKN13AE2D5CBDEM",
+    "c_01M9MDCA9KNA5XQ3B3G2CZD4A8",
+    "c_01M9M4W044G0BJ184W0RMZPBJE",
+    "c_01M9MDE5HHYFMNQ5DMVPBSH364",
+    "c_01M9M4VV2DQ11XCA4Q2CXSTV7P"
+  ],
+  "anchor": {
+    "state": "anchored",
+    "hour_utc": "2026-12-12T06",
+    "root_hex": "d91383fb47ddc9e0cbf7ae714ed1c0e982f67ec71f0a1696e3dca16e17615a9c",
+    "memo_sig": "q8pxBSnWzGNxpZfiz97DMyFy9fafkuwEf9iFGeqKC7C428e7HCcRKQYZQf4JLv55hKh3BuxBrpzyriJJAZ6sqno",
+    "slot": 480513516,
+    "block_time": "2026-12-12T07:00:44.000Z",
+    "status": "confirmed"
+  },
+  "investigator": {
+    "calls": [
+      {
+        "tool": "top_holders",
+        "call_id": "c_01M9MDE9439NZ692EY2ZF8E5D1",
+        "path": "/onchain/networks/solana/tokens/7x7gRqz2khJiixmJHwo5VhrKZ3CRHRfLhY9DXrWg17RS/top_holders"
+      },
+      {
+        "tool": "pool_liquidity_events",
+        "call_id": "c_01M9MDE9ECC6RKSKKV6WYA17PB",
+        "path": "/onchain/networks/solana/pools/4P1nKjnW8enijMRD7r9ueJT4ZuKrfRddC7K5boqTdyUy/liquidity_events"
+      },
+      {
+        "tool": "wallet_trades",
+        "call_id": "c_01M9MDE9YF6M3K878B2292AKMN",
+        "path": "/onchain/networks/solana/wallets/Guv9jBqUJmGeBQPXfUfyFz23q3BRhRd6wMrysqZS5WPd/trades"
+      }
+    ],
+    "model": "claude-sonnet-5-5",
+    "tokens_in": 6012,
+    "tokens_out": 488
+  },
+  "urls": {
+    "page": "/f/DKT-2026-000096",
+    "verify": "/verify/DKT-2026-000096"
+  },
+  "attribution": {
+    "text": "Data by CoinGecko API",
+    "url": "https://www.coingecko.com/en/api"
+  }
+}

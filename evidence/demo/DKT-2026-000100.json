@@ -1,0 +1,361 @@
+{
+  "no": "DKT-2026-000100",
+  "seq": 100,
+  "form": "OPEN-0",
+  "mint": "3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+  "pool": "12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2",
+  "event_time": null,
+  "filed_at": "2026-12-12T13:58:13.800Z",
+  "late_by_s": null,
+  "latency_s": null,
+  "drafter": "claude-haiku-5-5",
+  "filing_hash": "9fe89a3af38eaa929b048eb071ad688b55792f0ce2183a89f14eead29024eaa9",
+  "clerk_version": "clerk/1",
+  "text": "Opening statement: “Heartbeat” enters the record, pool reserve $75,993\n\nAs of 2026-12-12 13:58:10 UTC, CoinGecko reported “Heartbeat” trading at $0.0008517 on pumpswap, with a pool reserve of $75,993 and a fully diluted value of $827,055. The pool was created at 2026-12-12 05:15:17 UTC, and the token had 5,070 holders, with the largest holders bucket (10) holding 23.8%. Mint authority is recorded as none and freeze authority as none.",
+  "claim": {
+    "form": "OPEN-0",
+    "direction": null,
+    "observation": "state",
+    "label": "unknown",
+    "modality": "observed"
+  },
+  "chain_check": {
+    "level": "state",
+    "rank": 0,
+    "raw": null
+  },
+  "facts": [
+    {
+      "id": "as_of",
+      "type": "clock",
+      "fmt": "utc",
+      "raw": "2026-12-12T13:58:10.771Z",
+      "formatted": "2026-12-12 13:58:10 UTC",
+      "label": "pools/multi snapshot fetched at"
+    },
+    {
+      "id": "bf_rows",
+      "type": "count",
+      "fmt": "int",
+      "raw": "3",
+      "formatted": "3",
+      "label": "event rows at or above the floor CoinGecko returned before its list ended (its history depth is not documented; not a full-day count)"
+    },
+    {
+      "id": "created",
+      "type": "cg",
+      "fmt": "utc",
+      "raw": "2026-12-12T05:15:17Z",
+      "formatted": "2026-12-12 05:15:17 UTC",
+      "call_id": "c_01M9N8R12KKRCZM3DSCXCYA2WH",
+      "pointer": "/data/3/attributes/pool_created_at",
+      "body_sha256": "176b51eb644c84bc97e75b437256aaf3a9b45b126d4261e4a13f2b24898c57ac",
+      "label": "pool created at"
+    },
+    {
+      "id": "dex",
+      "type": "cg",
+      "fmt": "text",
+      "raw": "pumpswap",
+      "formatted": "pumpswap",
+      "call_id": "c_01M9N8R12KKRCZM3DSCXCYA2WH",
+      "pointer": "/data/3/relationships/dex/data/id",
+      "body_sha256": "176b51eb644c84bc97e75b437256aaf3a9b45b126d4261e4a13f2b24898c57ac",
+      "label": "DEX (CoinGecko id)"
+    },
+    {
+      "id": "ev0_kind",
+      "type": "cg",
+      "fmt": "text",
+      "raw": "remove",
+      "formatted": "remove",
+      "call_id": "c_01M9N8R2HRXVJQ0NZK8S8HCRBA",
+      "pointer": "/data/0/attributes/kind",
+      "body_sha256": "9432c674f38b5a7421c2d5700158f8c719d925f374e783a7615ea3b3122f8766",
+      "label": "event kind"
+    },
+    {
+      "id": "ev0_time",
+      "type": "cg",
+      "fmt": "utc",
+      "raw": "2026-12-12T09:57:21Z",
+      "formatted": "2026-12-12 09:57:21 UTC",
+      "call_id": "c_01M9N8R2HRXVJQ0NZK8S8HCRBA",
+      "pointer": "/data/0/attributes/block_timestamp",
+      "body_sha256": "9432c674f38b5a7421c2d5700158f8c719d925f374e783a7615ea3b3122f8766",
+      "label": "event block time"
+    },
+    {
+      "id": "ev0_vol",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "2091.32316472520597447484115041090286900797455817123932657775709295374665",
+      "formatted": "$2,091",
+      "call_id": "c_01M9N8R2HRXVJQ0NZK8S8HCRBA",
+      "pointer": "/data/0/attributes/volume_in_usd",
+      "body_sha256": "9432c674f38b5a7421c2d5700158f8c719d925f374e783a7615ea3b3122f8766",
+      "label": "event value"
+    },
+    {
+      "id": "ev1_kind",
+      "type": "cg",
+      "fmt": "text",
+      "raw": "add",
+      "formatted": "add",
+      "call_id": "c_01M9N8R2HRXVJQ0NZK8S8HCRBA",
+      "pointer": "/data/1/attributes/kind",
+      "body_sha256": "9432c674f38b5a7421c2d5700158f8c719d925f374e783a7615ea3b3122f8766",
+      "label": "event kind"
+    },
+    {
+      "id": "ev1_time",
+      "type": "cg",
+      "fmt": "utc",
+      "raw": "2026-12-12T08:11:37Z",
+      "formatted": "2026-12-12 08:11:37 UTC",
+      "call_id": "c_01M9N8R2HRXVJQ0NZK8S8HCRBA",
+      "pointer": "/data/1/attributes/block_timestamp",
+      "body_sha256": "9432c674f38b5a7421c2d5700158f8c719d925f374e783a7615ea3b3122f8766",
+      "label": "event block time"
+    },
+    {
+      "id": "ev1_vol",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "919.4562027364038338726029844086454702154719768035525110133465727736051988",
+      "formatted": "$919",
+      "call_id": "c_01M9N8R2HRXVJQ0NZK8S8HCRBA",
+      "pointer": "/data/1/attributes/volume_in_usd",
+      "body_sha256": "9432c674f38b5a7421c2d5700158f8c719d925f374e783a7615ea3b3122f8766",
+      "label": "event value"
+    },
+    {
+      "id": "ev2_kind",
+      "type": "cg",
+      "fmt": "text",
+      "raw": "add",
+      "formatted": "add",
+      "call_id": "c_01M9N8R2HRXVJQ0NZK8S8HCRBA",
+      "pointer": "/data/2/attributes/kind",
+      "body_sha256": "9432c674f38b5a7421c2d5700158f8c719d925f374e783a7615ea3b3122f8766",
+      "label": "event kind"
+    },
+    {
+      "id": "ev2_time",
+      "type": "cg",
+      "fmt": "utc",
+      "raw": "2026-12-12T06:47:03Z",
+      "formatted": "2026-12-12 06:47:03 UTC",
+      "call_id": "c_01M9N8R2HRXVJQ0NZK8S8HCRBA",
+      "pointer": "/data/2/attributes/block_timestamp",
+      "body_sha256": "9432c674f38b5a7421c2d5700158f8c719d925f374e783a7615ea3b3122f8766",
+      "label": "event block time"
+    },
+    {
+      "id": "ev2_vol",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "673.7076344117821027782249446898501664812809800564663037136643439014874288",
+      "formatted": "$674",
+      "call_id": "c_01M9N8R2HRXVJQ0NZK8S8HCRBA",
+      "pointer": "/data/2/attributes/volume_in_usd",
+      "body_sha256": "9432c674f38b5a7421c2d5700158f8c719d925f374e783a7615ea3b3122f8766",
+      "label": "event value"
+    },
+    {
+      "id": "fdv",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "827055.391957453",
+      "formatted": "$827,055",
+      "call_id": "c_01M9N8R12KKRCZM3DSCXCYA2WH",
+      "pointer": "/data/3/attributes/fdv_usd",
+      "body_sha256": "176b51eb644c84bc97e75b437256aaf3a9b45b126d4261e4a13f2b24898c57ac",
+      "label": "fully diluted value"
+    },
+    {
+      "id": "filed_at",
+      "type": "clock",
+      "fmt": "utc",
+      "raw": "2026-12-12T13:58:13.800Z",
+      "formatted": "2026-12-12 13:58:13 UTC",
+      "label": "filed at"
+    },
+    {
+      "id": "floor",
+      "type": "count",
+      "fmt": "usd",
+      "raw": "500",
+      "formatted": "$500",
+      "label": "pre-registered liq_event_usd"
+    },
+    {
+      "id": "form",
+      "type": "id",
+      "fmt": "id",
+      "raw": "OPEN-0",
+      "formatted": "OPEN-0",
+      "label": "form"
+    },
+    {
+      "id": "freeze_auth",
+      "type": "cg",
+      "fmt": "authority",
+      "raw": "no",
+      "formatted": "none",
+      "call_id": "c_01M9N8R1JXTKB468QDN5DADW8E",
+      "pointer": "/data/attributes/freeze_authority",
+      "body_sha256": "7a242650d3914a2624e7697bfd2dd0c525f762e02cc3c4d0a190504a0a7b15fb",
+      "label": "freeze authority"
+    },
+    {
+      "id": "holders",
+      "type": "cg",
+      "fmt": "int",
+      "raw": "5070",
+      "formatted": "5,070",
+      "call_id": "c_01M9N8R1JXTKB468QDN5DADW8E",
+      "pointer": "/data/attributes/holders/count",
+      "body_sha256": "7a242650d3914a2624e7697bfd2dd0c525f762e02cc3c4d0a190504a0a7b15fb",
+      "label": "holder count (CoinGecko)"
+    },
+    {
+      "id": "links_n",
+      "type": "count",
+      "fmt": "int",
+      "raw": "2",
+      "formatted": "2",
+      "label": "project links CoinGecko lists (websites + socials)"
+    },
+    {
+      "id": "mint",
+      "type": "id",
+      "fmt": "mint_short",
+      "raw": "3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+      "formatted": "3yEa…pump",
+      "label": "token mint"
+    },
+    {
+      "id": "mint_auth",
+      "type": "cg",
+      "fmt": "authority",
+      "raw": "no",
+      "formatted": "none",
+      "call_id": "c_01M9N8R1JXTKB468QDN5DADW8E",
+      "pointer": "/data/attributes/mint_authority",
+      "body_sha256": "7a242650d3914a2624e7697bfd2dd0c525f762e02cc3c4d0a190504a0a7b15fb",
+      "label": "mint authority"
+    },
+    {
+      "id": "pool",
+      "type": "id",
+      "fmt": "mint_short",
+      "raw": "12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2",
+      "formatted": "12y2…QXv2",
+      "label": "pool address"
+    },
+    {
+      "id": "price",
+      "type": "cg",
+      "fmt": "usd_price",
+      "raw": "0.00085172405755376487809926850350019359037678328210710177095298445",
+      "formatted": "$0.0008517",
+      "call_id": "c_01M9N8R12KKRCZM3DSCXCYA2WH",
+      "pointer": "/data/3/attributes/base_token_price_usd",
+      "body_sha256": "176b51eb644c84bc97e75b437256aaf3a9b45b126d4261e4a13f2b24898c57ac",
+      "label": "token price in USD"
+    },
+    {
+      "id": "reserve",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "75992.5914",
+      "formatted": "$75,993",
+      "call_id": "c_01M9N8R12KKRCZM3DSCXCYA2WH",
+      "pointer": "/data/3/attributes/reserve_in_usd",
+      "body_sha256": "176b51eb644c84bc97e75b437256aaf3a9b45b126d4261e4a13f2b24898c57ac",
+      "label": "pool reserve (CoinGecko)"
+    },
+    {
+      "id": "token",
+      "type": "token",
+      "fmt": "text",
+      "raw": "Heartbeat",
+      "formatted": "“Heartbeat”",
+      "call_id": "c_01M9N8R1JXTKB468QDN5DADW8E",
+      "pointer": "/data/attributes/name",
+      "body_sha256": "7a242650d3914a2624e7697bfd2dd0c525f762e02cc3c4d0a190504a0a7b15fb",
+      "label": "token-supplied text"
+    },
+    {
+      "id": "top_bucket",
+      "type": "cg",
+      "fmt": "pct_nz",
+      "raw": "23.7904",
+      "formatted": "23.8%",
+      "call_id": "c_01M9N8R1JXTKB468QDN5DADW8E",
+      "pointer": "/data/attributes/holders/distribution_percentage/top_10",
+      "body_sha256": "7a242650d3914a2624e7697bfd2dd0c525f762e02cc3c4d0a190504a0a7b15fb",
+      "label": "share held by the largest holders bucket"
+    },
+    {
+      "id": "top_holder",
+      "type": "cg",
+      "fmt": "pct_nz",
+      "raw": "3.5054",
+      "formatted": "3.5%",
+      "call_id": "c_01M9N8R21EMEGYZ988BEFSX7Z0",
+      "pointer": "/data/attributes/holders/1/percentage",
+      "body_sha256": "08abbd99132ce0e53d849cf8a71afd73c929fc118d23a15e14b185e86ac35057",
+      "label": "largest unlabelled holder share"
+    },
+    {
+      "id": "top_n",
+      "type": "count",
+      "fmt": "int",
+      "raw": "10",
+      "formatted": "10",
+      "label": "holder bucket size CoinGecko reports (top_10)"
+    },
+    {
+      "id": "vol_day",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "6958813.34416522",
+      "formatted": "$6,958,813",
+      "call_id": "c_01M9N8R12KKRCZM3DSCXCYA2WH",
+      "pointer": "/data/3/attributes/volume_usd/h24",
+      "body_sha256": "176b51eb644c84bc97e75b437256aaf3a9b45b126d4261e4a13f2b24898c57ac",
+      "label": "volume, last day (CoinGecko)"
+    },
+    {
+      "id": "website",
+      "type": "token",
+      "fmt": "text",
+      "raw": "https://hrtbt.fun",
+      "formatted": "“hrtbt.fun”",
+      "call_id": "c_01M9N8R1JXTKB468QDN5DADW8E",
+      "pointer": "/data/attributes/websites/0",
+      "body_sha256": "7a242650d3914a2624e7697bfd2dd0c525f762e02cc3c4d0a190504a0a7b15fb",
+      "label": "token-supplied text (website)"
+    }
+  ],
+  "call_ids": [
+    "c_01M9N8R12KKRCZM3DSCXCYA2WH",
+    "c_01M9N8R2HRXVJQ0NZK8S8HCRBA",
+    "c_01M9N8R1JXTKB468QDN5DADW8E",
+    "c_01M9N8R21EMEGYZ988BEFSX7Z0"
+  ],
+  "anchor": {
+    "state": "pending"
+  },
+  "investigator": null,
+  "urls": {
+    "page": "/f/DKT-2026-000100",
+    "verify": "/verify/DKT-2026-000100"
+  },
+  "attribution": {
+    "text": "Data by CoinGecko API",
+    "url": "https://www.coingecko.com/en/api"
+  }
+}
