@@ -343,3 +343,7 @@ pre.json mark{background:rgba(29,62,145,.16);color:inherit;outline:2px solid var
 .verdict--bad{border-color:var(--withheld);color:var(--withheld)}
 .ok{color:var(--after)} .err{color:var(--withheld)}
 @media (max-width:640px){.hold{grid-template-columns:1fr auto}.hold__st{grid-column:1 / -1}.hold__val{text-align:right}}
+
+.connect .admit__form{align-items:flex-start}
+.connect .input{flex:1 1 280px;height:auto;align-self:flex-start}
+@media (max-width:640px){.connect .input{flex:1 1 100%}}

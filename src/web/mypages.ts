@@ -30,7 +30,7 @@ function holdingRow(c: Ctx, v: StoredWalletView, h: StoredHolding): string {
     ? `<p class="viewline"><span class="tag">computed now, not filed</span> Your wallet value (CoinGecko, ${esc(hhmmss(rc.wallet_call?.fetched_at))}) = <strong>${esc(rc.held_fmt)}</strong> = <strong>${esc(rc.ratio_fmt)}</strong> of this pool’s reported reserve (<strong>${esc(rc.reserve_fmt)}</strong>, ${esc(hhmmss(rc.pool_call?.fetched_at))}). A measurement, not exit capacity or advice. <a href="/r/${esc(rc.id)}">receipt</a></p>`
     : '';
   return `<li class="hold hold--${esc(h.status)}">
-  <span class="hold__tok">${token}<br><span class="muted"><code>${esc(shortMint(h.mint))}</code></span></span>
+  <span class="hold__tok">${token}${h.symbol || h.name ? `<br><span class="muted"><code>${esc(shortMint(h.mint))}</code></span>` : ''}</span>
   <span class="hold__val">${esc(usd(h.value_usd))}</span>
   <span class="hold__st"><span class="tag">${esc(STATUS_WORDS[h.status] ?? h.status)}</span>${watched ? ` · ${n} filing${n === 1 ? '' : 's'}${h.status === 'admitted_now' && n === 0 ? ' (opening statement due within a minute)' : ''}` : ''}</span>
   ${h.note ? `<span class="hold__note muted">${esc(h.note)}</span>` : ''}

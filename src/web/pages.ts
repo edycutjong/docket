@@ -60,7 +60,7 @@ export function row(db: DB, r: FilingRow, o: { showToken?: boolean } = {}): stri
   <a class="row__no" href="/f/${esc(r.no)}">${esc(r.no)}</a>
   <span class="row__form">${esc(r.form)}</span>
   <span class="row__head">${lightHeadline(r, db)}</span>
-  <span class="row__meta"><time datetime="${esc(r.filed_at)}" title="filed ${esc(utc(r.filed_at))}">${esc(hhmmss(r.filed_at))}</time> <span class="tag">ledger</span> · ${chips} figures ${lvl}</span>
+  <span class="row__meta"><time datetime="${esc(r.filed_at)}" title="filed ${esc(utc(r.filed_at))}">${esc(hhmmss(r.filed_at))}</time> <span class="tag">ledger</span> · ${chips} figure${chips === 1 ? '' : 's'} ${lvl}</span>
   ${badge(a)}
 </li>`;
 }
@@ -280,9 +280,9 @@ export function tokenPage(c: Ctx, mint: string): string | null {
     : `Nothing filed at or above <strong>$${fmtInt(floor)}</strong> on this pool since ${esc(utc(opened?.filed_at ?? sh.entries[0]?.filed_at ?? null))}.`}
   <span class="muted">Scope: the top pool only · floor $${fmtInt(floor)} (<code>config/forms.json</code>) · pools/multi snapshot every ${c.forms.cadence.snapshot_s} s, last at ${esc(hhmmss(sh.last_snapshot_at))}. An empty window is a real state, not a missing one.</span></p>
   ${wh.length ? `<section class="blk"><h3 class="sect">Drafts the Clerk struck for this token</h3><ul class="plainlist">${wh.map((w) => `<li><a href="/withheld#d${w.id}"><code>${esc(w.reason)}</code></a> · ${esc(hhmmss(w.at))}</li>`).join('')}</ul></section>` : ''}
-  <p class="actions"><a class="btn" href="/api/v1/token/${esc(mint)}">JSON</a> <a class="btn" href="/feed.atom?token=${esc(mint)}">Atom feed for this token</a></p>
+  <p class="actions"><a class="btn" href="/api/v1/token/${esc(mint)}">JSON</a> <a class="btn" href="/feed/t/${esc(mint)}.atom">Atom feed for this token</a> <a class="btn" href="/feed/t/${esc(mint)}.json">JSON feed</a></p>
 </article>`;
-  return layout({ title: `${sh.name ?? shortMint(mint)} — docket sheet · Docket`, path: `/t/${mint}`, description: `Every filing on record for ${sh.name ?? mint}.`, body, scripts: ['/static/app.js'] });
+  return layout({ title: `${sh.name ?? shortMint(mint)} — docket sheet · Docket`, path: `/t/${mint}`, description: `Every filing on record for ${sh.name ?? mint}.`, body, scripts: ['/static/app.js'], head: `<link rel="alternate" type="application/atom+xml" title="Docket — ${esc(sh.name ?? shortMint(mint))}" href="/feed/t/${esc(mint)}.atom">` });
 }
 
 // ---------- /verify/<no> ----------
