@@ -35,8 +35,8 @@ Data by [CoinGecko API](https://www.coingecko.com/en/api).
 
 **Status, stated plainly:** the pre-registered 6-hour kill test missed its bar on both runs (run 2 ended 16:30 WIB:
 10 events recorded, 6 detected within 5 minutes, 10 needed — [`docs/KILLTEST.md`](docs/KILLTEST.md)). The worker was
-stopped at 16:32 WIB on 2026-12-12 and the ledger is frozen at 98 filings; everything below is measured on that
-ledger. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
+stopped at 16:32 WIB on 2026-12-12 on that verdict and restarted at 18:58 WIB the same day, with the bar unchanged;
+the measured numbers below are from the 98-filing ledger of 09:32 UTC and are dated where they appear. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
 quickest way to see the system work is the no-key check under [Getting Started](#-getting-started).
 
 ## 📸 See it in Action
@@ -165,6 +165,11 @@ and recomputes every filed figure: **0 unbound numerals in 98 filings (2,148 fac
 - **Wallets.** `/my` accepts a Wallet Standard wallet (Phantom/Solflare/Backpack) or a pasted public address and
   shows that wallet's long-tail holdings against the ledger. "Count me" is a free `signMessage`, never a
   transaction.
+- **Landing page.** The same server serves `/about`: filing `DKT-2026-000088` told end to end (the two struck drafts,
+  the filed text, each blue figure opening its stored response at the JSON pointer) and an in-page check that loads
+  `evidence/verify/DKT-2026-000088.bundle.json`, recomputes it with `web/public/verify-lib.js` and reads the memo from a
+  public Solana RPC. A "Tamper" button changes one digit of the event value in the page's copy and re-runs, so the
+  failure is visible too. Source: `web/public/about.{html,js}`, routes in `src/web/server.ts`, tests in `test/about.test.ts`.
 - **Keys.** The worker only ever signs Memo-program transactions with the keypair at `ANCHOR_KEYPAIR`
   (`src/lib/anchor.ts`). Without one, roots are computed and stored but not posted, and filings show as not yet anchored.
 
@@ -175,7 +180,7 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`, except
 
 | Metric | Value | Source |
 |---|---|---|
-| Tests | 130 passing (vitest, 12 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
+| Tests | 135 passing (vitest, 13 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
 | Filings | 98 (77 opening statements, 21 liquidity-event filings) | `scripts/docket_status.ts` |
 | Unbound numerals | 0 of 98 filings; 2,148 facts re-verified | `evidence/audit/numerals-docket.json` |
 | Agent evals | 11 / 11 | `evidence/evals/eval-agents.json` |
@@ -205,7 +210,7 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`, except
 1. **The pre-registered 6-hour kill test missed its bar on both runs.** Run 1: 3 events recorded in 6 h, 2 of them
    detected within 5 minutes, 10 needed. The universe was then widened once (the retry and its $500 floor were committed before run 1; the exact band numbers were first committed after it, see the note at the top of that file). Run 2 (same bar): 10
    events recorded, **6 detected within 5 minutes, 10 needed**; credits fine. Both are published in
-   [`docs/KILLTEST.md`](docs/KILLTEST.md) and neither is re-scored. The worker was stopped on the verdict, so the ledger is frozen.
+   [`docs/KILLTEST.md`](docs/KILLTEST.md) and neither is re-scored. The worker was stopped on the verdict and restarted at 18:58 WIB the same day; the bar was not changed and neither run is re-scored.
 2. **No public URL, no outside users.** The worker and web server ran on one machine; no outside user has signed or
    verified through them (`/my` prints "Outside wallets that signed “count me”: N"). Latency is claimed only where measured:
    11 live filings, p50 61 s; 10 of 21 were late and are shown as late.
@@ -251,7 +256,7 @@ npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.js
 # override with SOLANA_RPC_URL). Needs network. Last line printed: VERIFIED DKT-2026-000092: every step passed
 npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain
 # optional: the test suite and typecheck
-npm test && npx tsc --noEmit    # 130 tests (vitest)
+npm test && npx tsc --noEmit    # 135 tests (vitest)
 ```
 
 The check prints `PASS` for `bodies · pointers · filing_hash · merkle_root · memo_text` (and `chain_memo` with `--chain`) and
@@ -280,7 +285,7 @@ PORT=3103 npx tsx src/web/server.ts # the read-only web UI; it holds no keys. Op
 ## 🧪 Testing & CI
 
 ```bash
-npm test                                            # 130 tests, vitest
+npm test                                            # 135 tests, vitest
 npm run typecheck                                   # tsc --noEmit
 npx tsx scripts/eval_agents.ts                      # 11 agent evals on recorded fixtures: no key, no network, no ledger
 # the next two need a ledger (data/docket.db, created by the worker); on a fresh clone they report 0 filings

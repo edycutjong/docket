@@ -11,7 +11,7 @@ import {
   withheldCounts, withheldList, chainLevel, latestWalletView, walletMints, type FilingRow,
 } from './data.js';
 import { callPage, filingPage, integrationsPage, ledgerPage, tokenPage, verifyPage, withheldPage, type Ctx } from './pages.js';
-import { esc, notFound, setOrigin, shortMint } from './html.js';
+import { currentOrigin, esc, notFound, setOrigin, shortMint } from './html.js';
 import { myPage, receiptPage } from './mypages.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -30,7 +30,7 @@ export interface AppOpts {
   origin?: string;
 }
 
-const MIME: Record<string, string> = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8', '.ico': 'image/x-icon' };
+const MIME: Record<string, string> = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8', '.ico': 'image/x-icon', '.gif': 'image/gif', '.webp': 'image/webp', '.mp4': 'video/mp4' };
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const FILING_NO = /^DKT-\d{4}-\d{6}$/;
 const CALL_ID = /^c_[0-9A-Z]{26}$/;
@@ -115,11 +115,35 @@ export function createApp(o: AppOpts): { server: Server; ctx: Ctx; audit: LiveAu
     send(res, status, 'application/json; charset=utf-8', JSON.stringify({ ...(data as object), attribution: ATTRIBUTION }, null, 2), { 'cache-control': 'no-cache', 'access-control-allow-origin': '*', ...extra });
 
   function serveStatic(res: ServerResponse, rel: string) {
-    const p = normalize(join(publicDir, rel));
-    if (!(p + sep).startsWith(publicDir + sep) || !existsSync(p) || !statSync(p).isFile()) return send(res, 404, 'text/plain', 'not found');
+    return serveUnder(res, publicDir, rel);
+  }
+  // /about: the judge-facing landing page, served by this same app (not a second service). Its figures come from the
+  // committed docs/ and evidence/ files, so only those two trees are exposed, read-only, by extension allowlist.
+  const buildRoot = resolve(publicDir, '..', '..');
+  const docsDir = join(buildRoot, 'docs');
+  const evidenceDir = join(buildRoot, 'evidence');
+  const ABOUT_MEDIA = new Set(['.png', '.gif', '.svg', '.webp', '.mp4']);
+  const ABOUT_EVIDENCE = /^(verify|ledger)\/[A-Za-z0-9._-]+\.(json|txt)$/;
+  function serveUnder(res: ServerResponse, base: string, rel: string, exts?: Set<string>, req?: IncomingMessage) {
+    const p = normalize(join(base, rel));
+    if (!(p + sep).startsWith(base + sep) || (exts && !exts.has(extname(p))) || !existsSync(p) || !statSync(p).isFile()) return send(res, 404, 'text/plain', 'not found');
     const ext = extname(p);
     const cache = ext === '.woff2' ? 'public, max-age=31536000, immutable' : 'public, max-age=60';
-    res.writeHead(200, { 'content-type': MIME[ext] ?? 'application/octet-stream', 'cache-control': cache, 'x-content-type-options': 'nosniff', 'content-security-policy': CSP });
+    const head = { 'content-type': MIME[ext] ?? 'application/octet-stream', 'cache-control': cache, 'x-content-type-options': 'nosniff', 'content-security-policy': CSP, 'accept-ranges': 'bytes' };
+    const size = statSync(p).size;
+    // byte ranges: Safari will not play a <video> from a server that ignores them
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(req?.headers.range ?? ''));
+    if (m && (m[1] || m[2])) {
+      const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+      const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+      if (start > end || start >= size) {
+        res.writeHead(416, { ...head, 'content-range': `bytes */${size}` });
+        return res.end();
+      }
+      res.writeHead(206, { ...head, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1) });
+      return createReadStream(p, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { ...head, 'content-length': String(size) });
     createReadStream(p).pipe(res);
   }
 
@@ -226,6 +250,16 @@ ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}
     if (path === '/healthz') return json(res, { ok: true, head_seq: (o.db.prepare(`SELECT COALESCE(MAX(seq),0) m FROM filings`).get() as { m: number }).m });
     if (path.startsWith('/static/')) return serveStatic(res, path.slice('/static/'.length));
     if (path === '/favicon.ico') return serveStatic(res, 'favicon.svg');
+    if (path === '/about') {
+      const f = join(publicDir, 'about.html');
+      // og:image / og:url must be absolute for crawlers: the same per-request origin the app's own layout uses
+      return existsSync(f) ? html(res, readFileSync(f, 'utf8').replaceAll('@ORIGIN@', esc(currentOrigin()))) : html(res, notFound(path), 404);
+    }
+    if (path.startsWith('/about/media/')) return serveUnder(res, docsDir, decodeURIComponent(path.slice('/about/media/'.length)), ABOUT_MEDIA, req);
+    if (path.startsWith('/about/evidence/')) {
+      const rel = decodeURIComponent(path.slice('/about/evidence/'.length));
+      return ABOUT_EVIDENCE.test(rel) ? serveUnder(res, evidenceDir, rel) : send(res, 404, 'text/plain', 'not found');
+    }
 
     if (method === 'POST' && path === '/api/v1/admit') return proxyCtl(req, res, '/admit');
     if (method === 'POST' && path === '/api/v1/my') return proxyCtl(req, res, '/my');

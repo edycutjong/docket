@@ -120,16 +120,18 @@ let ORIGIN = (process.env.PUBLIC_ORIGIN ?? '').replace(/\/+$/, '');
 export function setOrigin(o: string): void {
   ORIGIN = o.replace(/\/+$/, '');
 }
+export const currentOrigin = (): string => ORIGIN;
 const NAV = [
   ['/', 'Ledger'],
   ['/my', 'My docket'],
   ['/withheld', 'Withheld'],
   ['/integrations/verify', 'Integrations'],
+  ['/about', 'About'],
 ] as const;
 
 export function layout(o: LayoutOpts): string {
   const nav = NAV.map(([href, label]) => `<a href="${href}"${o.path === href || (href !== '/' && o.path.startsWith(href)) ? ' aria-current="page"' : ''}>${label}</a>`).join('');
-  const desc = o.description ?? 'An autonomous clerk files numbered, cited facts about long-tail Solana tokens — every figure tied to its stored CoinGecko call, each hour anchored to Solana mainnet.';
+  const desc = o.description ?? 'An AI agent files numbered reports on long-tail Solana pools: each cited figure tied to its CoinGecko call, sealed on Solana.';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -137,6 +139,7 @@ export function layout(o: LayoutOpts): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(desc)}">
+<meta name="author" content="Docket">
 <meta property="og:title" content="${esc(o.ogTitle ?? o.title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="${o.ogType ?? 'website'}">

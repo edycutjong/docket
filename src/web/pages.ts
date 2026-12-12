@@ -142,7 +142,7 @@ export function ledgerPage(c: Ctx, q: URLSearchParams): string {
   return layout({
     title: 'Docket — filed minutes after it happens, anchored on Solana',
     path: '/',
-    description: 'An autonomous clerk files numbered, cited reports about long-tail Solana liquidity — every figure bound to its stored CoinGecko call, each hour anchored to Solana mainnet.',
+    description: 'An AI agent files numbered reports on long-tail Solana pools: each cited figure tied to its CoinGecko call, sealed on Solana.',
     body: `${degradedBanner(s)}${hero}${featured}${more}${reg}`,
     scripts: ['/static/app.js'],
   });
