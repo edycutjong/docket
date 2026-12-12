@@ -83,7 +83,7 @@ from. An LLM asked to write that report will happily write a plausible number.
 
 ### The Solution
 
-Docket is an autonomous clerk for long-tail Solana tokens. It watches 50 PumpSwap pools, plus any pool a visitor admits (so far 4 tokens, all admitted by us while testing; no outside visitor yet);
+Docket is an autonomous clerk for long-tail Solana tokens. It watches 50 PumpSwap pools, plus any pool a visitor admits (so far 4 tokens admitted, 3 still watched; no outside user has signed in);
 CoinGecko tracks liquidity events on PumpSwap and two Meteora pool types. When liquidity moves it files a numbered report (`DKT-2026-000092`). **Every
 dollar figure, date and address that comes from CoinGecko or from the chain carries a pointer into the stored API response it was
 read from. The values Docket computes itself (clock times, shares and differences derived from cited figures, and counts,
