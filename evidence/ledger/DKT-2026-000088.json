@@ -1,0 +1,250 @@
+{
+  "no": "DKT-2026-000088",
+  "seq": 88,
+  "form": "LIQ-1",
+  "mint": "5CZMsvv7t34dJkqKmomq5yExi8q7skFxZ12kjq4Xj31",
+  "pool": "8aSET1SmoM2GB712wej4DbDCZ1A3YCXRnEXYND1ws5o4",
+  "event_time": "2026-12-12T04:01:46.000Z",
+  "filed_at": "2026-12-12T04:02:20.843Z",
+  "late_by_s": 0,
+  "latency_s": 35,
+  "drafter": "claude-haiku-5-5",
+  "filing_hash": "60dd537d14137f573465baa7778eec48d5d36fbf54899d3407458467c4e5d2ad",
+  "clerk_version": "clerk/1",
+  "text": "Liquidity removed: $196,193 from the “Optimus” pool on pumpswap\n\nOn 2026-12-12 04:01:46 UTC, a liquidity event of $196,193 was recorded in transaction 22ER…6qWH on pumpswap, sent by 7tNg…oXdh. The pool reserve moved from $194,984 before the block time to $0.005800 in the next snapshot, and the event equals 100.6% of the reserve before it. The event was detected at 2026-12-12 04:02:05 UTC, and the filing was made at 2026-12-12 04:02:20 UTC.\n\nClassification: unknown. No label could be verified against the stored calls.\n\nSolana check: the signature is confirmed at slot 480,463,357 with block time 2026-12-12 04:01:46 UTC, equal to CoinGecko's block time.",
+  "claim": {
+    "form": "LIQ-1",
+    "direction": "removed",
+    "observation": "change",
+    "label": "unknown",
+    "modality": "observed"
+  },
+  "chain_check": {
+    "level": "signature + block time ✓",
+    "rank": 2,
+    "raw": {
+      "status": "match",
+      "call_id": "c_01M9M6MWYX30FH70KV8FR90KFH"
+    }
+  },
+  "facts": [
+    {
+      "id": "base_amount",
+      "type": "cg",
+      "fmt": "amount",
+      "raw": "719550537.843816",
+      "formatted": "719,550,538",
+      "call_id": "c_01M9M6MJE143TYHYASDNDK695C",
+      "pointer": "/data/0/attributes/base_token_amount",
+      "body_sha256": "bd339d8b245da2bf5974d775dd0e39e2245deabb7f1ac08aa889d953ba293e2b",
+      "label": "base token amount"
+    },
+    {
+      "id": "chain_slot",
+      "type": "chain",
+      "fmt": "int",
+      "raw": "480463357",
+      "formatted": "480,463,357",
+      "call_id": "c_01M9M6MWYX30FH70KV8FR90KFH",
+      "pointer": "/result/slot",
+      "body_sha256": "425aa5d7cef6a3f5093e333a8ddf60f411f8f5b9130f21d2e88889e5c09114e0",
+      "label": "slot (Solana RPC)"
+    },
+    {
+      "id": "chain_time",
+      "type": "chain",
+      "fmt": "utc",
+      "raw": "1797048106",
+      "formatted": "2026-12-12 04:01:46 UTC",
+      "call_id": "c_01M9M6MWYX30FH70KV8FR90KFH",
+      "pointer": "/result/blockTime",
+      "body_sha256": "425aa5d7cef6a3f5093e333a8ddf60f411f8f5b9130f21d2e88889e5c09114e0",
+      "label": "block time (Solana RPC)"
+    },
+    {
+      "id": "detected_at",
+      "type": "clock",
+      "fmt": "utc",
+      "raw": "2026-12-12T04:02:05.889Z",
+      "formatted": "2026-12-12 04:02:05 UTC",
+      "label": "detected at"
+    },
+    {
+      "id": "dex",
+      "type": "cg",
+      "fmt": "text",
+      "raw": "pumpswap",
+      "formatted": "pumpswap",
+      "call_id": "c_01M9M6JPWP345N99TG5YGX2BYB",
+      "pointer": "/data/22/relationships/dex/data/id",
+      "body_sha256": "7fcebc2dc9203402bf32d05fcab429ca2b05ed6cce0655c127c1b286f542cf30",
+      "label": "DEX (CoinGecko id)"
+    },
+    {
+      "id": "event_call",
+      "type": "id",
+      "fmt": "id",
+      "raw": "c_01M9M6MJE143TYHYASDNDK695C",
+      "formatted": "c_01M9M6MJE143TYHYASDNDK695C",
+      "label": "the liquidity_events call"
+    },
+    {
+      "id": "event_time",
+      "type": "cg",
+      "fmt": "utc",
+      "raw": "2026-12-12T04:01:46Z",
+      "formatted": "2026-12-12 04:01:46 UTC",
+      "call_id": "c_01M9M6MJE143TYHYASDNDK695C",
+      "pointer": "/data/0/attributes/block_timestamp",
+      "body_sha256": "bd339d8b245da2bf5974d775dd0e39e2245deabb7f1ac08aa889d953ba293e2b",
+      "label": "block time (CoinGecko)"
+    },
+    {
+      "id": "filed_at",
+      "type": "clock",
+      "fmt": "utc",
+      "raw": "2026-12-12T04:02:20.843Z",
+      "formatted": "2026-12-12 04:02:20 UTC",
+      "label": "filed at"
+    },
+    {
+      "id": "form",
+      "type": "id",
+      "fmt": "id",
+      "raw": "LIQ-1",
+      "formatted": "LIQ-1",
+      "label": "form"
+    },
+    {
+      "id": "inv_calls",
+      "type": "count",
+      "fmt": "int",
+      "raw": "3",
+      "formatted": "3",
+      "label": "Investigator follow-up calls"
+    },
+    {
+      "id": "latency",
+      "type": "count",
+      "fmt": "seconds",
+      "raw": "35",
+      "formatted": "35 s",
+      "label": "block time to filing"
+    },
+    {
+      "id": "quote_amount",
+      "type": "cg",
+      "fmt": "amount",
+      "raw": "1688.459523628",
+      "formatted": "1,688",
+      "call_id": "c_01M9M6MJE143TYHYASDNDK695C",
+      "pointer": "/data/0/attributes/quote_token_amount",
+      "body_sha256": "bd339d8b245da2bf5974d775dd0e39e2245deabb7f1ac08aa889d953ba293e2b",
+      "label": "quote token amount"
+    },
+    {
+      "id": "reserve_after",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "0.0058",
+      "formatted": "$0.005800",
+      "call_id": "c_01M9M6MJ3CRAMRPHHXJY073R8D",
+      "pointer": "/data/22/attributes/reserve_in_usd",
+      "body_sha256": "b6cfd3e76e5ed0ceee01cb8aa4750cb2011017668d24cbef95835301aceb7986",
+      "label": "pool reserve, first snapshot after the block time"
+    },
+    {
+      "id": "reserve_before",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "194983.7218",
+      "formatted": "$194,984",
+      "call_id": "c_01M9M6JPWP345N99TG5YGX2BYB",
+      "pointer": "/data/22/attributes/reserve_in_usd",
+      "body_sha256": "7fcebc2dc9203402bf32d05fcab429ca2b05ed6cce0655c127c1b286f542cf30",
+      "label": "pool reserve, last snapshot before the block time"
+    },
+    {
+      "id": "sender",
+      "type": "cg",
+      "fmt": "sig_short",
+      "raw": "7tNgd1Pv52vxDL9jMhYr1ae1SaNyyvfcxApMnkQxoXdh",
+      "formatted": "7tNg…oXdh",
+      "call_id": "c_01M9M6MJE143TYHYASDNDK695C",
+      "pointer": "/data/0/attributes/tx_from_address",
+      "body_sha256": "bd339d8b245da2bf5974d775dd0e39e2245deabb7f1ac08aa889d953ba293e2b",
+      "label": "transaction sender"
+    },
+    {
+      "id": "share",
+      "type": "derived",
+      "fmt": "pct_nz",
+      "raw": "100.62012459165184",
+      "formatted": "100.6%",
+      "expr": "pct_of",
+      "inputs": [
+        "volume",
+        "reserve_before"
+      ],
+      "label": "event value ÷ reserve before the block time"
+    },
+    {
+      "id": "token",
+      "type": "token",
+      "fmt": "text",
+      "raw": "Optimus",
+      "formatted": "“Optimus”",
+      "call_id": "c_01M9M539Z5S709160BX65W9NQ6",
+      "pointer": "/data/attributes/name",
+      "body_sha256": "6d62192098b8d5b09ba5f393423dcb25c748e7b7de5ce9fdb479730a030c0541",
+      "label": "token-supplied text"
+    },
+    {
+      "id": "tx",
+      "type": "cg",
+      "fmt": "sig_short",
+      "raw": "22ERjX9n63vEVREySenqy1f1s47Trxe4aMKD8Ao5zjHHQWQ7zZzXf9Xy5h6iBFUC9784QZaEDhobvQEYmUmj6qWH",
+      "formatted": "22ER…6qWH",
+      "call_id": "c_01M9M6MJE143TYHYASDNDK695C",
+      "pointer": "/data/0/attributes/tx_hash",
+      "body_sha256": "bd339d8b245da2bf5974d775dd0e39e2245deabb7f1ac08aa889d953ba293e2b",
+      "label": "transaction signature"
+    },
+    {
+      "id": "volume",
+      "type": "cg",
+      "fmt": "usd",
+      "raw": "196192.8638085998184316708638399167914947867984153471938249768452244039898868",
+      "formatted": "$196,193",
+      "call_id": "c_01M9M6MJE143TYHYASDNDK695C",
+      "pointer": "/data/0/attributes/volume_in_usd",
+      "body_sha256": "bd339d8b245da2bf5974d775dd0e39e2245deabb7f1ac08aa889d953ba293e2b",
+      "label": "event value in USD (CoinGecko)"
+    }
+  ],
+  "call_ids": [
+    "c_01M9M6MJE143TYHYASDNDK695C",
+    "c_01M9M6MWYX30FH70KV8FR90KFH",
+    "c_01M9M6JPWP345N99TG5YGX2BYB",
+    "c_01M9M6MJ3CRAMRPHHXJY073R8D",
+    "c_01M9M539Z5S709160BX65W9NQ6"
+  ],
+  "anchor": {
+    "state": "anchored",
+    "hour_utc": "2026-12-12T04",
+    "root_hex": "9e6bcc557562d8acb168bd80df2c7b8efb956d803de9fa2720d9cc0792ebb244",
+    "memo_sig": "3CYuGwhsbi7pj5zziCvidqs6csJ96CJZ4Dmf6EJL5msFtYj9vFARGaE4xZwv6u2mHmJaBzw1dMXPiTnu12UHgmCc",
+    "slot": 480479863,
+    "block_time": "2026-12-12T05:00:41.000Z",
+    "status": "confirmed"
+  },
+  "investigator": null,
+  "urls": {
+    "page": "/f/DKT-2026-000088",
+    "verify": "/verify/DKT-2026-000088"
+  },
+  "attribution": {
+    "text": "Data by CoinGecko API",
+    "url": "https://www.coingecko.com/en/api"
+  }
+}

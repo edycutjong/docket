@@ -1,0 +1,36 @@
+{
+ "captured_from": "GET /api/v1/withheld (live ledger, localhost:3103)",
+ "note": "drafts the Clerk struck for the same event key before DKT-2026-000088 was filed; the filing itself is evidence/ledger/DKT-2026-000088.json",
+ "event_key": "LIQ-1|8aSET1SmoM2GB712wej4DbDCZ1A3YCXRnEXYND1ws5o4|solana_480463357_22ERjX9n63vEVREySenqy1f1s47Trxe4aMKD8Ao5zjHHQWQ7zZzXf9Xy5h6iBFUC9784QZaEDhobvQEYmUmj6qWH_30_1797048106",
+ "filed_as": "DKT-2026-000088",
+ "withheld": [
+  {
+   "id": 113,
+   "mode": "organic",
+   "model": "claude-haiku-5-5",
+   "reason": "CLAIM_MISMATCH",
+   "word": "change",
+   "at": "2026-12-12T04:02:18.172Z",
+   "key": "LIQ-1|8aSET1SmoM2GB712wej4DbDCZ1A3YCXRnEXYND1ws5o4|solana_480463357_22ERjX9n63vEVREySenqy1f1s47Trxe4aMKD8Ao5zjHHQWQ7zZzXf9Xy5h6iBFUC9784QZaEDhobvQEYmUmj6qWH_30_1797048106",
+   "context": "On {{fact:event_time}}, transaction {{fact:tx}} on {{fact:dex}} recorded a liquidity change with a value of {{fact:volume}}, sent by {{fact:sender}}. The pool reserves moved from {{fact:reserve_before}} to {{fact:reserve_after}}, and the event equals {{fact:share}} of the reserve before the block time. Token-supplied text for this pool is {{fact:token}}, and the filing was made at {{fact:filed_at}}.",
+   "subject_form": "LIQ-1",
+   "subject_mint": null
+  },
+  {
+   "id": 114,
+   "mode": "organic",
+   "model": "claude-haiku-5-5",
+   "reason": "NUMBER_WORD",
+   "word": "first",
+   "at": "2026-12-12T04:02:19.574Z",
+   "key": "LIQ-1|8aSET1SmoM2GB712wej4DbDCZ1A3YCXRnEXYND1ws5o4|solana_480463357_22ERjX9n63vEVREySenqy1f1s47Trxe4aMKD8Ao5zjHHQWQ7zZzXf9Xy5h6iBFUC9784QZaEDhobvQEYmUmj6qWH_30_1797048106",
+   "context": "On {{fact:event_time}}, the liquidity pool on {{fact:dex}} for {{fact:token}} had its reserves reduced in transaction {{fact:tx}}, sent by {{fact:sender}}. The pool reserve stood at {{fact:reserve_before}} before the block time and {{fact:reserve_after}} at the first snapshot after it, with the event valued at {{fact:volume}}. The reduction represents {{fact:share}} of the reserve before the block time, as recorded by the liquidity_events call {{fact:event_call}}.",
+   "subject_form": "LIQ-1",
+   "subject_mint": null
+  }
+ ],
+ "attribution": {
+  "text": "Data by CoinGecko API",
+  "url": "https://www.coingecko.com/en/api"
+ }
+}
