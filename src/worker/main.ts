@@ -71,7 +71,8 @@ const counters = { snapshots: 0, trigger_checks: 0, rechecks: 0, recheck_deferre
 
 // ---- snapshot state ----
 let prev = new Map<string, PoolSnap>();
-let lastSnap: { call_id: string; index: Map<string, number> } | null = null;
+let lastSnap: { call_id: string; index: Map<string, number>; at: string } | null = null;
+const open0Cooldown = new Map<string, number>();
 const lastChecked = new Map<string, number>();
 const budget = new TokenBucket(forms['LIQ-1'].trigger_budget_per_day, 120, Date.now());
 const rechecks: { pool: string; due: number; lagIdx: number; since: number; fails?: number }[] = [];
@@ -99,7 +100,7 @@ function rehydrate() {
   if (!s) return;
   const { idx, next } = snapOf(((loadBody(db, s.call_id).body as Json).data ?? []) as Json[], s.taken_at);
   prev = new Map(next.map((n) => [n.pool, n]));
-  lastSnap = { call_id: s.call_id, index: idx };
+  lastSnap = { call_id: s.call_id, index: idx, at: s.taken_at };
   log(`REHYDRATE prev from snapshot ${s.taken_at} (${next.length} pools)`);
 }
 
@@ -113,7 +114,7 @@ async function snapshot() {
   const data = ((r.body as Json).data ?? []) as Json[];
   const { idx, next } = snapOf(data, r.fetchedAt);
   db.prepare(`INSERT INTO snapshots (kind, subject, call_id, taken_at, state_json) VALUES (?,?,?,?,?)`).run('pools_multi', 'universe', r.id, r.fetchedAt, JSON.stringify({ n: data.length }));
-  lastSnap = { call_id: r.id, index: idx };
+  lastSnap = { call_id: r.id, index: idx, at: r.fetchedAt };
   if (status.state === 'degraded' && status.reason.startsWith('pools/multi')) setStatus('ok');
   const now = Date.now();
   const tr = triggers(prev, next, lastChecked, now, { liqEventUsd: FLOOR, cooldownS: COOLDOWN_S, budgetLeft: budget.available(now) });
@@ -132,11 +133,8 @@ async function snapshot() {
 /** Returns the number of filable events found, or null when the call FAILED (a2a r03: a failed call is not "no event"). */
 async function checkPool(pool: string, via: string): Promise<number | null> {
   const w = await walkEvents(cg, db, pool, { floor: FLOOR, epochMs: EPOCH_MS, via });
-  if (!w.ok) {
-    setStatus('degraded', `liquidity_events ${w.status}`);
-    return null;
-  }
-  if (status.state === 'degraded' && status.reason.startsWith('liquidity_events')) setStatus('ok');
+  if (w.ok && status.state === 'degraded' && status.reason.startsWith('liquidity_events')) setStatus('ok');
+  // rows read on pages BEFORE a failed page are already in events_seen — they are queued now, not dropped (a2a r03, Kimi P0.2)
   let found = 0;
   for (const r of w.rows) {
     if (!r.filable) continue;
@@ -144,6 +142,10 @@ async function checkPool(pool: string, via: string): Promise<number | null> {
     counters.events++;
     log(`EVENT ${pool.slice(0, 6)} ${r.attributes.kind} $${Math.round(num(r.attributes.volume_in_usd))} onchain ${r.attributes.block_timestamp} via ${via}`);
     enqueueLiq1(pool, { call_id: r.call_id, index: r.index }, r.attributes, r.detected_at);
+  }
+  if (!w.ok) {
+    setStatus('degraded', `liquidity_events ${w.status}`);
+    return found || null;
   }
   return found;
 }
@@ -232,7 +234,7 @@ function enqueueLiq1(pool: string, ref: EventRowRef, a: Json, detectedAt: string
     const input = await buildLiq1(db, {
       pool, mint, event: ref, before: around.before, after: around.after, nearest: around.nearest,
       tokenInfoCall: latestCall(db, 'token_info', `%/tokens/${mint}/info%`),
-      verified: { label: verified.label, proposed: proposed as never, evidence_call_id: verified.evidence_call_id },
+      verified: { label: verified.label, proposed: proposed as never, evidence_call_id: verified.evidence_call_id, evidence_pointer: verified.evidence_pointer ?? null },
       readd: READD, investigatorCalls: invCalls, detected_at: detectedAt, trigger_id: triggerId,
     });
     // a2a r03 (P0-3): a transaction that FAILED onchain moved no liquidity — no "Liquidity removed/added" claim is filed;
@@ -278,9 +280,18 @@ async function open0(pool: string) {
   const mint = mintOf.get(pool)!;
   if (db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${mint}`)) return;
   if (!lastSnap?.index.has(pool)) return;
+  // a2a r03 (Kimi P1.3): OPEN-0 is filed once per mint, so it is never spent on a stale snapshot or on failed inputs —
+  // it waits (per-mint cooldown) and is retried instead
+  if (Date.now() - Date.parse(lastSnap.at) > SNAP_STALE_S * 1000) return;
+  if (Date.now() < (open0Cooldown.get(mint) ?? 0)) return;
   const snap = { call_id: lastSnap.call_id, index: lastSnap.index.get(pool)! };
   const ti = await cg.tokenInfo(mint);
   const th = await cg.topHolders(mint, { holders: '40' });
+  if (!ti.ok || !th.ok) {
+    open0Cooldown.set(mint, Date.now() + 15 * 60_000);
+    log(`OPEN-0 deferred ${pool.slice(0, 6)} — token info ${ti.status} / top holders ${th.status}; retry in 15 min`);
+    return;
+  }
   // 24 h backfill: walk the cursor until a row predates now − 24 h or 5 pages are read; state the window covered
   const since = Date.now() - 24 * 3600_000;
   const rows: EventRowRef[] = [];
@@ -324,6 +335,11 @@ async function open0(pool: string) {
       coverage = 'list_end';
       break;
     }
+  }
+  if (coverage === 'failed') {
+    open0Cooldown.set(mint, Date.now() + 15 * 60_000);
+    log(`OPEN-0 deferred ${pool.slice(0, 6)} — liquidity_events backfill failed; retry in 15 min`);
+    return;
   }
   const windowH = Math.max(0, Math.round((Date.now() - Math.max(oldest, since)) / 3600_000));
   const input = buildOpen0(db, {
@@ -443,7 +459,7 @@ async function main() {
     }
     // opening statements: ≤ 10 per 15 min, core pools in megafilter order
     await stage('open0-queue', () => {
-      const unopened = pools.find((p) => !db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${p.base_mint}`));
+      const unopened = pools.find((p) => Date.now() >= (open0Cooldown.get(p.base_mint) ?? 0) && !db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${p.base_mint}`));
       if (unopened && lastSnap && !filingBusy && open0Bucket.take(Date.now())) filingQueue.push(() => open0(unopened.pool));
     });
     void pumpFilings();
