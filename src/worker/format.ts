@@ -69,7 +69,7 @@ function withSep(dec: string): string {
   return `${neg ? '-' : ''}${group(ip)}${fp ? `.${fp}` : ''}`;
 }
 
-export type Fmt = 'usd' | 'usd_price' | 'pct' | 'pct_points' | 'int' | 'amount' | 'utc' | 'seconds' | 'authority' | 'text' | 'id' | 'mint_short' | 'sig_short';
+export type Fmt = 'usd' | 'usd_price' | 'pct' | 'pct_nz' | 'pct_points' | 'int' | 'amount' | 'utc' | 'seconds' | 'authority' | 'text' | 'id' | 'mint_short' | 'sig_short';
 
 /** USD amount: ≥ $1 → whole dollars with separators; < $1 → 4 significant figures. */
 export function fmtUsd(raw: string | number): string {
@@ -88,6 +88,13 @@ export function format(fmt: Fmt, raw: unknown): string {
       return `$${roundSig(raw as string, 4)}`;
     case 'pct':
       return `${roundHalfUp(raw as string, 1)}%`;
+    case 'pct_nz': {
+      // a2a r03 (P1-8): a nonzero share that rounds to 0.0% reads as "none" — it renders "under 0.1%" instead.
+      // A new format id (not a change to 'pct') so every filing already on the ledger re-verifies byte-for-byte.
+      const r = roundHalfUp(raw as string, 1);
+      const s = plainDecimal(raw as string);
+      return !s.startsWith('-') && /[1-9]/.test(s) && Number(r) === 0 ? 'under 0.1%' : `${r}%`;
+    }
     case 'pct_points':
       return `${roundHalfUp(raw as string, 1)} pp`;
     case 'int':

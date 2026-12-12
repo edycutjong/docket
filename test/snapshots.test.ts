@@ -38,3 +38,17 @@ describe('snapshotsAround (per pool, staleness-bounded)', () => {
     expect(snapshotsAround(db, 'Z', '2026-12-12T00:00:30.000Z', 300)).toEqual({ before: null, after: null, nearest: null });
   });
 });
+
+import { literalOf } from '../src/worker/clerk.js';
+import { claimFor, claimLint } from '../src/worker/claims.js';
+import { noNumerals } from '../src/worker/numwords.js';
+import { COVERAGE_SENTENCE } from '../src/worker/forms.js';
+
+describe('a2a r03 static Clerk sentences pass their own gates', () => {
+  it('OPEN-0 coverage sentences: no numerals, no claim-lint hit', () => {
+    for (const s of Object.values(COVERAGE_SENTENCE)) {
+      expect(noNumerals(literalOf(s)), s).toBeNull();
+      expect(claimLint(literalOf(s), claimFor('OPEN-0', null)), s).toBeNull();
+    }
+  });
+});

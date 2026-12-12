@@ -74,7 +74,7 @@ export function loadBody(db: DB, callId: string): StoredBody {
   return { call_id: row.id, source: row.source, sha256: sha, body: JSON.parse(text), fetched_at: row.fetched_at };
 }
 
-const QUANTITY: Fmt[] = ['usd', 'usd_price', 'pct', 'pct_points', 'int', 'amount'];
+const QUANTITY: Fmt[] = ['usd', 'usd_price', 'pct', 'pct_nz', 'pct_points', 'int', 'amount'];
 
 /** A fact read from a stored body by pointer. Quantities must resolve to a finite decimal. */
 export function sourcedFact(db: DB, o: { id: string; type: 'cg' | 'chain'; call_id: string; pointer: string; fmt: Fmt; label?: string }): Fact {
@@ -150,6 +150,11 @@ export function verifyFact(db: DB, f: Fact, all: Map<string, Fact>): string | nu
       if (!f.call_id) return null; // fallback label (short mint) carries no call
       const b = loadBody(db, f.call_id);
       if (b.sha256 !== f.body_sha256) return `${f.id}: body sha256 differs`;
+      // a2a r03 (P1-6): token spans are exempt from the numeral audit, so they are re-derived here — the pointer must still
+      // resolve to the raw text, and the shown text may carry no numeral (no exempt digit can ride inside a quoted name)
+      const at = getPointer(b.body, f.pointer!);
+      if (typeof at !== 'string' || at.trim() !== f.raw) return `${f.id}: token text differs from its stored body`;
+      if (/\p{N}/u.test(f.formatted)) return `${f.id}: token span carries a numeral`;
       return null;
     }
     // clock / count / id: typed chrome; re-format must match

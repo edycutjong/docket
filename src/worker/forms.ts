@@ -80,15 +80,25 @@ export async function chainCheck(db: DB, txHash: string, cgBlockTime: string): P
 
 /** Build the chain facts + line from a STORED getTransaction response (live, or a recorded one in evals). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+/** OPEN-0 event-history sentences, one per observed coverage (a2a r03 P0-2) — exported so CI gates them. */
+export const COVERAGE_SENTENCE = {
+  failed: `The liquidity events call for this pool failed, so no event history is stated; the call is stored.`,
+  list_end: `CoinGecko returned {{fact:bf_rows}} liquidity events at or above {{fact:floor}} for this pool, all from the last day, with no further page; it does not state how far back its event list reaches, so this is not stated as a full-day count.`,
+  window: `Liquidity events at or above {{fact:floor}} over the prior {{fact:bf_hours}} hours: {{fact:bf_rows}}.`,
+} as const;
+
 export function chainFromStored(db: DB, r: { id: string; ok: boolean; body: any }, cgBlockTime: string): ChainResult {
   if (!r.ok) return { facts: [], line: 'Solana check: unavailable. The public RPC did not return the transaction in time; the call is stored.', check: JSON.stringify({ status: 'unavailable', call_id: r.id }) };
   if (!r.body?.result) return { facts: [], line: 'Solana check: the signature was not found on the public RPC.', check: JSON.stringify({ status: 'not_found', call_id: r.id }) };
   const slot = sourcedFact(db, { id: 'chain_slot', type: 'chain', call_id: r.id, pointer: '/result/slot', fmt: 'int', label: 'slot (Solana RPC)' });
+  const errd0 = r.body.result.meta?.err != null;
+  // a2a r03 (P0-3): the RPC may return a null blockTime — the filing then states the slot only instead of throwing
+  if (r.body.result.blockTime == null) return { facts: [slot], line: `Solana check: the signature is confirmed at slot {{fact:chain_slot}}; the RPC returned no block time to compare with CoinGecko's${errd0 ? '; the transaction itself reports an error' : ''}.`, check: JSON.stringify({ status: errd0 ? 'tx_error' : 'no_block_time', call_id: r.id }) };
   const bt = sourcedFact(db, { id: 'chain_time', type: 'chain', call_id: r.id, pointer: '/result/blockTime', fmt: 'utc', label: 'block time (Solana RPC)' });
   const match = Number(r.body.result.blockTime) * 1000 === Date.parse(cgBlockTime);
   const errd = r.body.result.meta?.err != null;
   const line = `Solana check: the signature is confirmed at slot {{fact:chain_slot}} with block time {{fact:chain_time}}${match ? ", equal to CoinGecko's block time" : ", which differs from CoinGecko's block time"}${errd ? '; the transaction itself reports an error' : ''}.`;
-  return { facts: [slot, bt], line, check: JSON.stringify({ status: match ? (errd ? 'tx_error' : 'match') : 'time_mismatch', call_id: r.id }) };
+  return { facts: [slot, bt], line, check: JSON.stringify({ status: errd ? 'tx_error' : match ? 'match' : 'time_mismatch', call_id: r.id }) };
 }
 
 export interface Liq1Args {
@@ -119,11 +129,14 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
     sourcedFact(db, { id, type: 'cg', call_id: a.event.call_id, pointer: `${p}/${field}`, fmt, label });
   const facts: Fact[] = [
     cg('volume', 'volume_in_usd', 'usd', 'event value in USD (CoinGecko)'),
-    cg('base_amount', 'base_token_amount', 'amount', 'base token amount'),
-    cg('quote_amount', 'quote_token_amount', 'amount', 'quote token amount'),
     cg('event_time', 'block_timestamp', 'utc', 'block time (CoinGecko)'),
     cg('tx', 'tx_hash', 'sig_short', 'transaction signature'),
   ];
+  // a2a r03 (P0-3): a null token amount drops that clause; it no longer aborts the filing (and loses the event)
+  for (const [id, field, label] of [['base_amount', 'base_token_amount', 'base token amount'], ['quote_amount', 'quote_token_amount', 'quote token amount']] as const) {
+    if (at[field] != null) facts.push(cg(id, field, 'amount', label));
+  }
+  const hasAmounts = facts.some((f) => f.id === 'base_amount') && facts.some((f) => f.id === 'quote_amount');
   if (at.tx_from_address) facts.push(cg('sender', 'tx_from_address', 'sig_short', 'transaction sender'));
   const tok = tokenFact(db, a.mint, a.tokenInfoCall);
   facts.push(tok.fact);
@@ -140,7 +153,7 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
   }
   if (!dex && a.nearest && a.nearest.index >= 0) dex = sourcedFact(db, { id: 'dex', type: 'cg', call_id: a.nearest.call_id, pointer: `/data/${a.nearest.index}/relationships/dex/data/id`, fmt: 'text', label: 'DEX (CoinGecko id, newest stored snapshot of this pool)' });
   facts.push(dex ?? idFact('dex', 'unknown', 'text', 'DEX'));
-  const share = reserveBefore ? derivedFact({ id: 'share', expr: 'pct_of', inputs: [facts[0]!, reserveBefore], fmt: 'pct', label: 'event value ÷ reserve before the block time' }) : null;
+  const share = reserveBefore ? derivedFact({ id: 'share', expr: 'pct_of', inputs: [facts.find((f) => f.id === 'volume')!, reserveBefore], fmt: 'pct_nz', label: 'event value ÷ reserve before the block time' }) : null;
   if (share) facts.push(share);
   facts.push(idFact('form', 'LIQ-1', 'id', 'form'), idFact('event_call', a.event.call_id, 'id', 'the liquidity_events call'));
   facts.push(clockFact('detected_at', a.detected_at, 'detected at'));
@@ -155,7 +168,9 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
   const claim = claimFor('LIQ-1', at.kind ?? null, a.verified.label);
   const kindWord = claim.direction === 'removed' ? 'remove' : 'add';
   const t: string[] = [
-    `CoinGecko's liquidity events list for this pool returned a row of kind ${kindWord} with block time {{fact:event_time}}: {{fact:base_amount}} of the base token and {{fact:quote_amount}} of the quote token, valued at {{fact:volume}} at CoinGecko's prices.`,
+    hasAmounts
+      ? `CoinGecko's liquidity events list for this pool returned a row of kind ${kindWord} with block time {{fact:event_time}}: {{fact:base_amount}} of the base token and {{fact:quote_amount}} of the quote token, valued at {{fact:volume}} at CoinGecko's prices.`
+      : `CoinGecko's liquidity events list for this pool returned a row of kind ${kindWord} with block time {{fact:event_time}}, valued at {{fact:volume}} at CoinGecko's prices; the row does not carry both token amounts.`,
   ];
   if (share) t.push(`That equals {{fact:share}} of the pool reserve at the last snapshot before the block time ({{fact:reserve_before}}).`);
   if (facts.some((f) => f.id === 'reserve_after')) t.push(`The snapshot after the block time shows a reserve of {{fact:reserve_after}}.`);
@@ -215,7 +230,7 @@ export interface Open0Args {
   snapshot: PoolRef;
   tokenInfoCall: string | null;
   topHoldersCall: string | null;
-  backfill: { call_ids: string[]; rows: EventRowRef[]; window_h: number; floor_usd: number };
+  backfill: { call_ids: string[]; rows: EventRowRef[]; window_h: number; floor_usd: number; coverage?: 'bracketed' | 'observed' | 'list_end' | 'failed' };
   detected_at: string;
 }
 
@@ -231,30 +246,37 @@ export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { f
       return false;
     }
   };
+  const snapAt = (db.prepare(`SELECT fetched_at FROM calls WHERE id=?`).get(a.snapshot.call_id) as { fetched_at: string } | undefined)?.fetched_at;
+  if (snapAt) facts.push(clockFact('as_of', snapAt, 'pools/multi snapshot fetched at'));
   const has = (id: string) => facts.some((f) => f.id === id);
   tryAdd(() => pc('vol_day', '/attributes/volume_usd/h24', 'usd', 'volume, last day (CoinGecko)'));
   tryAdd(() => pc('fdv', '/attributes/fdv_usd', 'usd', 'fully diluted value'));
   tryAdd(() => pc('created', '/attributes/pool_created_at', 'utc', 'pool created at'));
-  tryAdd(() => pc('locked', '/attributes/locked_liquidity_percentage', 'pct', 'locked liquidity (CoinGecko)'));
+  tryAdd(() => pc('locked', '/attributes/locked_liquidity_percentage', 'pct_nz', 'locked liquidity (CoinGecko)'));
   const tok = tokenFact(db, a.mint, a.tokenInfoCall);
   facts.push(tok.fact);
   if (a.tokenInfoCall) {
     const ti = (id: string, ptr: string, fmt: Parameters<typeof sourcedFact>[1]['fmt'], label: string) => () => sourcedFact(db, { id, type: 'cg', call_id: a.tokenInfoCall!, pointer: `/data/attributes${ptr}`, fmt, label });
     tryAdd(ti('holders', '/holders/count', 'int', 'holder count (CoinGecko)'));
-    if (tryAdd(ti('top_bucket', '/holders/distribution_percentage/top_10', 'pct', 'share held by the largest holders bucket'))) facts.push(countFact('top_n', 10, 'int', 'holder bucket size CoinGecko reports (top_10)'));
+    if (tryAdd(ti('top_bucket', '/holders/distribution_percentage/top_10', 'pct_nz', 'share held by the largest holders bucket'))) facts.push(countFact('top_n', 10, 'int', 'holder bucket size CoinGecko reports (top_10)'));
     tryAdd(ti('mint_auth', '/mint_authority', 'authority', 'mint authority'));
     tryAdd(ti('freeze_auth', '/freeze_authority', 'authority', 'freeze authority'));
     const links = socialFacts(db, a.tokenInfoCall);
     facts.push(...links);
   }
   if (a.topHoldersCall) {
-    const b = loadBody(db, a.topHoldersCall).body as { data?: { attributes?: { holders?: { label?: string | null }[] } } };
-    const i = (b.data?.attributes?.holders ?? []).findIndex((h) => h.label == null);
-    if (i >= 0) tryAdd(() => sourcedFact(db, { id: 'top_holder', type: 'cg', call_id: a.topHoldersCall!, pointer: `/data/attributes/holders/${i}/percentage`, fmt: 'pct', label: 'largest unlabelled holder share' }));
+    const b = loadBody(db, a.topHoldersCall).body as { data?: { attributes?: { holders?: { label?: string | null; percentage?: string | number | null }[] } } };
+    // a2a r03 (P1-7): "largest" is computed (max percentage among unlabelled rows), not assumed from the list order
+    let i = -1;
+    (b.data?.attributes?.holders ?? []).forEach((h, k, all) => {
+      if (h.label == null && h.percentage != null && Number.isFinite(Number(h.percentage)) && (i < 0 || Number(h.percentage) > Number(all[i]!.percentage))) i = k;
+    });
+    if (i >= 0) tryAdd(() => sourcedFact(db, { id: 'top_holder', type: 'cg', call_id: a.topHoldersCall!, pointer: `/data/attributes/holders/${i}/percentage`, fmt: 'pct_nz', label: 'largest unlabelled holder share' }));
   }
   // 24 h liquidity-event backfill: count of rows at or above the floor, newest three cited row by row
-  facts.push(countFact('bf_rows', a.backfill.rows.length, 'int', 'event rows at or above the floor in the backfill window'));
-  facts.push(countFact('bf_hours', a.backfill.window_h, 'int', 'hours of event history covered'));
+  const cov = a.backfill.coverage ?? 'bracketed';
+  facts.push(countFact('bf_rows', a.backfill.rows.length, 'int', cov === 'list_end' ? 'event rows at or above the floor CoinGecko returned before its list ended (its history depth is not documented; not a full-day count)' : 'event rows at or above the floor in the backfill window'));
+  if (cov === 'bracketed' || cov === 'observed') facts.push(countFact('bf_hours', a.backfill.window_h, 'int', cov === 'bracketed' ? 'hours of event history covered (a row older than the window was read)' : 'hours spanned by the rows read'));
   facts.push({ id: 'floor', type: 'count', fmt: 'usd', raw: String(a.backfill.floor_usd), formatted: format('usd', String(a.backfill.floor_usd)), label: 'pre-registered liq_event_usd' });
   const evs = a.backfill.rows.slice(0, 3);
   evs.forEach((r, k) => {
@@ -265,7 +287,8 @@ export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { f
   });
   facts.push(idFact('form', 'OPEN-0', 'id', 'form'), idFact('pool', a.pool, 'mint_short', 'pool address'), idFact('mint', a.mint, 'mint_short', 'token mint'));
 
-  const t: string[] = ['State of record at entry, as CoinGecko returned it:'];
+  // a2a r03 (P1-7): the state of record carries its as-of time (the pools/multi snapshot's fetch time), not just its values
+  const t: string[] = [has('as_of') ? 'State of record at entry, as CoinGecko returned it at {{fact:as_of}}:' : 'State of record at entry, as CoinGecko returned it:'];
   t.push(`the pool on {{fact:dex}} holds a reserve of {{fact:reserve}}, the token price is {{fact:price}}${has('vol_day') ? ' and volume over the last day is {{fact:vol_day}}' : ''}.`);
   if (has('created')) t.push('The pool was created at {{fact:created}}.');
   if (has('locked')) t.push('Locked liquidity: {{fact:locked}}.');
@@ -276,7 +299,9 @@ export function buildOpen0(db: DB, a: Open0Args): FilingInput & { sanitised: { f
   }
   if (has('holders')) t.push(`Holders: {{fact:holders}}${has('top_bucket') ? ', with {{fact:top_bucket}} held by the largest {{fact:top_n}}' : ''}.`);
   if (has('top_holder')) t.push('The largest unlabelled holder has {{fact:top_holder}} of supply.');
-  t.push(`Liquidity events at or above {{fact:floor}} over the prior {{fact:bf_hours}} hours: {{fact:bf_rows}}.`);
+  if (cov === 'failed') t.push(COVERAGE_SENTENCE.failed);
+  else if (cov === 'list_end') t.push(COVERAGE_SENTENCE.list_end);
+  else t.push(COVERAGE_SENTENCE.window);
   if (evs.length) t.push('Most recent: ' + evs.map((_, k) => `{{fact:ev${k}_kind}} of {{fact:ev${k}_vol}} at {{fact:ev${k}_time}}`).join('; ') + '.');
   return {
     form: 'OPEN-0',

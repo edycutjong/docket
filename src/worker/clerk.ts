@@ -195,8 +195,8 @@ export function fileNow(db: DB, input: FilingInput, context: string, drafterName
   const tx = db.transaction((): FiledResult | null => {
     if (db.prepare(`SELECT 1 FROM filing_keys WHERE key = ?`).get(input.idem_key)) return null;
     const seq = ((db.prepare(`SELECT COALESCE(MAX(seq),0) AS m FROM filings`).get() as { m: number }).m ?? 0) + 1;
-    const no = `DKT-2026-${String(seq).padStart(6, '0')}`;
     const filedAt = now().toISOString();
+    const no = `DKT-${filedAt.slice(0, 4)}-${String(seq).padStart(6, '0')}`; // year of filing (a2a r03 P2: was a literal 2026)
     const facts = new Map(input.facts.map((f) => [f.id, f]));
     facts.set('filed_at', clockFact('filed_at', filedAt, 'filed at'));
     let lateBy: number | null = null;
