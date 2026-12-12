@@ -5,7 +5,7 @@
 > 21:25 UTC) already reads "A widen-once retry (wider band, $500 floor) happens only if the human […]", and the band (reserve
 > 10K–5M USD) was fixed in the build's decision record before the build began. Applied unchanged: reserve 10K–5M USD, LIQ-1
 > floor $500, the same 3 covered DEXes; universe re-picked by the same rule = 50 PumpSwap pools (`config/universe.json`,
-> commit 9fa471e; the `amendment` timestamp there is when it was applied, not when it was chosen). Run 2 records 09:30:40 → 15:30:40 UTC into
+> commit 9fa471e; the `amendment` timestamp there is when it was applied, not when it was chosen). Run 2 records 03:30:40 → 09:30:40 UTC (10:30:40 → 16:30:40 WIB) into
 > `evidence/killtest-run2/` against the **same bar** (≥ 10 events detected ≤ 300 s, ≤ 25,000 credits/day). Its verdict
 > will be added below as "Run 2"; a FAIL there ends the project, with no third run. Run 1 below stands exactly as published
 > and is never re-scored. The worker was restarted on the widened universe, on the same ledger.
@@ -91,3 +91,24 @@ reload from `events.jsonl`.
 
 A look-back on the same 50 pools (`evidence/spike/rate.json`) counted 6 floor-crossing events in the 6 h before the
 window and 9 in the 24 h before it. That is below the bar of 10. No value was changed because of this number.
+
+## Run 2 — verdict: FAIL (the pre-registered bar was not met)
+
+Written 2026-12-12T09:31Z from `evidence/killtest-run2/report.json` (`final: true`, written 09:30:42Z) and `events.jsonl`.
+Same bar as run 1, applied unchanged: ≥ 10 events detected ≤ 300 s after onchain time, ≤ 25,000 credits/day.
+
+| | Run 2 | Bar |
+|---|---|---|
+| Window | 2026-12-12 03:30:40Z → 09:30:40Z (6 h), 50 PumpSwap pools | 6 h |
+| Events recorded (remove, ≥ $500) | **10** | — |
+| Detected ≤ 300 s after block time | **6** (49, 30, 216, 198, 14, 193 s) | ≥ 10 |
+| Detected later (sweep or recheck path) | 4 (844, 864, 515, 568 s) | — |
+| Latency p50 / max / min (all 10) | 216 s / 864 s / 14 s | — |
+| Credits per day, projected | 10,792 (2,698 local credits in the window) | ≤ 25,000 ✓ |
+| Errors / non-2xx | 0 / 0 | — |
+
+**Verdict: FAIL on event count.** Widening the universe raised the event rate from 3 recorded in 6 h (run 1) to 10, and
+the detected-within-5-minutes count from 2 to 6; it did not reach 10. The credit bar passed with wide margin. The
+pre-registered consequence is stated above: a FAIL here ends the project, with no third run. Run 1 and run 2 both stand
+as published; neither is re-scored and the bar was not changed after seeing the data.
+

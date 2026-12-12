@@ -495,7 +495,10 @@ export interface InvestigatorNote {
 /** Joins filing → trigger (same mint + event time) → the Investigator's agent_run. Only tool names and call ids are shown. */
 export function investigatorNote(db: DB, f: { form: string; mint: string; event_time: string | null }): InvestigatorNote | null {
   if (f.form !== 'LIQ-1' || !f.event_time) return null;
-  const t = db.prepare(`SELECT id FROM triggers WHERE form='LIQ-1' AND mint=? AND event_time=? ORDER BY id LIMIT 1`).get(f.mint, f.event_time) as { id: number } | undefined;
+  // triggers store '…:46Z', filings '…:46.000Z' for the same instant: compare instants, not strings
+  const want = Date.parse(f.event_time);
+  const cands = db.prepare(`SELECT id, event_time FROM triggers WHERE form='LIQ-1' AND mint=? ORDER BY id`).all(f.mint) as { id: number; event_time: string }[];
+  const t = cands.find((c) => Date.parse(c.event_time) === want);
   if (!t) return null;
   const r = db.prepare(`SELECT model, tool_calls_json, tokens_in, tokens_out FROM agent_runs WHERE role='investigator' AND trigger_id=? ORDER BY id LIMIT 1`).get(t.id) as Json | undefined;
   if (!r) return null;

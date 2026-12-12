@@ -103,3 +103,16 @@ describe('followUpWindow never reaches into the future', () => {
     expect(w).toEqual({ from: '2026-12-12T04:01', to: '2026-12-12T04:01' });
   });
 });
+
+// P2: the filing page/API hid an Investigator run because triggers store '…:46Z' and filings '…:46.000Z' for one instant.
+import { investigatorNote } from '../src/web/data.js';
+describe('investigatorNote joins on the instant, not the string', () => {
+  it('finds the run when the two timestamp spellings differ', () => {
+    const db = openDb(':memory:');
+    db.prepare(`INSERT INTO triggers (id, form, mint, pool, event_time, detected_at) VALUES (15,'LIQ-1','MINT1','POOL1','2026-12-12T04:01:46Z','2026-12-12T04:02:10Z')`).run();
+    db.prepare(`INSERT INTO agent_runs (id, trigger_id, role, model, tool_calls_json, tokens_in, tokens_out) VALUES (127,15,'investigator','m','{"tool_calls":[]}',1,2)`).run();
+    const n = investigatorNote(db, { form: 'LIQ-1', mint: 'MINT1', event_time: '2026-12-12T04:01:46.000Z' });
+    expect(n?.model).toBe('m');
+    expect(investigatorNote(db, { form: 'LIQ-1', mint: 'MINT1', event_time: '2026-12-12T04:01:47.000Z' })).toBeNull();
+  });
+});

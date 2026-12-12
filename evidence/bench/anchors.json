@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-12T09:19:30.458Z",
+  "measured_at": "2026-12-12T09:32:35.565Z",
   "anchors_by_status": {
     "confirmed": 9
   },
@@ -14,7 +14,7 @@
   "oldest_unanchored": {
     "no": "DKT-2026-000098",
     "filed_at": "2026-12-12T09:07:20.159Z",
-    "age_min": 12
+    "age_min": 25
   },
   "note": "filings of the hour still open are unanchored by design (anchors only at the next hour boundary); a growing age beyond ~1 h would mean the Anchorer is failing",
   "chain": [

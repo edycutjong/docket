@@ -71,13 +71,14 @@ flowchart LR
   PG --> DBR
   API --> DBR
   PG -- "POST routes only" --> CTL
-  V -- "loads" --> LIB
-  LIB -- "1 re-hash stored bodies · 2 re-read cited values<br/>3 filing hash (RFC 8785) · 4 Merkle root<br/>5 memo text" --> V
-  LIB -- "6 read the Memo tx back" --> RPC
+  V -- "1 loads the proof bundle" --> LIB
+  LIB -- "2 re-hash stored bodies · 3 re-read cited values<br/>4 filing hash (RFC 8785) · 5 Merkle root<br/>6 memo text" --> V
+  LIB -- "7 read the Memo tx back, compare" --> RPC
 ```
 
-`/verify/<no>` runs seven checks in the browser; `npx tsx scripts/verify_filing.ts check <bundle> --chain` runs the
-same library from a terminal with no Docket server. Check names printed by the CLI: `bodies · pointers · filing_hash ·
+`/verify/<no>` runs seven numbered steps in the browser (fetch the bundle, then the six checks on the edges above); the CLI,
+`npx tsx scripts/verify_filing.ts check <bundle> --chain`, runs the same library from a terminal with no Docket server and
+prints them as six named checks: `bodies · pointers · filing_hash ·
 merkle_root · memo_text · chain_memo`.
 
 ## 3. Ledger tables that carry the guarantees
@@ -87,18 +88,15 @@ merkle_root · memo_text · chain_memo`.
 | `calls` | every CoinGecko / Solana RPC response as a gzip'd body + its SHA-256 + credits spent | the evidence a cited value points into |
 | `snapshots` | which stored `pools/multi` call is the snapshot at a given time | lets a filing show the reserve before and after |
 | `triggers`, `agent_runs` | why a filing was attempted; each Investigator / Drafter run | the audit trail behind a label |
-| `drafts` | every Drafter attempt with `verdict` filed or withheld and the gate `reason` | the public `/withheld` page |
+| `drafts` | every Drafter attempt that returned (a Drafter error leaves no row) with `verdict` filed or withheld and the gate `reason` | the public `/withheld` page |
 | `filings` | append-only, `seq`, facts JSON (each fact = `call_id` + JSON pointer), `filing_hash` (RFC 8785 + SHA-256) | the record a visitor recomputes |
 | `anchors` | one row per sealed UTC hour: seq range, Merkle root, memo signature, slot, status | ties filings to the Solana Memo |
 
 Facts live inside each filing's JSON record, not in a table of their own: that is what lets a filing be recomputed from
 stored bytes alone.
 
-## Honest notes on this diagram
+## Known gaps in this picture
 
-- The Investigator's pool-trade and wallet tools are wired, fenced by `fence()` and tested. On the live ledger there are
-  0 pool-trade calls and 9 wallet-trade calls, all HTTP 400 (`Invalid range: to/from cannot be in the future`): the
-  request window reached past now. `followUpWindow()` now clamps it; the running worker picks that up at its next restart.
-- The drafts `CHECK` constraint in `src/lib/db.ts` does not list `UNANCHORED_SENTENCE`, which `clerk.ts` can return;
-  that case errors the filing job instead of recording a struck draft. Known, documented in the README's honest
-  limits, not yet migrated.
+Two defects the code still has (the `drafts` `CHECK` omits `UNANCHORED_SENTENCE`; the Investigator's wallet-trade calls
+all got HTTP 400 until `followUpWindow()` was fixed, after the worker had stopped) are described once, in the README's
+"Honest limits" (items 4 and 7).

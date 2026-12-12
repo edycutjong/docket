@@ -2,16 +2,16 @@
   <img src="docs/assets/icon.svg" alt="Docket icon" width="144">
   <h1>Docket ⚖️</h1>
   <p><em>Every cited figure filed with its call. Anchored on Solana.</em></p>
-  <img src="docs/assets/readme-hero-animated.svg" alt="Docket — $196,193 removed from the Optimus pool — stamped 35 seconds after it happened, every cited figure tied to its call." width="100%">
+  <img src="docs/assets/readme-hero-animated.svg" alt="One filing: $196,193 removed from the Optimus pool, stamped 35 seconds after it happened (median 61 s over live filings); every cited figure tied to its call." width="100%">
 
-  <p><strong>Proof, not a promise:</strong> an autonomous clerk files numbered reports on long-tail Solana pools. Every cited figure points at the stored CoinGecko API response it was read from; a draft with a number the Clerk cannot trace is struck and never filed. Recompute a real filing with no key and no wallet:<br/>
-  <code>npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain</code></p>
+  <p>Docket watches long-tail Solana pools. When liquidity is pulled it files a numbered report; every CoinGecko figure in it links to the stored API response behind it, and each hour's ledger root is written to Solana mainnet. A model draft with a number we cannot trace is rejected and shown publicly. Verify a real filing, no keys or wallet:<br/>
+  <code>npm ci &amp;&amp; npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain</code></p>
 
   <br/>
 
   [![On-chain proof](https://img.shields.io/badge/⛓️_Mainnet-Proof-14f195?style=for-the-badge)](docs/PROOF.md)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-1f4fd8?style=for-the-badge)](docs/architecture.png)
-  [![Kill test](https://img.shields.io/badge/🧪_Kill_test-Published_FAIL-b3261e?style=for-the-badge)](docs/KILLTEST.md)
+  [![Kill test](https://img.shields.io/badge/🧪_Pre--registered_test-missed_its_bar_twice-b3261e?style=for-the-badge)](docs/KILLTEST.md)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail-8b5cf6?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
   <br/>
@@ -31,17 +31,21 @@
 Data by [CoinGecko API](https://www.coingecko.com/en/api).
 
 **Track:** Long Tail — AI Agents with CoinGecko Data. Built for this hackathon from an empty repository (first commit
-2026-12-12 03:05 +07:00); nothing pre-existing is reused. No public URL yet: the running app is on the team's machine
-(the screenshots and the clip below are of it), and the quickest way to see it work is the no-key check under
-[Getting Started](#-getting-started).
+2026-12-12 03:05 +07:00); nothing pre-existing is reused.
+
+**Status, stated plainly:** the pre-registered 6-hour kill test missed its bar on both runs (run 2 ended 16:30 WIB:
+10 events recorded, 6 detected within 5 minutes, 10 needed — [`docs/KILLTEST.md`](docs/KILLTEST.md)). The worker was
+stopped at 16:36 WIB on 2026-12-12 and the ledger is frozen at 98 filings; everything below is measured on that
+ledger. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
+quickest way to see the system work is the no-key check under [Getting Started](#-getting-started).
 
 ## 📸 See it in Action
 
 <p align="center"><img src="docs/broll.gif" alt="Screen capture of filing DKT-2026-000088 in the running app, 11 seconds, looped: two AI drafts withheld by the Clerk at 04:02:18 and 04:02:19 UTC, one for a claim mismatch and one for a number in words; the filing page loads and its FILED stamp presses, 04:02:20 UTC; a click on $196,193 opens the stored CoinGecko response with that value marked; the Verify button is pressed and the in-browser check ticks its seven steps, ending at the Solana memo: 107 bytes, identical." width="100%"></p>
 
-**In motion (11 s, looped):** one recorded browser session on the running app (this machine, no public URL yet; the pages were loaded once beforehand to warm the cache), in the order things happened: the two withheld drafts, the FILED stamp, a click on a cited figure, the in-browser check. Cropped, zoomed and cut between shots (one 0.3 s dissolve at the loop seam), never sped up. The inputs are scripted (Playwright), and the pointer is drawn where the script moved it, because a headless browser paints none. Clicks, verify timings and each shot's source time are in [`evidence/ledger/broll-2026-12-12.json`](evidence/ledger/broll-2026-12-12.json).
+**In motion (11 s, looped):** one recorded browser session on the running app (this machine; the pages were loaded once beforehand to warm the cache), in the order things happened: the two withheld drafts, the FILED stamp, a click on a cited figure, the in-browser check. Cropped, zoomed and cut between shots (one 0.3 s dissolve at the loop seam), never sped up. The inputs are scripted (Playwright), and the pointer is drawn where the script moved it, because a headless browser paints none. Clicks, verify timings and each shot's source time are in [`evidence/ledger/broll-2026-12-12.json`](evidence/ledger/broll-2026-12-12.json).
 
-The four screenshots below are of the same real filing, `DKT-2026-000088`, captured from a local instance of the running app (no public URL yet) at 1280 CSS px wide (2× PNGs).
+The four screenshots below are of the same real filing, `DKT-2026-000088`, captured from a local instance of the running app at 1280 CSS px wide (2× PNGs).
 The API state at capture time is pinned in [`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json),
 and the filing's portable proof bundle is [`evidence/verify/DKT-2026-000088.bundle.json`](evidence/verify/DKT-2026-000088.bundle.json).
 
@@ -63,11 +67,11 @@ and the filing's portable proof bundle is [`evidence/verify/DKT-2026-000088.bund
 </table>
 
 `35 s` is this one filing's time from block (04:01:46) to stamp (04:02:20.843), rounded; the stamp time is Docket's own clock,
-sealed into the filing hash, and the Solana memo proves the record existed by 05:00:41 UTC. "Live median 61 s" on the images is
-the median over filings made within 300 s of block time *as captured*: n = 7 at 05:02 UTC and n = 10 at 07:17 UTC
-([`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json)); the same bench re-run at 09:19 UTC has n = 11, p50 61 s, max 130 s
-([`evidence/bench/latency.json`](evidence/bench/latency.json)). The other 10 of the 21 event filings were late (filed after a worker gap, or for a pool that
-joined the watch list after the event) and are counted separately under [Engineering Rigor](#-engineering-rigor).
+sealed into the filing hash, and the Solana memo proves the record existed by 05:00:41 UTC. "Live median 61 s" on the images is the
+median over filings made within 300 s of block time as captured (n = 10 at 07:17 UTC,
+[`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json)); the final bench has n = 11, p50 61 s, max 130 s
+([`evidence/bench/latency.json`](evidence/bench/latency.json)). The other 10 of the 21 event filings were late and are counted
+separately under [Engineering Rigor](#-engineering-rigor).
 
 ## 💡 The Problem & Solution
 
@@ -79,13 +83,18 @@ from. An LLM asked to write that report will happily write a plausible number.
 
 ### The Solution
 
-Docket is an autonomous clerk for long-tail Solana tokens. It watches pools on PumpSwap and Meteora, and when
-liquidity moves it files a numbered report (`DKT-2026-000092`). **Every cited figure in a filing is bound to the stored
-CoinGecko API response it was read from; a draft containing a number the Clerk cannot trace to a stored call is
-struck and never filed.** Models only propose: the Investigator proposes a label, the Drafter writes sentence
-templates with `{{fact:ID}}` slots and never sees a value, and a deterministic Clerk fills the slots. Each hour the
-ledger's Merkle root is written to Solana mainnet in a Memo transaction, and any visitor can recompute the whole chain
-in their browser. The struck drafts are public at `/withheld`.
+Docket is an autonomous clerk for long-tail Solana tokens. It watches pools on PumpSwap and Meteora (the DEXes where
+CoinGecko tracks liquidity events), and when liquidity moves it files a numbered report (`DKT-2026-000092`). **Every
+figure that comes from CoinGecko or from the chain carries a pointer into the stored API response it was read from; the
+few values Docket makes itself (two clock times, one derived share, a few counts) are labelled as such and sealed by the
+filing hash. A draft containing a number the Clerk cannot trace to a stored call is struck and never filed.**
+
+The parts, in the order a liquidity event passes through them: the **Differ** spots reserve moves in 60-second pool
+snapshots; the **Investigator** (a model) proposes one label for the event from fenced tool calls; the **Drafter** (a
+model) writes sentence templates with `{{fact:ID}}` slots and never sees a value; the **Clerk** (plain code, no model)
+verifies the label, gates the template, fills every slot from a stored fact and appends the filing to the ledger.
+Each hour the ledger's Merkle root is written to Solana mainnet in a Memo transaction, and any visitor can recompute
+the whole chain in their browser. The struck drafts are public at `/withheld`.
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -117,17 +126,19 @@ and the credits spent). Developer-experience notes from the spike: [`docs/DX-REP
 | Endpoint (GeckoTerminal onchain, `networks/solana`) | What Docket uses it for |
 |---|---|
 | `pools/multi/{addresses}` | a 60 s snapshot of every watched pool; the Differ's reserve moves trigger event checks |
-| `pools/{pool}/liquidity_events` | the event rows a LIQ-1 filing is made from (amounts, sender, tx, block time) |
+| `pools/{pool}/liquidity_events` | the event rows a liquidity-event filing is made from (amounts, sender, tx, block time) |
 | `tokens/{mint}/info` | token labels in opening statements |
 | `tokens/{mint}/top_holders` | holder facts for opening statements |
-| `pools/{pool}/trades`, `wallets/{addr}/trades`, `wallets/{addr}/transfers` | Investigator follow-up tools, fenced by code to the event's pool/sender and window. Wired and tested; **not yet exercised on this ledger** (0 pool-trade calls; the 9 wallet-trade calls so far all got HTTP 400 because our request window reached into the future — fixed in code, test `test/a2a-r03.test.ts` `followUpWindow`, and live once the worker is next restarted) |
+| `pools/{pool}/trades`, `wallets/{addr}/trades`, `wallets/{addr}/transfers` | Investigator follow-up tools, fenced by code to the event's pool/sender and window. Wired; wallet tools are covered by eval E8, pool trades have no test. **Not usefully exercised on this ledger**: 0 pool-trade calls, and all 9 wallet-trade calls got HTTP 400 because our request window reached into the future (fixed in code with a regression test, `followUpWindow` in `test/a2a-r03.test.ts`; the worker stopped before it could run the fix) |
 | `tokens/{mint}/pools` | admission check when a visitor pastes a mint |
 | `onchain/wallets/{addr}/balances` (no `networks/solana` segment) | `/my`: a pasted or connected wallet's long-tail holdings |
 | `megafilter`, `dexes` | one-off universe selection and DEX coverage discovery, run as scripts (`scripts/pick_universe.ts`, `scripts/spike_coverage.ts`), not by the worker |
 
 Measured on this ledger (`/integrations/verify`, `evidence/bench/credits.json`): live counts of calls and credits per
 endpoint. The worker stops itself at 21,000 credits/day and keeps 2,000 in reserve for visitors; the key is shared
-with other entries, so the daily budget is a cap, not a target.
+with other work on the account, so 21,000 is a ceiling, not a target.
+
+**Coverage is bounded by CoinGecko:** `liquidity_events` answers only for `pumpswap`, `meteora-damm-v2` and `meteora-dlmm-pro` (3 of the 35 Solana DEXes we could test; HTTP 400 on the other 32, see [`docs/DX-REPORT.md`](docs/DX-REPORT.md)), so Docket cannot file liquidity events for pools on Raydium, Orca or the others.
 
 **The No-Numerals gate** (`src/worker/clerk.ts`, `claims.ts`, `numwords.ts`): the model drafts only sentence
 templates with `{{fact:ID}}` slots; digits and number words in model prose are rejected, and each slot is filled by
@@ -148,7 +159,7 @@ and recomputes every filed figure: **0 unbound numerals in 98 filings (2,148 fac
   recompute.
 - **Onchain verification of each event.** The Clerk reads the event's transaction from a public Solana RPC
   (`getTransaction`) and checks signature, block time and — when the swap hit the pool's own token accounts —
-  the exact base and quote amounts against CoinGecko's event row (`chain_check`: `amounts_match`, `match`, or a named downgrade such as `unavailable` or `amounts_unchecked`; the
+  the exact base and quote amounts against CoinGecko's event row (`chain_check`: `amounts_match`, `match`, or a named downgrade such as `unavailable`, `amounts_unchecked`, `amounts_mismatch`, `time_mismatch` or `not_found`; the
   filing says plainly when the RPC was unavailable and the filing rests on CoinGecko alone).
 - **Wallets.** `/my` accepts a Wallet Standard wallet (Phantom/Solflare/Backpack) or a pasted public address and
   shows that wallet's long-tail holdings against the ledger. "Count me" is a free `signMessage`, never a
@@ -163,7 +174,7 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`; none i
 
 | Metric | Value | Source |
 |---|---|---|
-| Tests | 129 passing (vitest, 12 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
+| Tests | 130 passing (vitest, 12 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
 | Filings | 98 (77 opening statements, 21 liquidity-event filings) | `scripts/docket_status.ts` |
 | Unbound numerals | 0 of 98 filings; 2,148 facts re-verified | `evidence/audit/numerals-docket.json` |
 | Agent evals | 11 / 11 | `evidence/evals/eval-agents.json` |
@@ -185,32 +196,38 @@ All numbers below come from scripts in `scripts/` writing to `evidence/`; none i
 | A fact bound to a tampered stored body is refused | the pointer is only worth something if the body hash is checked | [`test/clerk.test.ts:71`](test/clerk.test.ts) |
 | A changed body, figure or leaf fails the offline verifier | the verifier must fail when the record is wrong | [`test/p1d-verify-offline.test.ts:17`](test/p1d-verify-offline.test.ts) |
 | A tampered leaf or wrong position fails the Merkle proof; a single leaf is not its own root | an anchored root must not prove a different set | [`test/merkle.test.ts:18`](test/merkle.test.ts), [`:26`](test/merkle.test.ts) |
-| A tampered stored hash is caught by the browser recomputation | `/verify` must not trust the server | [`test/web.test.ts:192`](test/web.test.ts) |
+| A filing record altered after hashing no longer matches its stored hash when recomputed with the same `verify-lib.js` the browser runs | `/verify` must not trust the server | [`test/web.test.ts:192`](test/web.test.ts) |
 | Chain amounts that differ from the event row are `amounts_mismatch`, never a tick; a remove claimed as an add is a mismatch | the on-chain check must be able to say no | [`test/p1d-amounts.test.ts:40`](test/p1d-amounts.test.ts), [`:57`](test/p1d-amounts.test.ts) |
 
-### Honest limits (11)
+### Honest limits (10)
 
-1. **The pre-registered 6-hour kill test failed its bar on run 1** (3 events in 6 h against 10 needed): see
-   [`docs/KILLTEST.md`](docs/KILLTEST.md). The universe was then widened once, as pre-registered; run 2 (same bar) was
-   still recording when this README was written and its verdict will be added to the same document, pass or fail. Run 1 is never re-scored.
-2. **No public URL.** The worker and web server run on one machine; no outside user has signed or verified through them
-   (`/my` prints "Outside wallets that signed: N").
-3. **Latency is claimed only where measured**: 11 live filings, p50 61 s; 10 of 21 were late and are shown as late.
-4. **The amount check covers only swaps that move the pool's own token accounts**; routed transactions stay at
+1. **The pre-registered 6-hour kill test missed its bar on both runs.** Run 1: 3 events recorded in 6 h, 2 of them
+   detected within 5 minutes, 10 needed. The universe was then widened once, as pre-registered. Run 2 (same bar): 10
+   events recorded, **6 detected within 5 minutes, 10 needed**; credits fine. Both are published in
+   [`docs/KILLTEST.md`](docs/KILLTEST.md) and neither is re-scored. The worker was stopped on the verdict, so the ledger is frozen.
+2. **No public URL, no outside users.** The worker and web server ran on one machine; no outside user has signed or
+   verified through them (`/my` prints "Outside wallets that signed: N"). Latency is claimed only where measured:
+   11 live filings, p50 61 s; 10 of 21 were late and are shown as late.
+3. **The amount check covers only swaps that move the pool's own token accounts**; routed transactions stay at
    signature + block time.
-5. **Investigator follow-up tools on pool trades and wallets have produced no usable result on the ledger** (the wallet window bug above was found by reading the stored 400 bodies, fixed after the run); `DKT-2026-000088`
-   has no Investigator run (its Investigator call count is a fixed fallback). Investigator runs are evidenced on `DKT-2026-000051`.
-6. **Not every figure carries a pointer.** In `DKT-2026-000088`, 7 of 19 facts (detected and filed times, the derived
+4. **The Investigator's follow-up tools produced no usable result on the ledger.** All 9 wallet-trade calls got HTTP
+   400 (our request window reached past now; fixed in code, never run live). Pool trades were never called and have no
+   test. `DKT-2026-000088` did have an Investigator run (3 stored calls, label `unknown`) that its page and API did not
+   show: the lookup compared `…:46Z` with `…:46.000Z` as strings. Fixed after the filings were captured, so the pinned
+   `evidence/ledger/DKT-2026-000088.json` still says `"investigator": null`. Runs shown with their tool calls are on `DKT-2026-000051`.
+5. **Not every figure carries a pointer.** In `DKT-2026-000088`, 7 of 19 facts (detected and filed times, the derived
    share, latency, Investigator call count, form, event call id) point into no stored response; the hash seals them, nothing re-derives them.
-7. **Clock times are Docket's own clock**; the Solana memo proves only that the record existed by the anchor's block time.
-8. **A known bug, found by us while drawing the architecture figure and not yet fixed**: the `drafts` table's `CHECK`
-   (`src/lib/db.ts:33`) omits `UNANCHORED_SENTENCE`, which `clerk.ts` can return, so that one case errors the filing job
-   instead of recording a struck draft. One live hit: `data/worker.log` 2026-12-12T04:59:07Z. The fix is a schema
-   migration, deferred until the kill-test run finishes recording.
-9. **Outside model review found real defects, kept as regressions**: round 03 (Qwen, Grok, Kimi) — see
-   [`test/a2a-r03.test.ts`](test/a2a-r03.test.ts). Seven of its findings were held, not fixed: third-party leaf and root recompute on `/verify`, caller-scoped credit accounting, negative latency clamps to 0 s on a clock behind chain time, schema migrations (`user_version`), and others.
-10. **Real wallet UX** (Phantom/Solflare/Backpack) has been exercised by the team only with a stand-in wallet.
-11. **Not built, and not claimed:** holder-concentration filings (HOLD-1), push notifications (feeds are pull: Atom + JSON
+6. **Clock times are Docket's own clock**; the Solana memo proves only that the record existed by the anchor's block time.
+7. **A known bug, found by us while drawing the architecture figure and not fixed**: the `drafts` table's `CHECK`
+   (`src/lib/db.ts:33`) omits `UNANCHORED_SENTENCE`, which `clerk.ts` can return. That draft is still never filed, but
+   the job errors (caught and logged) instead of recording the strike on `/withheld`. One live hit: `data/worker.log`
+   2026-12-12T04:59:07Z. The fix is a schema migration on an append-only table; it was held while run 2 recorded and
+   then the worker stopped.
+8. **Outside model review found real defects, kept as regressions** ([`test/a2a-r03.test.ts`](test/a2a-r03.test.ts)).
+   Held, not fixed: credit accounting scoped to the interactive caller, negative latency clamping to 0 s on a clock
+   behind chain time, schema migrations (`user_version`), and a null `trigger_id` on Drafter run records.
+9. **Wallet flow**: no run with a real Phantom/Solflare/Backpack extension is recorded; it is tested against a scripted stand-in.
+10. **Not built, and not claimed:** holder-concentration filings, push notifications (feeds are pull: Atom + JSON
     per token and per wallet), releasing idle admission slots.
 
 ## 🚀 Getting Started
@@ -226,21 +243,23 @@ Node ≥ 22. For the no-key check: no CoinGecko key, no LLM key, no wallet. For 
 
 ```bash
 npm ci
-npm test                    # 129 tests (vitest)
-npx tsc --noEmit            # typecheck
-# Recompute one real filing offline: stored CoinGecko/RPC bodies -> SHA-256 -> every cited value -> RFC 8785
-# filing hash -> hour's Merkle root -> memo text, then read the anchor tx from a public Solana RPC (--chain).
+# Recompute one real filing: stored CoinGecko/RPC bodies -> SHA-256 -> every cited value -> RFC 8785 filing hash
+# -> hour's Merkle root -> memo text. Fully offline (about 5 s):
+npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json
+# Same, plus read the anchor transaction back from a public Solana RPC (default solana-rpc.publicnode.com,
+# override with SOLANA_RPC_URL). Needs network. Last line printed: VERIFIED DKT-2026-000092: every step passed
 npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain
+# optional: the test suite and typecheck
+npm test && npx tsc --noEmit    # 130 tests (vitest)
 ```
 
-The last command prints `PASS` for `bodies · pointers · filing_hash · merkle_root · memo_text · chain_memo` and
+The check prints `PASS` for `bodies · pointers · filing_hash · merkle_root · memo_text` (and `chain_memo` with `--chain`) and
 `VERIFIED DKT-2026-000092` (a $154,869 liquidity removal on a PumpSwap pool, filed 466 s after block time — one of
-the late filings counted above — with amounts matched against the pool's own token accounts on chain). The `--chain`
-step reads a public Solana RPC, so it needs network access; drop `--chain` for a fully offline check. The same checks
+the late filings counted above — with amounts matched against the pool's own token accounts on chain). The same checks
 run in the browser on `/verify/<filing no>` of the running app. The example used in the screenshots and the clip above
 is `DKT-2026-000088` ([`evidence/verify/DKT-2026-000088.check.txt`](evidence/verify/DKT-2026-000088.check.txt)).
 
-**2. Run it for real (CoinGecko key; the Anthropic key is last because the product works without it).**
+**2. Run it for real.** Needs a CoinGecko Pro key and builds its own ledger: the web UI shows nothing until the worker has created `data/docket.db`. The Anthropic key is last because the product works without it (template-only filings).
 
 ```bash
 # the code reads process.env only (there is no .env loader): export the optional settings in .env.example
@@ -260,7 +279,7 @@ PORT=3103 npx tsx src/web/server.ts # the read-only web UI; it holds no keys. Op
 ## 🧪 Testing & CI
 
 ```bash
-npm test                                            # 129 tests, vitest
+npm test                                            # 130 tests, vitest
 npm run typecheck                                   # tsc --noEmit
 npx tsx scripts/eval_agents.ts                      # 11 agent evals on recorded fixtures: no key, no network, no ledger
 # the next two need a ledger (data/docket.db, created by the worker); on a fresh clone they report 0 filings
@@ -292,8 +311,8 @@ ARCHITECTURE.md   the system as Mermaid diagrams, from the code as built
 - [x] Amount-level chain check for swaps that move the pool's own token accounts
 - [x] Wallet view (`/my`) with a free `signMessage` "count me"
 - [ ] Public URL and outside users
-- [ ] `drafts` schema migration (honest limit 8)
-- [ ] Holder-concentration filings (HOLD-1), push notifications
+- [ ] `drafts` schema migration (honest limit 7)
+- [ ] Holder-concentration filings, push notifications
 
 ## 📄 License
 

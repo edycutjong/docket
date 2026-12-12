@@ -1,23 +1,24 @@
 # DX report — building on the CoinGecko On-Chain API (SDK 9.1.0) in one day
 
-Written for the CoinGecko team and for anyone reading the repo. Source: the spike on 2026-12-11 20:09–20:30 UTC
+Written for the CoinGecko team and for anyone reading the repo. Source: the spike on 2026-12-11 20:09–20:30 UTC (40 Solana DEXes listed, 35 had a pool to test)
 ([`SPIKE.md`](SPIKE.md), raw files in `evidence/spike/`) plus what the live ledger stored afterwards
-(`calls` table, 2026-12-12). Every number here comes from those files. Where we do not know the cause we say so.
+(`calls` table, 2026-12-12). Every number here comes from those files (approximate values are marked ≈ or "about"). Where we do not know the cause we say so.
 
 ## What worked
 
 - **The official SDK covers every endpoint we used** (`client.onchain.pools.megafilter.get`, `…networks.pools.multi.getAddresses`,
   `…liquidityEvents.get`, `…tokens.info.get`, `…tokens.topHolders.get`, `…tokens.pools.get`, `…wallets.balances.get`,
-  `…dexes.get`, `client.key.get`). All returned HTTP 200 with real Solana data in the spike (the one exception is the wallet-trades window, below, which was our request).
+  `…dexes.get`, `client.key.get`). All returned HTTP 200 with real Solana data in the spike, except `liquidity_events` on DEXes CoinGecko does not track (HTTP 400, below) and the wallet-trades window (our request, below).
   We set `maxRetries: 0` so our own credit counter sees every call.
-- **`pools/multi` is one call for many pools**: 50 of 50 pools came back in a single call, and the burst measurement put
-  it at about 1 credit per call whether 1 or 38 addresses were requested.
-- **`liquidity_events` rows are complete**: all 44 rows in the spike had all 12 fields set, newest first, with a stable
+- **`pools/multi` is one call for many pools**: 38 of 38 pools came back in a single call in the spike (the live worker later
+  fetched its 50-pool universe the same way), and the burst measurement put it at about 1 credit per call whether 1 or 38
+  addresses were requested.
+- **`liquidity_events` rows are complete**: 8 of the 12 fields were set on all 44 rows counted, and all 12 on the 15 rows saved raw, newest first, with a stable
   cursor (page 2 had 0 overlap with page 1; a re-fetch returned the same ids in the same order). `block_timestamp` equalled
   the RPC `blockTime` to the second and `block_number` equalled the RPC slot on 5 of 5 events re-read from Solana.
 - **Amounts reconcile to the chain**: for 5 of 5 PumpSwap removals, both `base_token_amount` and `quote_token_amount`
-  matched a pool token-account balance delta to 1e-6 relative. That is what lets a filing say "amounts ✓ on chain".
-- **`top_holders` and `token info` were fresh**: `last_updated_at` was within seconds of the fetch.
+  matched a pool token-account balance delta to within 1e-6 (absolute or relative). That is what lets a filing say "amounts ✓ on chain".
+- **`top_holders` carried a `last_updated_at`** 14–29 s before our fetch in the 3 spike calls; `token info` has no freshness field.
 
 ## What cost us time
 
@@ -30,7 +31,12 @@ Written for the CoinGecko team and for anyone reading the repo. Source: the spik
 | `pools/multi` is cached at the edge (`max-age=30, s-maxage=10`); an identical call 2 s later was a Cloudflare HIT | spike (e) | Our 60 s snapshots always miss that cache; we note the cache window next to each snapshot. |
 | `/key` is billed (≈1.08 credits) and the key was shared, so single-call credit deltas were noise (≈1.0–1.4 credits/s of background) | spike (b) | Measured by a 20-call burst between two `/key` reads, background subtracted. If the response does not already carry the credits spent, a header would remove the guessing. |
 | An untracked-DEX 400 is **not billed** (−0.11 credits, i.e. within noise) | spike (b) | Counted as 0. |
-| **`wallets/{addr}/trades` answered HTTP 400 on 9 of 9 live calls**: `Invalid range: to/from cannot be in the future.` | stored bodies in the `calls` table | **Our bug**, not the API's: the request window ended past now. Found by reading the stored 400 bodies after the run; `followUpWindow()` now clamps `to` to the current minute (`test/a2a-r03.test.ts`). It cost us the wallet-trade evidence for every Investigator run so far. |
+| **`wallets/{addr}/trades` answered HTTP 400 on 9 of 9 live calls**: `Invalid range: to/from cannot be in the future.` | stored bodies in the `calls` table | **Our bug**, not the API's: the request window ended past now. Found by reading the stored 400 bodies after the run; `followUpWindow()` now clamps `to` to the current minute (`test/a2a-r03.test.ts`). It cost us the wallet-trade evidence for all 6 Investigator runs that requested wallet trades (the 15 earlier runs predate the tool). |
+
+## Not CoinGecko, but it cost time
+
+| Finding | Evidence | What we did |
+|---|---|---|
 | Public Solana RPC `api.mainnet-beta.solana.com` returned 403 for `getTransaction` from our host | spike (i) | Not CoinGecko. Used `solana-rpc.publicnode.com` (HTTP 200, open CORS), also for the browser `/verify` page. |
 | `claude-sonnet-5-5` rejects `tool_choice: any|tool` (HTTP 400) | spike (f) | Not CoinGecko. The Investigator uses `tool_choice: auto` and treats "no tool call" as a run outcome. |
 
@@ -41,6 +47,18 @@ Written for the CoinGecko team and for anyone reading the repo. Source: the spik
 3. `volume_in_usd` and other money fields as bounded-precision strings (or document the scale).
 4. A `pools/multi` `Cache-Control` that says plainly whether sub-10 s polling can ever return fresher data.
 5. For `megafilter`: a distinct-token mode, since the same base token repeats across pages.
+
+## Credits per call (burst-measured, spike (b))
+
+| Call | credits per call (≈) |
+|---|---|
+| `/key` | 1.08 (billed) |
+| `liquidity_events` | 0.82 |
+| `pools/multi`, 1 address | 0.90 |
+| `pools/multi`, 38 addresses | 1.01 |
+| `liquidity_events` answered HTTP 400 | −0.11 (not billed; within noise) |
+
+Source: `evidence/spike/credits.json`, background traffic on the shared key subtracted.
 
 ## Cost of the spike
 

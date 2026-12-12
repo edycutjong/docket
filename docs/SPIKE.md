@@ -19,7 +19,7 @@ gzip'd with its sha256 in the `calls` table.
 | Family | SDK method | Result |
 |---|---|---|
 | megafilter | `client.onchain.pools.megafilter.get` | 20 rows/page; filters `networks`, `dexes`, `reserve_in_usd_min/max`, `h24_volume_usd_min`, `holder_count_min`, `sort=h24_tx_count_desc` all accepted |
-| pools/multi | `client.onchain.networks.pools.multi.getAddresses` | 38 of 38 and 50 of 50 pools returned in one call |
+| pools/multi | `client.onchain.networks.pools.multi.getAddresses` | 38 of 38 pools returned in one call in the spike (the live worker later fetched its 50-pool universe the same way) |
 | liquidity_events | `client.onchain.networks.pools.liquidityEvents.get` | open on this key; rows on covered DEXes, HTTP 400 elsewhere (see (m)) |
 | token info | `client.onchain.networks.tokens.info.get` | 38/38 HTTP 200 |
 | top_holders | `client.onchain.networks.tokens.topHolders.get` | 3/3 HTTP 200, 10 holders each |
@@ -55,8 +55,8 @@ complexity.md §6 per-address risk does not occur). `src/lib/cg.ts` counts 1 per
 
 **(c) Is `liquidity_events` allowed on this key?** Yes (HTTP 200 with rows).
 
-**(d) `top_holders` freshness.** Each response has `last_updated_at`, which was within seconds of the fetch time
-(e.g. `2026-12-11T20:10:58.774Z`). Holder rows carry `rank, address, label, amount, percentage, value`.
+**(d) `top_holders` freshness.** Each response has `last_updated_at`, which lay 14–29 s before the fetch time in the 3 spike calls
+(e.g. `2026-12-11T20:10:58.774Z`); `token info` carries no such field. Holder rows carry `rank, address, label, amount, percentage, value`.
 
 **(e) Cache behaviour.** `pools/multi` answers `cache-control: max-age=30, public, must-revalidate, s-maxage=10`.
 An identical call 2 s later was a Cloudflare `HIT` (`age: 2`, identical body sha256, 11 ms vs 401 ms). The worker's
