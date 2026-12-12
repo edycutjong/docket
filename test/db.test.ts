@@ -30,3 +30,20 @@ describe('append-only ledger', () => {
     expect(() => db.prepare(`INSERT INTO drafts (trigger_id,mode,reason) VALUES (1,'organic','VIBES')`).run()).toThrow(/CHECK/);
   });
 });
+
+import { widenDraftReasonCheck } from '../src/lib/db.js';
+import Database from 'better-sqlite3';
+import { SCHEMA, appendOnlyTriggers } from '../src/lib/db.js';
+describe('drafts.reason CHECK covers every Clerk reason (P7)', () => {
+  it('accepts UNANCHORED_SENTENCE on a fresh DB and on a legacy DB after the in-place widening', () => {
+    const fresh = openDb(':memory:');
+    fresh.prepare("INSERT INTO drafts (mode,verdict,reason) VALUES ('organic','withheld','UNANCHORED_SENTENCE')").run();
+    const legacy = new Database(':memory:');
+    legacy.exec(SCHEMA.replace(",'UNANCHORED_SENTENCE'", ''));
+    legacy.exec(appendOnlyTriggers());
+    expect(() => legacy.prepare("INSERT INTO drafts (mode,verdict,reason) VALUES ('organic','withheld','UNANCHORED_SENTENCE')").run()).toThrow();
+    widenDraftReasonCheck(legacy as never);
+    legacy.prepare("INSERT INTO drafts (mode,verdict,reason) VALUES ('organic','withheld','UNANCHORED_SENTENCE')").run();
+    expect(() => legacy.prepare("UPDATE drafts SET reason='SCHEMA'").run()).toThrow(/append-only/);
+  });
+});

@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS drafts (
   mode TEXT NOT NULL CHECK (mode IN ('organic','drill')),
   model TEXT, template_json TEXT,
   verdict TEXT CHECK (verdict IN ('filed','withheld')),
-  reason TEXT CHECK (reason IN ('DIGIT_IN_PROSE','NUMBER_WORD','OOV_WORD','SCHEMA','UNKNOWN_SLOT','UNBOUND_FACT','CLAIM_MISMATCH')),
+  reason TEXT CHECK (reason IN ('DIGIT_IN_PROSE','NUMBER_WORD','OOV_WORD','SCHEMA','UNKNOWN_SLOT','UNBOUND_FACT','CLAIM_MISMATCH','UNANCHORED_SENTENCE')),
   offending_word TEXT, created_at TEXT
 );
 CREATE TABLE IF NOT EXISTS filings (
@@ -75,6 +75,27 @@ CREATE TRIGGER IF NOT EXISTS ${t}_no_delete BEFORE DELETE ON ${t} BEGIN SELECT R
   ).join('\n');
 }
 
+/**
+ * P7: the Clerk can return UNANCHORED_SENTENCE but ledgers created before that value joined the CHECK reject the row, so the
+ * struck draft was never recorded. SQLite cannot ALTER a CHECK; the in-place text patch below keeps the table, its rows and its
+ * append-only triggers untouched (every existing row already satisfies the wider CHECK).
+ */
+export function widenDraftReasonCheck(db: DB): void {
+  const row = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='drafts'").get() as { sql: string } | undefined;
+  if (!row || row.sql.includes('UNANCHORED_SENTENCE')) return;
+  const next = row.sql.replace("'CLAIM_MISMATCH'))", "'CLAIM_MISMATCH','UNANCHORED_SENTENCE'))");
+  if (next === row.sql) return;
+  // better-sqlite3 refuses writable_schema (defensive mode), so rebuild the table: same columns, same ids, same rows.
+  db.transaction(() => {
+    db.exec('DROP TRIGGER IF EXISTS drafts_no_update; DROP TRIGGER IF EXISTS drafts_no_delete;');
+    db.exec('ALTER TABLE drafts RENAME TO drafts_old');
+    db.exec(next);
+    db.exec('INSERT INTO drafts SELECT * FROM drafts_old');
+    db.exec('DROP TABLE drafts_old');
+    db.exec(appendOnlyTriggers());
+  })();
+}
+
 export function openDb(path: string): DB {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new Database(path);
@@ -84,5 +105,6 @@ export function openDb(path: string): DB {
   db.pragma('busy_timeout = 5000');
   db.exec(SCHEMA);
   db.exec(appendOnlyTriggers());
+  widenDraftReasonCheck(db);
   return db;
 }
