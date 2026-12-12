@@ -212,7 +212,7 @@ a.tokenq{color:var(--after);text-decoration:underline dotted}
 .calls-table td,.calls-table th{font-size:15px;white-space:nowrap}
 
 /* ---- raw call / json ---- */
-pre.json{background:rgba(255,255,255,.45);border:1px solid var(--rule);border-left:3px solid var(--after);padding:14px 16px;font:400 14px/1.5 var(--font-data);overflow:auto;max-height:70vh;margin:14px 0;white-space:pre}
+pre.json{position:relative;background:rgba(255,255,255,.45);border:1px solid var(--rule);border-left:3px solid var(--after);padding:14px 16px;font:400 14px/1.5 var(--font-data);overflow:auto;max-height:70vh;margin:14px 0;white-space:pre}
 .j-key{color:#2c2920}.j-s{color:#1b5e3a}.j-n{color:var(--after)}.j-k{color:var(--withheld)}.j-gap{color:var(--muted);font-style:italic}
 pre.json mark{background:rgba(29,62,145,.16);color:inherit;outline:2px solid var(--after);outline-offset:1px;display:inline-block;min-width:100%}
 

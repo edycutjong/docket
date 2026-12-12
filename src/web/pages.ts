@@ -358,7 +358,7 @@ export function callPage(c: Ctx, id: string, pointer: string | null, full: boole
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Ledger</a> · stored call</nav>
   <header class="sheet__head"><div><p class="eyebrow">${m.source === 'solana_rpc' ? 'Solana JSON-RPC response' : 'CoinGecko API response'}, stored verbatim</p><h1 id="c-h" class="title"><code class="id">${esc(id)}</code></h1></div></header>
   <dl class="stats stats--wide">
-    <div><dt>Request</dt><dd><code>${m.source === 'solana_rpc' ? 'POST' : 'GET'} ${esc(m.path)}${Object.keys(m.params).length ? '?' + esc(new URLSearchParams(m.params).toString()) : ''}</code> <span class="muted">(API key never stored)</span></dd></div>
+    <div><dt>Request</dt><dd><code>${m.source === 'solana_rpc' ? 'POST' : 'GET'} ${esc(m.path.length > 140 ? m.path.slice(0, 96) + `… (${m.path.split(',').length} addresses)` : m.path)}${Object.keys(m.params).length ? '?' + esc(new URLSearchParams(m.params).toString()) : ''}</code> <span class="muted">(API key never stored)</span></dd></div>
     <div><dt>Fetched</dt><dd>${esc(utc(m.fetched_at))} · HTTP ${m.status} · ${m.latency_ms ?? '—'} ms · ${m.credits} credit${m.credits === 1 ? '' : 's'}</dd></div>
     <div><dt>SHA-256 of the body</dt><dd><code class="hash">${esc(m.body_sha256)}</code> <button class="btn btn--tiny" type="button" id="hashcheck" data-url="/api/v1/calls/${esc(id)}/raw" data-sha="${esc(m.body_sha256)}">Recompute here</button> <span id="hashout" class="muted"></span></dd></div>
     <div><dt>Cited by</dt><dd>${cited.map((x) => `<a href="/f/${esc(x.no)}">${esc(x.no)}</a>`).join(' · ') || '<span class="muted">no filing</span>'}</dd></div>

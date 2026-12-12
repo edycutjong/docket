@@ -11,6 +11,7 @@ import { baselineFollowUps, investigate, makeClient, makeDrafter } from './agent
 import { verifyLabel } from './classify.js';
 import { file } from './clerk.js';
 import { loadBody } from './facts.js';
+import { startCtl } from './ctl.js';
 import { buildLiq1, buildOpen0, latestCall, snapshotsAround, type EventRowRef } from './forms.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -27,6 +28,8 @@ const READD = forms.readd as { readd_window_s: number; readd_min_frac: number };
 const OPEN0_PER_15MIN = 10;
 const pools: { pool: string; base_mint: string; symbol: string }[] = uni.pools;
 const mintOf = new Map(pools.map((p) => [p.pool, p.base_mint]));
+/** pools admitted through the web UI jump the OPEN-0 queue (spec feature 8: filed within one loop) */
+const priorityOpen0: string[] = [];
 
 const DATA = process.env.DOCKET_DATA ?? 'data';
 mkdirSync(DATA, { recursive: true });
@@ -43,6 +46,15 @@ const log = (m: string) => {
   appendFileSync(LOG, line + '\n');
   if (process.env.DOCKET_VERBOSE) console.log(line);
 };
+
+function addPool(pool: string, mint: string, symbol: string, prio = true) {
+  if (mintOf.has(pool)) return;
+  pools.push({ pool, base_mint: mint, symbol });
+  mintOf.set(pool, mint);
+  if (prio) priorityOpen0.push(pool);
+}
+// admitted tokens survive a restart: the `tokens` table is the registry, the next snapshot includes them
+for (const t of db.prepare(`SELECT mint, symbol, pool FROM tokens WHERE tracked=1 AND pool IS NOT NULL`).all() as { mint: string; symbol: string | null; pool: string }[]) addPool(t.pool, t.mint, t.symbol ?? t.mint.slice(0, 4), false);
 
 const kv = (k: string, v?: unknown) => {
   if (v === undefined) return (db.prepare(`SELECT v FROM kv WHERE k=?`).get(k) as { v: string } | undefined)?.v ?? null;
@@ -414,6 +426,14 @@ async function main() {
   };
   let nextReconcile = Date.now();
   rehydrate();
+  const ctl = startCtl(`${DATA}/worker.sock`, {
+    db,
+    cg: cg.interactive(forms.credits.worker_daily_cap),
+    cfg: forms.admission,
+    isWatched: (mint) => [...mintOf.values()].includes(mint),
+    addPool: (pool, mint, symbol) => addPool(pool, mint, symbol),
+    log,
+  });
   while (!stopping) {
     const now = Date.now();
     if (now >= nextSnapAt) {
@@ -459,6 +479,13 @@ async function main() {
     }
     // opening statements: ≤ 10 per 15 min, core pools in megafilter order
     await stage('open0-queue', () => {
+      // admitted-by-request tokens first, bypassing the 10/15 min bucket — but only once a snapshot contains their pool
+      const pri = priorityOpen0.find((pl) => lastSnap?.index.has(pl));
+      if (pri && !filingBusy) {
+        priorityOpen0.splice(priorityOpen0.indexOf(pri), 1);
+        filingQueue.push(() => open0(pri));
+        return;
+      }
       const unopened = pools.find((p) => Date.now() >= (open0Cooldown.get(p.base_mint) ?? 0) && !db.prepare(`SELECT 1 FROM filing_keys WHERE key=?`).get(`OPEN-0|${p.base_mint}`));
       if (unopened && lastSnap && !filingBusy && open0Bucket.take(Date.now())) filingQueue.push(() => open0(unopened.pool));
     });
@@ -474,6 +501,7 @@ async function main() {
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
+  ctl.close();
   heartbeat();
   log('STOP');
 }

@@ -222,6 +222,7 @@ ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}
     if (path === '/favicon.ico') return serveStatic(res, 'favicon.svg');
 
     if (method === 'POST' && path === '/api/v1/admit') return proxyAdmit(req, res);
+    if (path === '/api/v1/admit') return json(res, { error: 'method_not_allowed', message: 'Admission is a POST on an explicit click; a GET never admits.' }, 405, { allow: 'POST' });
     if (method !== 'GET' && method !== 'HEAD') return json(res, { error: 'method_not_allowed' }, 405, { allow: 'GET, HEAD, POST (admit only)' });
 
     // ---------- pages ----------

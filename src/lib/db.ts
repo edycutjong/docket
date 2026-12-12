@@ -53,10 +53,13 @@ CREATE TABLE IF NOT EXISTS liq1_attempts (id INTEGER PRIMARY KEY, key TEXT NOT N
 CREATE INDEX IF NOT EXISTS liq1_attempts_key ON liq1_attempts (key);
 CREATE INDEX IF NOT EXISTS calls_family_path ON calls (family, path, fetched_at);
 CREATE INDEX IF NOT EXISTS snapshots_kind_taken ON snapshots (kind, taken_at);
+-- web admission log (the worker is the only writer): ip is stored only as a salted-hash prefix, for the per-IP limit
+CREATE TABLE IF NOT EXISTS admissions (id INTEGER PRIMARY KEY, mint TEXT NOT NULL, ip_h TEXT NOT NULL, at TEXT NOT NULL, outcome TEXT NOT NULL, pool TEXT, note TEXT);
+CREATE INDEX IF NOT EXISTS admissions_at ON admissions (at);
 CREATE TABLE IF NOT EXISTS seen_wallets (wallet TEXT PRIMARY KEY, first_seen_at TEXT, signed_at TEXT, nonce TEXT, signature TEXT, sig_verified INTEGER CHECK (sig_verified IN (0,1)));
 `;
 
-const APPEND_ONLY = ['calls', 'filings', 'drafts', 'filing_keys', 'events_seen', 'liq1_attempts'] as const;
+const APPEND_ONLY = ['calls', 'filings', 'drafts', 'filing_keys', 'events_seen', 'liq1_attempts', 'admissions'] as const;
 
 export function appendOnlyTriggers(): string {
   return APPEND_ONLY.map(

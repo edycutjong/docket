@@ -104,6 +104,14 @@ export class Cg {
     this.onCall = o.onCall;
   }
 
+  /**
+   * A view of this client for interactive callers (web admissions): same spacing, backoff and ledger, but the daily cap is
+   * the FULL cap — i.e. it may use the ring-fenced share the worker's own cap leaves free (a2a r03 P1-1).
+   */
+  interactive(fullCap: number): Cg {
+    return new Proxy(this, { get: (t, p, r) => (p === 'dailyCap' ? fullCap : Reflect.get(t, p, r)) });
+  }
+
   /** Docket's own credits spent since 00:00 UTC (from the ledger, so restarts don't reset it). */
   creditsToday(now = new Date()): number {
     return this.creditsSince(`${now.toISOString().slice(0, 10)}T00:00:00.000Z`);

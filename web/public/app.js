@@ -106,3 +106,10 @@ if (form) {
     }
   });
 }
+
+// raw-call page: centre the cited value inside the scrolling body
+const hit = $('#hit');
+if (hit) {
+  const pre = hit.closest('pre');
+  if (pre) pre.scrollTop = Math.max(0, hit.offsetTop - pre.clientHeight / 2);
+}
