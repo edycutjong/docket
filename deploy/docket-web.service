@@ -1,0 +1,19 @@
+# systemd unit for the Docket web UI (read-only over the ledger; no API keys). Put Caddy in front (deploy/Caddyfile).
+[Unit]
+Description=Docket web (read-only ledger UI)
+After=network-online.target docket-worker.service
+
+[Service]
+Type=simple
+User=docket
+WorkingDirectory=/opt/docket
+Environment=PORT=3103 HOST=127.0.0.1 TRUST_PROXY=1
+ExecStart=/usr/bin/env node --import tsx src/web/server.ts
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/docket/data
+
+[Install]
+WantedBy=multi-user.target

@@ -62,8 +62,9 @@ export function chipHtml(f: Fact, v: FilingView): string {
     return `<a class="chip" href="/c/${esc(f.call_id)}${p}#hit" data-tip="${tip}"><span class="chip__v">${esc(f.formatted)}</span><span class="chip__id">c_…${esc(f.call_id.slice(-4))}</span></a>`;
   }
   if (f.type === 'derived') {
-    const ins = (f.inputs ?? []).map((i) => `<a href="#fig-${esc(i)}">${esc(i)}</a>`).join(' ÷ ');
-    return `<a class="chip chip--derived" href="#fig-${esc(f.id)}" data-tip="${tip}"><span class="chip__v">${esc(f.formatted)}</span><span class="chip__id">derived</span></a><span class="sr-only"> from ${ins}</span>`;
+    const fb = (v as { figBase?: string }).figBase ?? '';
+    const ins = (f.inputs ?? []).map((i) => `<a href="${fb}#fig-${esc(i)}">${esc(i)}</a>`).join(' ÷ ');
+    return `<a class="chip chip--derived" href="${fb}#fig-${esc(f.id)}" data-tip="${tip}"><span class="chip__v">${esc(f.formatted)}</span><span class="chip__id">derived</span></a><span class="sr-only"> from ${ins}</span>`;
   }
   if (f.type === 'token') {
     return f.call_id

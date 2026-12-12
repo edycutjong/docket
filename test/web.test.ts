@@ -178,6 +178,22 @@ describe('verification (the browser library, run in Node against the server bund
   });
 });
 
+describe('raw-call page for a Solana RPC call (params is an array, path is host#method)', () => {
+  it('renders instead of 500', async () => {
+    const id = 'c_01RPCRPCRPCRPCRPCRPCRPCRPC';
+    const text = JSON.stringify({ jsonrpc: '2.0', result: { slot: 5, blockTime: 1797000000 } });
+    db.prepare(`INSERT INTO calls (id,path,params_json,source,family,credits,status,fetched_at,latency_ms,body_gz,body_sha256) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(
+      id, 'solana-rpc.publicnode.com#getTransaction', '["sig",{"encoding":"jsonParsed"}]', 'solana_rpc', 'rpc', 0, 200, '2026-12-12T00:00:00.000Z', 40, gzipSync(text), createHash('sha256').update(text).digest('hex'),
+    );
+    const r = await get(`/c/${id}?p=%2Fresult%2Fslot`);
+    expect(r.status).toBe(200);
+    const html = await r.text();
+    expect(html).toContain('POST https://solana-rpc.publicnode.com getTransaction');
+    expect(html).toContain('<mark id="hit">');
+    expect((await get('/integrations/verify')).status).toBe(200);
+  });
+});
+
 describe('raw-call JSON view', () => {
   it('marks the cited value and windows large bodies around it', () => {
     const big = JSON.stringify({ data: Array.from({ length: 400 }, (_, i) => ({ id: i, v: `x${i}` })) });

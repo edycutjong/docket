@@ -67,7 +67,7 @@ export interface AnchorRow {
   status: string;
 }
 export const anchorFor = (db: DB, seq: number): AnchorRow | null => (db.prepare(`SELECT * FROM anchors WHERE ? BETWEEN first_seq AND last_seq ORDER BY id LIMIT 1`).get(seq) as AnchorRow | undefined) ?? null;
-export const nextSealIso = (filedAt: string) => `${new Date(Date.parse(filedAt.slice(0, 13) + ':00:00Z') + 3600_000).toISOString().slice(0, 13)}:00 UTC`;
+export const nextSealIso = (filedAt: string) => `${new Date(Date.parse(filedAt.slice(0, 13) + ':00:00Z') + 3600_000).toISOString().slice(11, 16)} UTC`;
 
 export interface AnchorState {
   state: 'anchored' | 'pending' | 'unposted';
@@ -128,7 +128,8 @@ export function chipCount(db: DB, no: string): number {
 export interface CallMeta {
   id: string;
   path: string;
-  params: Record<string, string>;
+  /** CoinGecko: query params object. Solana RPC: the JSON-RPC params array. */
+  params: Record<string, string> | unknown[];
   source: string;
   family: string | null;
   credits: number;
