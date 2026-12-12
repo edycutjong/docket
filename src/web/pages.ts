@@ -248,6 +248,7 @@ function ladder(v: FilingView): string {
     { ok: true, t: 'CoinGecko event row', d: 'The pool’s liquidity_events call returned this transaction (stored call).' },
     { ok: rank >= 1, t: 'Signature on Solana mainnet', d: 'getTransaction on a public RPC returned the same signature.' },
     { ok: rank >= 2, t: 'Block time equal', d: 'The RPC’s blockTime equals CoinGecko’s block_timestamp.' },
+    { ok: rank >= 3, t: 'Amounts equal', d: 'The pool’s own token accounts in the transaction changed by exactly the base and quote amounts CoinGecko lists (pre/post token balances, jsonParsed).' },
   ];
   return `<ol class="ladder" aria-label="Chain check levels">${steps.map((s, i) => `<li class="${s.ok ? 'on' : 'off'}"><span class="ladder__n">${s.ok ? '✓' : i + 1}</span><span><strong>${esc(s.t)}</strong><br><span class="muted">${esc(s.d)}</span></span></li>`).join('')}</ol>
   <p>${esc(v.chain.text)} ${v.chain.call_id ? `<a href="/c/${esc(v.chain.call_id)}">the stored RPC response</a>` : ''}</p>`;

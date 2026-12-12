@@ -78,9 +78,9 @@ export interface ChainResult {
 }
 
 /** Signature check on Solana mainnet (5 s hard timeout → `unavailable`), computed BEFORE insert, never updated. */
-export async function chainCheck(db: DB, txHash: string, cgBlockTime: string): Promise<ChainResult> {
+export async function chainCheck(db: DB, txHash: string, cgBlockTime: string, amt?: AmountClaim | null): Promise<ChainResult> {
   const r = await getTransaction(db, txHash, 5000);
-  return chainFromStored(db, { id: r.id, ok: r.ok, body: r.body }, cgBlockTime);
+  return chainFromStored(db, { id: r.id, ok: r.ok, body: r.body }, cgBlockTime, amt);
 }
 
 /** Build the chain facts + line from a STORED getTransaction response (live, or a recorded one in evals). */
@@ -92,7 +92,61 @@ export const COVERAGE_SENTENCE = {
   window: `Liquidity events at or above {{fact:floor}} over the prior {{fact:bf_hours}} hours: {{fact:bf_rows}}.`,
 } as const;
 
-export function chainFromStored(db: DB, r: { id: string; ok: boolean; body: any }, cgBlockTime: string): ChainResult {
+/** What the event row claims, for the amount-level check (P1d): the pool's own token accounts must move by exactly these amounts. */
+export interface AmountClaim {
+  pool: string;
+  kind: 'add' | 'remove';
+  base: { mint: string; amount: string };
+  quote: { mint: string; amount: string };
+}
+
+/**
+ * Amount-level check (P1d, spike item n): in the transaction's jsonParsed token balances, the accounts OWNED BY THE POOL
+ * must change by the event row's base and quote amounts (remove: down, add: up). Chain facts are bound to the stored RPC body
+ * by pointer; the two moves are `derived` diffs of the pre/post balances, re-verified from the stored body like every fact.
+ * Router/aggregator transactions where the pool owns no balance entry are `amounts_unchecked` — the filing says so, never ✓.
+ */
+export function amountCheck(db: DB, r: { id: string; body: any }, c: AmountClaim): { facts: Fact[]; line: string; status: 'amounts_match' | 'amounts_mismatch' | 'amounts_unchecked' } {
+  const meta = r.body?.result?.meta ?? {};
+  const find = (arr: any[] | undefined, mint: string) => (arr ?? []).map((x, i) => ({ x, i })).filter(({ x }) => x.owner === c.pool && x.mint === mint);
+  const side = (key: 'base' | 'quote') => {
+    const mint = c[key].mint;
+    const pre = find(meta.preTokenBalances, mint);
+    const post = find(meta.postTokenBalances, mint);
+    if (pre.length !== 1 || post.length !== 1 || pre[0]!.x.accountIndex !== post[0]!.x.accountIndex) return null; // ambiguous or absent → not checked
+    return { pre: pre[0]!.i, post: post[0]!.i };
+  };
+  const unchecked = (why: string) => ({ facts: [] as Fact[], line: `Amount check: not performed, ${why}.`, status: 'amounts_unchecked' as const });
+  const b = side('base');
+  const q = side('quote');
+  if (!b || !q) return unchecked("the pool's own token accounts are not both listed in this transaction's balance changes (routed or unusual transaction)");
+  const mk = (id: string, set: 'pre' | 'post', i: number, label: string) =>
+    sourcedFact(db, { id, type: 'chain', call_id: r.id, pointer: `/result/meta/${set}TokenBalances/${i}/uiTokenAmount/uiAmountString`, fmt: 'amount', label });
+  try {
+    const bp = mk('pool_base_pre', 'pre', b.pre, 'pool base-token balance before (Solana RPC)');
+    const bq = mk('pool_base_post', 'post', b.post, 'pool base-token balance after (Solana RPC)');
+    const qp = mk('pool_quote_pre', 'pre', q.pre, 'pool quote-token balance before (Solana RPC)');
+    const qq = mk('pool_quote_post', 'post', q.post, 'pool quote-token balance after (Solana RPC)');
+    const ord = (pre: Fact, post: Fact) => (c.kind === 'remove' ? [post, pre] : [pre, post]); // diff = second − first, so the move is positive for the expected direction
+    const mb = derivedFact({ id: 'moved_base', expr: 'diff', inputs: ord(bp, bq), fmt: 'amount', label: 'base token moved in the pool (Solana RPC)' });
+    const mq = derivedFact({ id: 'moved_quote', expr: 'diff', inputs: ord(qp, qq), fmt: 'amount', label: 'quote token moved in the pool (Solana RPC)' });
+    if (!mb || !mq) return unchecked('the balance changes could not be computed');
+    const rel = (x: string, y: string) => Math.abs(Number(x) - Number(y)) / Math.max(Math.abs(Number(y)), 1e-12);
+    const ok = rel(mb.raw as string, c.base.amount) <= 1e-6 && rel(mq.raw as string, c.quote.amount) <= 1e-6;
+    const verb = c.kind === 'remove' ? 'left' : 'entered';
+    return {
+      facts: [bp, bq, qp, qq, mb, mq],
+      line: ok
+        ? `Amount check: the pool's own token accounts in this transaction ${verb} by {{fact:moved_base}} of the base token and {{fact:moved_quote}} of the quote token, equal to the amounts CoinGecko lists.`
+        : `Amount check: the pool's own token accounts in this transaction moved by {{fact:moved_base}} of the base token and {{fact:moved_quote}} of the quote token, which does not equal the amounts CoinGecko lists.`,
+      status: ok ? 'amounts_match' : 'amounts_mismatch',
+    };
+  } catch {
+    return unchecked('the balance fields could not be read from the stored response');
+  }
+}
+
+export function chainFromStored(db: DB, r: { id: string; ok: boolean; body: any }, cgBlockTime: string, amt?: AmountClaim | null): ChainResult {
   if (!r.ok) return { facts: [], line: 'Solana check: unavailable. The public RPC did not return the transaction in time; the call is stored.', check: JSON.stringify({ status: 'unavailable', call_id: r.id }) };
   if (!r.body?.result) return { facts: [], line: 'Solana check: the signature was not found on the public RPC.', check: JSON.stringify({ status: 'not_found', call_id: r.id }) };
   const slot = sourcedFact(db, { id: 'chain_slot', type: 'chain', call_id: r.id, pointer: '/result/slot', fmt: 'int', label: 'slot (Solana RPC)' });
@@ -103,7 +157,11 @@ export function chainFromStored(db: DB, r: { id: string; ok: boolean; body: any 
   const match = Number(r.body.result.blockTime) * 1000 === Date.parse(cgBlockTime);
   const errd = r.body.result.meta?.err != null;
   const line = `Solana check: the signature is confirmed at slot {{fact:chain_slot}} with block time {{fact:chain_time}}${match ? ", equal to CoinGecko's block time" : ", which differs from CoinGecko's block time"}${errd ? '; the transaction itself reports an error' : ''}.`;
-  return { facts: [slot, bt], line, check: JSON.stringify({ status: errd ? 'tx_error' : match ? 'match' : 'time_mismatch', call_id: r.id }) };
+  const base: ChainResult = { facts: [slot, bt], line, check: JSON.stringify({ status: errd ? 'tx_error' : match ? 'match' : 'time_mismatch', call_id: r.id }) };
+  if (!amt || errd) return base;
+  const a = amountCheck(db, r, amt);
+  // the amount level is reported on its own, whatever the time comparison said (a time mismatch stays visible in the line)
+  return { facts: [...base.facts, ...a.facts], line: `${line} ${a.line}`, check: JSON.stringify({ status: match ? a.status : 'time_mismatch', amounts: a.status, call_id: r.id }) };
 }
 
 export interface Liq1Args {
@@ -202,9 +260,13 @@ export async function buildLiq1(db: DB, a: Liq1Args): Promise<FilingInput & { sa
   t.push(at.tx_from_address ? 'Transaction {{fact:tx}}, sent by {{fact:sender}}.' : 'Transaction {{fact:tx}}.');
   t.push('Filed {{fact:latency}} after the block time.');
 
+  const amt: AmountClaim | null =
+    hasAmounts && at.base_token_address && at.quote_token_address && (at.kind === 'remove' || at.kind === 'add')
+      ? { pool: a.pool, kind: at.kind, base: { mint: at.base_token_address, amount: at.base_token_amount! }, quote: { mint: at.quote_token_address, amount: at.quote_token_amount! } }
+      : null;
   const chain = a.chainCallId
-    ? chainFromStored(db, { id: a.chainCallId, ok: true, body: loadBody(db, a.chainCallId).body }, at.block_timestamp!)
-    : at.tx_hash ? await chainCheck(db, at.tx_hash, at.block_timestamp!) : { facts: [], line: 'Solana check: skipped, the event row carries no signature.', check: JSON.stringify({ status: 'no_signature' }) };
+    ? chainFromStored(db, { id: a.chainCallId, ok: true, body: loadBody(db, a.chainCallId).body }, at.block_timestamp!, amt)
+    : at.tx_hash ? await chainCheck(db, at.tx_hash, at.block_timestamp!, amt) : { facts: [], line: 'Solana check: skipped, the event row carries no signature.', check: JSON.stringify({ status: 'no_signature' }) };
   facts.push(...chain.facts);
   return {
     form: 'LIQ-1',

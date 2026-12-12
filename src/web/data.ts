@@ -27,7 +27,7 @@ export interface ChainLevel {
   text: string;
   call_id: string | null;
 }
-/** The levels a filing can reach TODAY. Level 3 (`amounts ✓`, base + quote token amounts equal the transaction's balance deltas) lands in P1d. */
+/** The levels a filing can reach: 0 CoinGecko only · 1 signature ✓ · 2 + block time ✓ · 3 `amounts ✓` (the pool's own token accounts moved by the row's base and quote amounts, P1d). */
 export function chainLevel(chainCheck: string | null, form = 'LIQ-1'): ChainLevel {
   if (form !== 'LIQ-1') return { rank: 0, tag: 'state', text: 'An opening statement observes a state; there is no transaction to check.', call_id: null };
   let c: Json = null;
@@ -38,6 +38,12 @@ export function chainLevel(chainCheck: string | null, form = 'LIQ-1'): ChainLeve
   }
   const call_id = c?.call_id ?? null;
   switch (c?.status) {
+    case 'amounts_match':
+      return { rank: 3, tag: 'amounts ✓', text: 'The signature is confirmed on Solana mainnet, its block time equals CoinGecko’s, and the pool’s own token accounts changed by exactly the base and quote amounts CoinGecko lists.', call_id };
+    case 'amounts_mismatch':
+      return { rank: 2, tag: 'signature + block time ✓ · amounts differ', text: 'The signature and block time are confirmed on Solana mainnet; the pool’s token-account changes in the transaction do not equal the amounts CoinGecko lists.', call_id };
+    case 'amounts_unchecked':
+      return { rank: 2, tag: 'signature + block time ✓', text: 'The transaction signature is confirmed on Solana mainnet and its block time equals CoinGecko’s. The amounts were not checked: the pool’s own token accounts are not both listed in this transaction’s balance changes.', call_id };
     case 'match':
       return { rank: 2, tag: 'signature + block time ✓', text: 'The transaction signature is confirmed on Solana mainnet and its block time equals CoinGecko’s.', call_id };
     case 'time_mismatch':
