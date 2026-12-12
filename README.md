@@ -85,12 +85,13 @@ PORT=3103 npx tsx src/web/server.ts # the read-only web UI; it holds no keys. Op
 
 ## How it works
 
-<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" alt="Docket architecture as built. The CoinGecko On-Chain API feeds the Differ every 60 s and the Investigator's tool calls. The Differ sends liquidity events to the Investigator (claude-sonnet-5-5), which proposes a label, and opening statements straight to the Clerk. The Clerk gives the Drafter (claude-haiku-5-5) fact ids only, takes back a slot template, strikes any draft that fails its gate, and appends filings to the append-only ledger. The Anchorer writes each hour's Merkle root to Solana mainnet as a Memo; the Clerk reads event transactions back with getTransaction. Below, filing DKT-2026-000088 is recomputed from stored bytes to the on-chain memo." width="100%"></a></p>
+<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" alt="Docket architecture as built. The worker polls the CoinGecko On-Chain API every 60 s; the Differ turns new liquidity events into work for the Investigator (claude-sonnet-5-5), which proposes a label, while opening statements (main.ts open0()) go straight to the Clerk. The Clerk gives the Drafter (claude-haiku-5-5) fact ids only, strikes drafts that fail its gate, and appends filings to the ledger. The Anchorer writes each hour's Merkle root to Solana mainnet as a memo. Below, filing DKT-2026-000088 is recomputed from stored bytes to that memo." width="100%"></a></p>
 
 Each box names the file and function that does the work, drawn from the code as built ([`docs/architecture.html`](docs/architecture.html)
 is the source of the PNG). Models only propose: the Investigator's label is re-checked by `verifyLabel()`, and the Drafter never
 sees a value: it writes `{{fact:id}}` slots and the Clerk fills them. The bottom strip is the check `/verify` runs in your browser
-(seven steps; 6 and 7 drawn as one), shown for one real filing; `evidence/verify/DKT-2026-000088.check.txt` is the same check run offline.
+(seven steps; 6 and 7 drawn as one), shown for one real filing. [`evidence/verify/DKT-2026-000088.check.txt`](evidence/verify/DKT-2026-000088.check.txt)
+is the same check run from a terminal with no Docket server: `--chain` reads the memo from a public Solana RPC.
 
 ## How CoinGecko API is used
 
