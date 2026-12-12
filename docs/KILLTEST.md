@@ -1,8 +1,11 @@
 # KILLTEST — can Docket see real liquidity events within 5 minutes, on budget?
 
 > **Update 2026-12-12 03:30 UTC (10:30 WIB) — run 2.** After this FAIL the human chose the widen-once retry that was
-> pre-registered before any data (reserve band 10K–5M USD, LIQ-1 floor $500, the same 3 covered DEXes; universe re-picked
-> by the same rule = 50 PumpSwap pools; `config/universe.json`, commit 9fa471e). Run 2 records 09:30:40 → 15:30:40 UTC into
+> pre-registered before any data: this file's first version (commit 357db0b, 20:27 UTC — before run 1's first event at
+> 21:25 UTC) already reads "A widen-once retry (wider band, $500 floor) happens only if the human […]", and the band (reserve
+> 10K–5M USD) was fixed in the build's decision record before the build began. Applied unchanged: reserve 10K–5M USD, LIQ-1
+> floor $500, the same 3 covered DEXes; universe re-picked by the same rule = 50 PumpSwap pools (`config/universe.json`,
+> commit 9fa471e; the `amendment` timestamp there is when it was applied, not when it was chosen). Run 2 records 09:30:40 → 15:30:40 UTC into
 > `evidence/killtest-run2/` against the **same bar** (≥ 10 events detected ≤ 300 s, ≤ 25,000 credits/day). Its verdict
 > will be added below as "Run 2"; a FAIL there ends the project, with no third run. Run 1 below stands exactly as published
 > and is never re-scored. The worker was restarted on the widened universe, on the same ledger.
