@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Docket — $196,193 removed from the Optimus pool — stamped 35 seconds after it happened, every figure tied to its call. Two drafts are struck in red, then the third is stamped FILED in blue.">
+  <!-- STORYBOARD (dur 6s — must equal this file's single master dur)
+    0-10%   steady state: the whole mark — sheet, two struck graphite drafts, blue FILED stamp (poster = the static icon)
+    10-20%  trigger:      a new event arrives — the sheet clears (drafts, strikes and stamp fade; ruled lines stay)     data-story="beat-2"
+    20-56%  mechanism:    $196,193 removed from the Optimus pool — stamped 35 seconds after it happened, every figure tied to its call.
+                          draft 1 is written in graphite (20-28%) and struck in red (29-34%); draft 2 (36-44%), struck (45-50%);
+                          the stamp presses onto the third line (56-60%), 1.2x → 0.97x → 1x, once                    data-story="beat-3"
+    60-80%  resolution:   the ink settles — an impression ring spreads from the stamp and fades; the record stays     data-story="beat-4"
+    80-100% breathe + seam: hold the finished mark; t=100% equals t=0% (same state), so the loop never hard-cuts
+  -->
+  <title>Docket</title>
+  <style>
+    .press { transform-box: fill-box; transform-origin: center; animation: press 6s cubic-bezier(.2,.9,.3,1) infinite; }
+    @keyframes press { 0%, 10% { transform: scale(1); } 16% { transform: scale(1.04); } 55.9% { transform: scale(1.2); } 58.5% { transform: scale(.97); } 60% { transform: scale(1.01); } 61.5%, 100% { transform: scale(1); } }
+    .ring { transform-box: fill-box; transform-origin: center; animation: ring 6s ease-out infinite; }
+    @keyframes ring { 0%, 58% { transform: scale(1); } 74%, 100% { transform: scale(1.22); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="stock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8F4E9"/><stop offset="1" stop-color="var(--bg, #F3EEDF)"/></linearGradient>
+    <filter id="ink" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="w"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="11" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -14 0 0 0 10.3" result="voids"/>
+      <feComposite in="w" in2="voids" operator="in"/>
+    </filter>
+    <path id="adisplay700-22" d="M62 0L62-32L132-32Q146-32 151-38Q156-43 156-56L156-56L156-656Q156-670 151-675Q146-680 132-680L132-680L62-680L62-712L626-712L634-438L602-438Q602-446 592-492Q582-538 566-571L566-571Q545-616 510-648Q474-680 430-680L430-680L328-680Q315-680 310-675Q304-670 304-656L304-656L304-380L355-380Q382-380 405-402Q428-424 442-457Q455-489 455-518L455-518L487-518L487-205L455-205Q455-235 442-268Q428-300 405-322Q382-344 355-344L355-344L304-344L304-56Q304-43 310-38Q315-32 328-32L328-32L419-32L419 0L62 0Z"/>
+    <path id="adisplay700-25" d="M62 0L62-32L132-32Q146-32 151-38Q156-43 156-56L156-56L156-656Q156-670 151-675Q146-680 132-680L132-680L62-680L62-712L398-712L398-680L328-680Q315-680 310-675Q304-670 304-656L304-656L304-56Q304-43 310-38Q315-32 328-32L328-32L398-32L398 0L62 0Z"/>
+    <path id="adisplay700-32" d="M62 0L62-32L132-32Q145-32 151-39Q156-45 156-59L156-59L156-656Q156-670 151-675Q146-680 132-680L132-680L62-680L62-712L398-712L398-680L328-680Q315-680 310-675Q304-670 304-656L304-656L304-59Q304-45 310-39Q315-32 328-32L328-32L429-32Q483-32 522-88Q560-144 579-206L579-206Q586-229 594-263Q602-297 604-308L604-308L636-308L628 0L62 0Z"/>
+    <path id="adisplay700-17" d="M62 0L62-32L132-32Q146-32 151-38Q156-43 156-56L156-56L156-656Q156-670 151-675Q146-680 132-680L132-680L62-680L62-712L624-712L630-480L598-480Q598-487 588-525Q577-563 558-594L558-594Q535-634 505-657Q475-680 438-680L438-680L328-680Q315-680 310-675Q304-670 304-656L304-656L304-380L355-380Q382-380 405-402Q428-424 442-457Q455-489 455-518L455-518L487-518L487-205L455-205Q455-235 442-268Q428-300 405-322Q382-344 355-344L355-344L304-344L304-56Q304-43 310-38Q315-32 328-32L328-32L437-32Q492-32 529-76Q566-120 585-174L585-174Q593-197 599-231Q605-265 606-276L606-276L638-276L632 0L62 0Z"/>
+    <path id="adisplay700-15" d="M62 0L62-32L132-32Q146-32 151-38Q156-43 156-56L156-56L156-656Q156-670 151-675Q146-680 132-680L132-680L62-680L62-712L434-712Q517-712 586-668Q655-623 696-544Q736-464 736-362L736-362Q736-260 696-177Q655-94 586-47Q516 0 434 0L434 0L62 0ZM328-32L417-32Q481-32 524-77Q566-121 566-206L566-206L566-506Q566-591 524-636Q481-680 417-680L417-680L328-680Q315-680 310-675Q304-670 304-656L304-656L304-56Q304-43 310-38Q315-32 328-32L328-32Z"/>
+    <clipPath id="cA"><rect x="40" y="70" width="430" height="64"><animate attributeName="width" dur="6s" repeatCount="indefinite" values="430;430;0;0;430;430" keyTimes="0;0.16;0.165;0.2;0.28;1"/></rect></clipPath>
+    <clipPath id="cB"><rect x="40" y="146" width="430" height="64"><animate attributeName="width" dur="6s" repeatCount="indefinite" values="430;430;0;0;430;430" keyTimes="0;0.16;0.165;0.36;0.44;1"/></rect></clipPath>
+  </defs>
+  <rect x="8" y="8" width="496" height="496" rx="28" fill="url(#stock)" stroke="#CDBF9C" stroke-width="4"/>
+  <g stroke="#CFC6AE" stroke-width="3"><line x1="48" y1="134" x2="464" y2="134"/><line x1="48" y1="210" x2="464" y2="210"/></g>
+  <g clip-path="url(#cA)">
+    <g fill="#726A59"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="0;0.1;0.16;0.2;0.20500000000000002;1"/><rect x="72" y="86" width="84" height="30" rx="15"/><rect x="172" y="86" width="96" height="30" rx="15"/><rect x="284" y="86" width="52" height="30" rx="15"/><rect x="352" y="86" width="84" height="30" rx="15"/></g>
+    <path d="M54 102 L452 97" pathLength="100" stroke-dasharray="100" stroke="#A4251B" stroke-width="13" stroke-linecap="round" fill="none"><animate attributeName="stroke-dashoffset" dur="6s" repeatCount="indefinite" values="0;0;100;100;0;0" keyTimes="0;0.16;0.165;0.29;0.34;1"/></path>
+  </g>
+  <g clip-path="url(#cB)">
+    <g fill="#726A59"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="0;0.1;0.16;0.36;0.365;1"/><rect x="72" y="162" width="60" height="30" rx="15"/><rect x="148" y="162" width="104" height="30" rx="15"/><rect x="268" y="162" width="88" height="30" rx="15"/></g>
+    <path d="M54 178 L372 174" pathLength="100" stroke-dasharray="100" stroke="#A4251B" stroke-width="13" stroke-linecap="round" fill="none"><animate attributeName="stroke-dashoffset" dur="6s" repeatCount="indefinite" values="0;0;100;100;0;0" keyTimes="0;0.16;0.165;0.45;0.5;1"/></path>
+  </g>
+  <g transform="translate(256 352) rotate(-3)">
+    <g opacity="0" data-story="beat-4"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;.5;0;0" keyTimes="0;0.58;0.585;0.74;1"/>
+      <rect class="ring" x="-188.8" y="-66.9" width="377.5" height="133.8" fill="none" stroke="#1D3E91" stroke-width="6"/></g>
+    <g filter="url(#ink)"><g class="press"><rect x="-174.8" y="-52.9" width="349.5" height="105.8" fill="#1D3E91" fill-opacity=".045" stroke="#1D3E91" stroke-width="18"/><rect x="-198.4" y="-76.6" width="396.9" height="153.2" fill="none" stroke="#1D3E91" stroke-width="5.8"/><g fill="#1D3E91"><use href="#adisplay700-22" transform="translate(-144.75 24.9) scale(0.07)"/><use href="#adisplay700-25" transform="translate(-82.45 24.9) scale(0.07)"/><use href="#adisplay700-32" transform="translate(-36.25 24.9) scale(0.07)"/><use href="#adisplay700-17" transform="translate(26.05 24.9) scale(0.07)"/><use href="#adisplay700-15" transform="translate(89.75 24.9) scale(0.07)"/></g></g>
+      <animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="0;0.1;0.16;0.56;0.565;1"/></g>
+  </g>
+</svg>

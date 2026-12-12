@@ -1,0 +1,483 @@
+{
+ "captured_at": "2026-12-12T06:02:13.595Z",
+ "base": "http://localhost:3103",
+ "note": "API state at the moment the README screenshots were captured (assets/tools/screens.cjs)",
+ "shots": [
+  "/f/DKT-2026-000088",
+  "/verify/DKT-2026-000088",
+  "/c/c_01M9M6MJE143TYHYASDNDK695C?p=%2Fdata%2F0%2Fattributes%2Fvolume_in_usd",
+  "/withheld"
+ ],
+ "ledger": {
+  "now": "2026-12-12T06:02:13.610Z",
+  "epoch": "2026-12-11T20:46:01.639Z",
+  "first_anchor_at": "2026-12-12T03:30:52.000Z",
+  "running_hours": 2.5226694444444444,
+  "running_basis": "first anchor",
+  "filings": 96,
+  "event_filings": 19,
+  "opening_statements": 77,
+  "withheld_organic": 29,
+  "withheld_drill": 0,
+  "template_filings": 1,
+  "template_rate": 0.010416666666666666,
+  "numerals_unbound": 0,
+  "audited_filings": 96,
+  "audit_problems": 0,
+  "live_latency": {
+   "n": 10,
+   "p50": 61,
+   "p95": 130,
+   "max": 130
+  },
+  "all_latency": {
+   "n": 19,
+   "p50": 130,
+   "p95": 22551
+  },
+  "late_event_filings": 9,
+  "last_filing": {
+   "no": "DKT-2026-000096",
+   "filed_at": "2026-12-12T06:01:05.416Z",
+   "form": "LIQ-1"
+  },
+  "anchors_confirmed": 7,
+  "anchors_total": 7,
+  "filings_anchored": 95,
+  "heartbeat": {
+   "at": "2026-12-12T06:02:04.967Z",
+   "age_s": 9,
+   "state": "ok",
+   "reason": ""
+  },
+  "degraded": {
+   "is": false,
+   "reason": ""
+  },
+  "universe": {
+   "core": 50,
+   "admitted": 3
+  },
+  "head_seq": 96,
+  "withheld_by_reason": [
+   {
+    "reason": "CLAIM_MISMATCH",
+    "n": 12
+   },
+   {
+    "reason": "DIGIT_IN_PROSE",
+    "n": 9
+   },
+   {
+    "reason": "NUMBER_WORD",
+    "n": 7
+   },
+   {
+    "reason": "OOV_WORD",
+    "n": 1
+   }
+  ],
+  "audit": {
+   "unbound": 0,
+   "filings": 96,
+   "problems": 0,
+   "at": "2026-12-12T06:01:44.817Z",
+   "scope": "every filing re-rendered, every fact re-read from its stored body (sha256 checked), every hash recomputed"
+  },
+  "attribution": {
+   "text": "Data by CoinGecko API",
+   "url": "https://www.coingecko.com/en/api"
+  }
+ },
+ "withheld": {
+  "counts": [
+   {
+    "reason": "CLAIM_MISMATCH",
+    "n": 12
+   },
+   {
+    "reason": "DIGIT_IN_PROSE",
+    "n": 9
+   },
+   {
+    "reason": "NUMBER_WORD",
+    "n": 7
+   },
+   {
+    "reason": "OOV_WORD",
+    "n": 1
+   }
+  ],
+  "organic": [
+   {
+    "id": 122,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "NUMBER_WORD",
+    "word": "seconds",
+    "at": "2026-12-12T05:35:54.275Z",
+    "key": "LIQ-1|HCFEit8q3xkxj1GV6qRUMDLreWHHy3njtyEFQb3KEeLr|solana_480489586_5MDz9r5L3pzRR1ZkpJxDCXEVXeT4cHQsSjrzmnSnJeX4AvaBvMVGRvQdx8gmMPUfRA5uUKpTiM6UsghBN2UvXRJg_20_1797053723",
+    "context": "On {{fact:event_time}}, a liquidity removal of {{fact:volume}} was recorded on {{fact:dex}} in transaction {{fact:tx}}, sent by {{fact:sender}}. The pool reserve moved from {{fact:reserve_before}} to {{fact:reserve_after}}, which equals {{fact:share}} of the reserve before the event. The record was detected at {{fact:detected_at}} and filed at {{fact:filed_at}}, {{fact:latency}} seconds after the block time.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 114,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "NUMBER_WORD",
+    "word": "first",
+    "at": "2026-12-12T04:02:19.574Z",
+    "key": "LIQ-1|8aSET1SmoM2GB712wej4DbDCZ1A3YCXRnEXYND1ws5o4|solana_480463357_22ERjX9n63vEVREySenqy1f1s47Trxe4aMKD8Ao5zjHHQWQ7zZzXf9Xy5h6iBFUC9784QZaEDhobvQEYmUmj6qWH_30_1797048106",
+    "context": "On {{fact:event_time}}, the liquidity pool on {{fact:dex}} for {{fact:token}} had its reserves reduced in transaction {{fact:tx}}, sent by {{fact:sender}}. The pool reserve stood at {{fact:reserve_before}} before the block time and {{fact:reserve_after}} at the first snapshot after it, with the event valued at {{fact:volume}}. The reduction represents {{fact:share}} of the reserve before the block time, as recorded by the liquidity_events call {{fact:event_call}}.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 113,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "change",
+    "at": "2026-12-12T04:02:18.172Z",
+    "key": "LIQ-1|8aSET1SmoM2GB712wej4DbDCZ1A3YCXRnEXYND1ws5o4|solana_480463357_22ERjX9n63vEVREySenqy1f1s47Trxe4aMKD8Ao5zjHHQWQ7zZzXf9Xy5h6iBFUC9784QZaEDhobvQEYmUmj6qWH_30_1797048106",
+    "context": "On {{fact:event_time}}, transaction {{fact:tx}} on {{fact:dex}} recorded a liquidity change with a value of {{fact:volume}}, sent by {{fact:sender}}. The pool reserves moved from {{fact:reserve_before}} to {{fact:reserve_after}}, and the event equals {{fact:share}} of the reserve before the block time. Token-supplied text for this pool is {{fact:token}}, and the filing was made at {{fact:filed_at}}.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 105,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "NUMBER_WORD",
+    "word": "first",
+    "at": "2026-12-12T03:44:21.589Z",
+    "key": "LIQ-1|HftTgHwVPFJZXQVQeWT161oRwtKLRwoNCvkkWfVhR15P|solana_480452097_MhC3gwuvEwBDcXqjB4eb3s7x4pi9iZf8GNAfQucQVb5vNAhbYVKUPx2NQehkHTs3Wjpm3mYkoi1DwYy5DRHCxGu_20_1797045699",
+    "context": "On {{fact:event_time}}, a liquidity removal was observed in the {{fact:token}} pool on {{fact:dex}}, in transaction {{fact:tx}} sent by {{fact:sender}}. The pool reserve in the first snapshot after that block time was {{fact:reserve_after}}, with {{fact:base_amount}} of the base token and {{fact:quote_amount}} of the quote token moved, a value of {{fact:volume}}.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 99,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "NUMBER_WORD",
+    "word": "one",
+    "at": "2026-12-12T03:38:14.499Z",
+    "key": "OPEN-0|Dte4o2GrwfJKjFrhfPqJhvruZBVo6zTZ4Ge5W8GW8Zsj",
+    "context": "As of {{fact:filed_at}}, {{fact:token}} is listed on {{fact:dex}} with a pool reserve of {{fact:reserve}} and a token price of {{fact:price}}. CoinGecko reports a fully diluted value of {{fact:fdv}}, a one-day volume of {{fact:vol_day}}, and {{fact:holders}} holders, with the largest holders bucket of {{fact:top_n}} holding {{fact:top_bucket}}. The mint authority is {{fact:mint_auth}} and the freeze authority is {{fact:freeze_auth}}.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "Dte4o2GrwfJKjFrhfPqJhvruZBVo6zTZ4Ge5W8GW8Zsj"
+   },
+   {
+    "id": 96,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "NUMBER_WORD",
+    "word": "first",
+    "at": "2026-12-12T03:33:58.009Z",
+    "key": "LIQ-1|CHZXLbWGzkVt4D9g5KwqkYyM4uP6xzXu9fA7PKiC7ujx|solana_480452820_5YaT9Hg3p1nbzCYAb4xVW1DBj7sxLuLcMD4XNGfXCQrMLXaDZhy5w3UAVAguqoQGEnsFP72QHkvYLRqJRBtTYMBa_30_1797045854",
+    "context": "On {{fact:event_time}}, a liquidity removal of {{fact:volume}} was recorded for {{fact:token}} on {{fact:dex}}, in transaction {{fact:tx}} sent from {{fact:sender}}. The pool reserve in the first snapshot after that time stood at {{fact:reserve_after}}, and the event was detected at {{fact:detected_at}} and filed at {{fact:filed_at}}.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 95,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "OOV_WORD",
+    "word": "liquidity_events",
+    "at": "2026-12-12T03:33:56.819Z",
+    "key": "LIQ-1|CHZXLbWGzkVt4D9g5KwqkYyM4uP6xzXu9fA7PKiC7ujx|solana_480452820_5YaT9Hg3p1nbzCYAb4xVW1DBj7sxLuLcMD4XNGfXCQrMLXaDZhy5w3UAVAguqoQGEnsFP72QHkvYLRqJRBtTYMBa_30_1797045854",
+    "context": "On {{fact:event_time}}, transaction {{fact:tx}} sent from {{fact:sender}} recorded a liquidity change on {{fact:dex}} for {{fact:token}}, with a value of {{fact:volume}}. The pool reserves were then {{fact:base_amount}} of the base token and {{fact:quote_amount}} of the quote token, as shown in the snapshot taken after that block time, which reads {{fact:reserve_after}}. The filing was detected at {{fact:detected_at}} and recorded at {{fact:filed_at}}, reflecting the observed liquidity_events call {{fact:event_call}}.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 94,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "NUMBER_WORD",
+    "word": "first",
+    "at": "2026-12-12T03:33:55.334Z",
+    "key": "LIQ-1|CHZXLbWGzkVt4D9g5KwqkYyM4uP6xzXu9fA7PKiC7ujx|solana_480452820_5YaT9Hg3p1nbzCYAb4xVW1DBj7sxLuLcMD4XNGfXCQrMLXaDZhy5w3UAVAguqoQGEnsFP72QHkvYLRqJRBtTYMBa_30_1797045854",
+    "context": "On {{fact:event_time}}, a liquidity removal of {{fact:volume}} was recorded on {{fact:dex}} for the pool holding {{fact:token}}, in transaction {{fact:tx}} sent from {{fact:sender}}. The pool reserves moved from the pre-event level to {{fact:reserve_after}} in the first snapshot after that block time, with base amount {{fact:base_amount}} and quote amount {{fact:quote_amount}} involved in the event.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 91,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "DIGIT_IN_PROSE",
+    "word": null,
+    "at": "2026-12-12T03:33:44.722Z",
+    "key": "OPEN-0|3MXXXkrhzRqxLoBoa6bYuzZR2RhJ5aZHvv91qv1zpump",
+    "context": "As of {{fact:filed_at}}, the observed state of {{fact:token}} shows a price of {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a \u2588\u2588-hour volume of {{fact:vol_day}}. Holder count stands at {{fact:holders}}, with the largest holders bucket of {{fact:top_n}} holding {{fact:top_bucket}}, and mint authority is {{fact:mint_auth}} while freeze authority is {{fact:freeze_auth}}. This entry records the state only and makes no further statement about the token.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "3MXXXkrhzRqxLoBoa6bYuzZR2RhJ5aZHvv91qv1zpump"
+   },
+   {
+    "id": 75,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "change",
+    "at": "2026-12-12T03:30:53.814Z",
+    "key": "LIQ-1|5enUU5Q6FZhMa643KRhX2UrXyfs4dtCrvj9S4uSEEGCh|solana_480416397_5aJLNL4MHXyGivswytFDGZHb4rZ5daZA66vAovGi7nus5fU2WmLBVvnfDxruhcagaeqaYmw3pZECKLExvoVojwLk_30_1797038045",
+    "context": "On {{fact:event_time}}, a liquidity change was observed on {{fact:dex}} in the pool for {{fact:token}}, with a transaction signature of {{fact:tx}} and a sender of {{fact:sender}}. The observed event moved {{fact:base_amount}} of the base token and {{fact:quote_amount}} of the quote token, valued at {{fact:volume}}. The event was recorded on-chain at slot {{fact:chain_slot}} and filed at {{fact:filed_at}}.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 70,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "NUMBER_WORD",
+    "word": "first",
+    "at": "2026-12-12T00:37:27.922Z",
+    "key": "LIQ-1|H5kb9njWZ1YzqgTm1rUcB8eue1BgPpAeBgHFjpvEbZLH|solana_480405767_5iXv6dDFKyPWmTBbArWZF8sz7cfbyB4nBFqUMMRGqM7k4tNcDynDeePNZa2XbZLQrpuUj9qAvqYFFfUrrfjoWZbs_20_1797035777",
+    "context": "The liquidity pool for {{fact:token}} on {{fact:dex}} recorded a liquidity removal of {{fact:volume}} at block time {{fact:event_time}} in transaction {{fact:tx}}, sent by {{fact:sender}}. Pool reserves stood at {{fact:reserve_before}} before the block and {{fact:reserve_after}} at the first snapshot after it, a withdrawal equal to {{fact:share}} of the prior reserve.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 69,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "change",
+    "at": "2026-12-12T00:37:26.215Z",
+    "key": "LIQ-1|H5kb9njWZ1YzqgTm1rUcB8eue1BgPpAeBgHFjpvEbZLH|solana_480405767_5iXv6dDFKyPWmTBbArWZF8sz7cfbyB4nBFqUMMRGqM7k4tNcDynDeePNZa2XbZLQrpuUj9qAvqYFFfUrrfjoWZbs_20_1797035777",
+    "context": "On {{fact:event_time}}, a liquidity removal of {{fact:volume}} was recorded on {{fact:dex}} in transaction {{fact:tx}}, sent by {{fact:sender}}. The pool reserve moved from {{fact:reserve_before}} before that block time to {{fact:reserve_after}} after it, and the removal equals {{fact:share}} of the reserve before the event. The observed change is reported as recorded by the source, with the token's own text for reference: {{fact:token}}.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 67,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "changed",
+    "at": "2026-12-11T21:26:24.960Z",
+    "key": "LIQ-1|4QMjUQ79h8cgLKRwyA2eZKYbUDBPKzENJ4cLeEDHxEpc|solana_480352430_5d9iFfB61Djpc1LuCBkxayH1nQRmdNmVVixgbKynFtDLUmJR1ZAjbn9HuQWx2Z9PGo7i8du75b6nkwHnkcdqJ4dC_90_1797024341",
+    "context": "On {{fact:event_time}}, the pool reserve changed from {{fact:reserve_before}} to {{fact:reserve_after}} in transaction {{fact:tx}}, a liquidity event worth {{fact:volume}} that was removed from the {{fact:token}} pool on {{fact:dex}}. The transaction sender, {{fact:sender}}, is listed among the top holders of {{fact:token}}, as verified by {{fact:label_call}}. This change was detected at {{fact:detected_at}} and sits in the record as {{fact:form}} from {{fact:event_call}}.",
+    "subject_form": "LIQ-1",
+    "subject_mint": null
+   },
+   {
+    "id": 50,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "change",
+    "at": "2026-12-11T20:52:12.160Z",
+    "key": "OPEN-0|gtHsoUB53Ws6UrJSDR8QnhZFUDBvs1hqxTALxwWpump",
+    "context": "As of {{fact:filed_at}}, the pool for {{fact:token}} on {{fact:dex}} held a reserve of {{fact:reserve}}, with a token price of {{fact:price}} and a fully diluted value of {{fact:fdv}}. Over the last day, volume reached {{fact:vol_day}}, and the pool was created at {{fact:created}}. This filing records the state of these fields as observed and does not examine any change over time.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "gtHsoUB53Ws6UrJSDR8QnhZFUDBvs1hqxTALxwWpump"
+   },
+   {
+    "id": 46,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "change",
+    "at": "2026-12-11T20:51:42.248Z",
+    "key": "OPEN-0|vAoGNnMNJM7HpA8Af57r4u24gSvCU2SMfW9D3kwpump",
+    "context": "As of {{fact:filed_at}}, the pool at {{fact:pool}} for {{fact:token}} (mint {{fact:mint}}) was listed on {{fact:dex}} with a reserve of {{fact:reserve}} and a price of {{fact:price}}. CoinGecko reports {{fact:holders}} holders, with the largest holder bucket of {{fact:top_n}} holding {{fact:top_bucket}}, and mint authority set to {{fact:mint_auth}} and freeze authority set to {{fact:freeze_auth}}. This filing records the state at the time shown and reports no change.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "vAoGNnMNJM7HpA8Af57r4u24gSvCU2SMfW9D3kwpump"
+   },
+   {
+    "id": 42,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "DIGIT_IN_PROSE",
+    "word": null,
+    "at": "2026-12-11T20:51:31.763Z",
+    "key": "OPEN-0|5Bdd8N9foZVxyGzreu5Zx76JQzs53Umd6ApycLRkpump",
+    "context": "As of {{fact:filed_at}}, the pool at {{fact:pool}} for {{fact:token}} (mint {{fact:mint}}) was reported on {{fact:dex}} with a pool reserve of {{fact:reserve}} and a token price of {{fact:price}}. CoinGecko lists a \u2588\u2588-hour volume of {{fact:vol_day}}, a fully diluted value of {{fact:fdv}}, and a holder count of {{fact:holders}}, with the largest holders bucket of {{fact:top_n}} accounts holding {{fact:top_bucket}}. The mint authority is recorded as {{fact:mint_auth}} and the freeze authority as {{fact:freeze_auth}}.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "5Bdd8N9foZVxyGzreu5Zx76JQzs53Umd6ApycLRkpump"
+   },
+   {
+    "id": 35,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "DIGIT_IN_PROSE",
+    "word": null,
+    "at": "2026-12-11T20:51:13.448Z",
+    "key": "OPEN-0|9nD7XR5oMTmgYTNhoRDDtpEyzvA3TtedwFd5EUi7pump",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} was observed in a pool at {{fact:pool}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}}, a token price of {{fact:price}}, and a \u2588\u2588-hour volume of {{fact:vol_day}}. The pool was created at {{fact:created}}, and the mint authority is {{fact:mint_auth}} while the freeze authority is {{fact:freeze_auth}}. Holder data shows {{fact:holders}} holders, with the {{fact:top_n}} largest holders together holding {{fact:top_bucket}} of supply.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "9nD7XR5oMTmgYTNhoRDDtpEyzvA3TtedwFd5EUi7pump"
+   },
+   {
+    "id": 32,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "cause",
+    "at": "2026-12-11T20:48:47.727Z",
+    "key": "OPEN-0|9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
+    "context": "As observed at {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a last-day volume of {{fact:vol_day}}. The pool was created at {{fact:created}}, its locked liquidity is reported as {{fact:locked}}, and CoinGecko lists {{fact:holders}} holders, with the largest holders bucket of {{fact:top_n}} accounting for {{fact:top_bucket}} of supply. This filing records the state only and makes no claim about its cause.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump"
+   },
+   {
+    "id": 30,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "cause",
+    "at": "2026-12-11T20:47:51.024Z",
+    "key": "OPEN-0|5EvEufqrXMHktjVvsZEG1RJPq13tTJvrxvCqRATgpump",
+    "context": "As of {{fact:filed_at}}, the {{fact:token}} token was quoted at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a fully diluted value of {{fact:fdv}}. CoinGecko reports {{fact:holders}} holders, with the largest holders bucket at {{fact:top_bucket}}. This entry records the observed state only and makes no claim about its cause or meaning.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "5EvEufqrXMHktjVvsZEG1RJPq13tTJvrxvCqRATgpump"
+   },
+   {
+    "id": 27,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "change",
+    "at": "2026-12-11T20:47:44.195Z",
+    "key": "OPEN-0|YMZtKPKNp7e8oWVPNCn66UCA6ozPjMuVBU97Mm9pump",
+    "context": "As observed at {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a last-day volume of {{fact:vol_day}}. The pool, created at {{fact:created}}, reports locked liquidity of {{fact:locked}}, and CoinGecko lists {{fact:holders}} holders with the largest holders bucket holding {{fact:top_bucket}}. This filing records the current state only and makes no claim about direction of change.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "YMZtKPKNp7e8oWVPNCn66UCA6ozPjMuVBU97Mm9pump"
+   },
+   {
+    "id": 25,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "cause",
+    "at": "2026-12-11T20:47:39.924Z",
+    "key": "OPEN-0|A3H3i6NApqJhuW17dXV6jdfKcJPmrRdz9dyAufWBXqnD",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} was quoted at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a volume of {{fact:vol_day}} over the last day. The largest holders bucket, {{fact:top_n}} holders as reported by CoinGecko, held {{fact:top_bucket}} of supply, and the mint authority is {{fact:mint_auth}}, while the freeze authority is {{fact:freeze_auth}}. This filing records the observed state only and makes no claim about the cause of any of these figures.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "A3H3i6NApqJhuW17dXV6jdfKcJPmrRdz9dyAufWBXqnD"
+   },
+   {
+    "id": 23,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "DIGIT_IN_PROSE",
+    "word": null,
+    "at": "2026-12-11T20:47:35.194Z",
+    "key": "OPEN-0|3ec7yetFxWQU8ZwK7L36VusD3qwsvweMF1S6Abezpump",
+    "context": "This open-\u2588 filing records the state observed at {{fact:filed_at}} for the token {{fact:token}}, with the pool at {{fact:pool}} and the token mint at {{fact:mint}}. The pool reserve stands at {{fact:reserve}} on {{fact:dex}}, with a token price of {{fact:price}} and a last-day volume of {{fact:vol_day}}. Holder data shows {{fact:holders}} holders, the largest bucket of {{fact:top_n}} holders holding {{fact:top_bucket}}, and the mint authority is {{fact:mint_auth}} while the freeze authority is {{fact:freeze_auth}}.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "3ec7yetFxWQU8ZwK7L36VusD3qwsvweMF1S6Abezpump"
+   },
+   {
+    "id": 22,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "intent",
+    "at": "2026-12-11T20:47:33.746Z",
+    "key": "OPEN-0|3ec7yetFxWQU8ZwK7L36VusD3qwsvweMF1S6Abezpump",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} was trading at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a fully diluted value of {{fact:fdv}}. Its pool was created at {{fact:created}}, and CoinGecko reports {{fact:holders}} holders, with the largest holders bucket ({{fact:top_n}}) holding {{fact:top_bucket}} of supply. This is a description of the state at filing; it does not characterise intent or outcome.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "3ec7yetFxWQU8ZwK7L36VusD3qwsvweMF1S6Abezpump"
+   },
+   {
+    "id": 20,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "CLAIM_MISMATCH",
+    "word": "cause",
+    "at": "2026-12-11T20:47:29.707Z",
+    "key": "OPEN-0|8pkZo1DLYZK3rGHQJot9qotawXeQ5bijxn1i6eHRpump",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} was observed trading at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a fully diluted value of {{fact:fdv}}. CoinGecko reports {{fact:holders}} holders, with the largest holders bucket of {{fact:top_n}} holding {{fact:top_bucket}}. This filing records the observed state only and makes no claim about its cause or meaning.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "8pkZo1DLYZK3rGHQJot9qotawXeQ5bijxn1i6eHRpump"
+   },
+   {
+    "id": 9,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "DIGIT_IN_PROSE",
+    "word": null,
+    "at": "2026-12-11T20:46:21.749Z",
+    "key": "OPEN-0|rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump",
+    "context": "This opening entry records the observed state of {{fact:token}} on {{fact:dex}} as of {{fact:filed_at}}, with the pool at {{fact:pool}}. The pool reserve was {{fact:reserve}} and the token price was {{fact:price}}, with a \u2588\u2588-hour volume of {{fact:vol\u2588\u2588}} and a fully diluted value of {{fact:fdv}}. Holder data shows {{fact:holders}} holders, with the {{fact:top_n}} largest holders together holding {{fact:top\u2588\u2588}} and the largest unlabelled holder at {{fact:top_holder}}.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump"
+   },
+   {
+    "id": 8,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "DIGIT_IN_PROSE",
+    "word": null,
+    "at": "2026-12-11T20:46:20.332Z",
+    "key": "OPEN-0|rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a \u2588\u2588-hour volume of {{fact:vol\u2588\u2588}}. The pool was created at {{fact:created}}, and the holder count stood at {{fact:holders}}, with the largest holder bucket of {{fact:top_n}} holders holding {{fact:top\u2588\u2588}}. Mint authority is {{fact:mint_auth}} and freeze authority is {{fact:freeze_auth}}.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "rqgDwbp1yoipKSekUqxYupe7XFLTZkRwRUXwJoSpump"
+   },
+   {
+    "id": 5,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "DIGIT_IN_PROSE",
+    "word": null,
+    "at": "2026-12-11T20:46:13.299Z",
+    "key": "OPEN-0|HrXVHg2C2ckdaKtVL9N1Ls8BjTi5v9gkV4XhXErcETCH",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a \u2588\u2588-hour volume of {{fact:vol\u2588\u2588}}. The pool was created at {{fact:created}}, and its locked liquidity stands at {{fact:locked}}. Mint authority is {{fact:mint_auth}} and freeze authority is {{fact:freeze_auth}}.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "HrXVHg2C2ckdaKtVL9N1Ls8BjTi5v9gkV4XhXErcETCH"
+   },
+   {
+    "id": 3,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "DIGIT_IN_PROSE",
+    "word": null,
+    "at": "2026-12-11T20:46:09.577Z",
+    "key": "OPEN-0|NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+    "context": "As of {{fact:filed_at}}, the token {{fact:token}} traded at {{fact:price}} on {{fact:dex}}, with a pool reserve of {{fact:reserve}} and a \u2588\u2588-hour volume of {{fact:vol\u2588\u2588}}. Its holder count stood at {{fact:holders}}, and the largest holders bucket {{fact:top_n}} held {{fact:top\u2588\u2588}} of supply. The pool, {{fact:pool}}, was created at {{fact:created}}, and the mint carries mint authority {{fact:mint_auth}} and freeze authority {{fact:freeze_auth}}.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump"
+   },
+   {
+    "id": 1,
+    "mode": "organic",
+    "model": "claude-haiku-5-5",
+    "reason": "DIGIT_IN_PROSE",
+    "word": null,
+    "at": "2026-12-11T20:46:04.938Z",
+    "key": "OPEN-0|Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH",
+    "context": "This opening filing records the state of {{fact:token}} as observed at {{fact:filed_at}}, with a token price of {{fact:price}} and a fully diluted value of {{fact:fdv}}. The pool at {{fact:pool}} on {{fact:dex}} reports a reserve of {{fact:reserve}}, a \u2588\u2588-hour volume of {{fact:vol\u2588\u2588}}, and a holder count of {{fact:holders}}, with {{fact:top\u2588\u2588}} held by the largest holders bucket. Mint authority is {{fact:mint_auth}} and freeze authority is {{fact:freeze_auth}}, and the backfill window contains {{fact:bf_rows}} liquidity events at or above the {{fact:floor}} floor across {{fact:bf_hours}} hours.",
+    "subject_form": "OPEN-0",
+    "subject_mint": "Hua2idSeCeFDRjergyvcpYB5ryx3P545gT4DWXbZQ6tH"
+   }
+  ],
+  "drill": [],
+  "note": "Draft text has every digit masked; the offending value is never stored.",
+  "attribution": {
+   "text": "Data by CoinGecko API",
+   "url": "https://www.coingecko.com/en/api"
+  }
+ },
+ "call_c_01M9M6MJE143TYHYASDNDK695C": {
+  "id": "c_01M9M6MJE143TYHYASDNDK695C",
+  "path": "/onchain/networks/solana/pools/8aSET1SmoM2GB712wej4DbDCZ1A3YCXRnEXYND1ws5o4/liquidity_events",
+  "source": "coingecko",
+  "family": "liquidity_events",
+  "credits": 1,
+  "status": 200,
+  "fetched_at": "2026-12-12T04:02:05.889Z",
+  "latency_ms": 310,
+  "body_sha256": "bd339d8b245da2bf5974d775dd0e39e2245deabb7f1ac08aa889d953ba293e2b",
+  "params": {
+   "per_page": "50",
+   "volume_in_usd_greater_than": "500"
+  }
+ }
+}

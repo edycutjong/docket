@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Docket — two drafts struck in red, the third stamped FILED in carbon-copy blue: an agent that files only what it can cite">
+  <title>Docket</title>
+  <defs>
+    <linearGradient id="stock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8F4E9"/><stop offset="1" stop-color="var(--bg, #F3EEDF)"/></linearGradient>
+    <filter id="ink" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="w"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="11" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -14 0 0 0 10.3" result="voids"/>
+      <feComposite in="w" in2="voids" operator="in"/>
+    </filter>
+    <path id="idisplay700-22" d="M62 0L62-32L132-32Q146-32 151-38Q156-43 156-56L156-56L156-656Q156-670 151-675Q146-680 132-680L132-680L62-680L62-712L626-712L634-438L602-438Q602-446 592-492Q582-538 566-571L566-571Q545-616 510-648Q474-680 430-680L430-680L328-680Q315-680 310-675Q304-670 304-656L304-656L304-380L355-380Q382-380 405-402Q428-424 442-457Q455-489 455-518L455-518L487-518L487-205L455-205Q455-235 442-268Q428-300 405-322Q382-344 355-344L355-344L304-344L304-56Q304-43 310-38Q315-32 328-32L328-32L419-32L419 0L62 0Z"/>
+    <path id="idisplay700-25" d="M62 0L62-32L132-32Q146-32 151-38Q156-43 156-56L156-56L156-656Q156-670 151-675Q146-680 132-680L132-680L62-680L62-712L398-712L398-680L328-680Q315-680 310-675Q304-670 304-656L304-656L304-56Q304-43 310-38Q315-32 328-32L328-32L398-32L398 0L62 0Z"/>
+    <path id="idisplay700-32" d="M62 0L62-32L132-32Q145-32 151-39Q156-45 156-59L156-59L156-656Q156-670 151-675Q146-680 132-680L132-680L62-680L62-712L398-712L398-680L328-680Q315-680 310-675Q304-670 304-656L304-656L304-59Q304-45 310-39Q315-32 328-32L328-32L429-32Q483-32 522-88Q560-144 579-206L579-206Q586-229 594-263Q602-297 604-308L604-308L636-308L628 0L62 0Z"/>
+    <path id="idisplay700-17" d="M62 0L62-32L132-32Q146-32 151-38Q156-43 156-56L156-56L156-656Q156-670 151-675Q146-680 132-680L132-680L62-680L62-712L624-712L630-480L598-480Q598-487 588-525Q577-563 558-594L558-594Q535-634 505-657Q475-680 438-680L438-680L328-680Q315-680 310-675Q304-670 304-656L304-656L304-380L355-380Q382-380 405-402Q428-424 442-457Q455-489 455-518L455-518L487-518L487-205L455-205Q455-235 442-268Q428-300 405-322Q382-344 355-344L355-344L304-344L304-56Q304-43 310-38Q315-32 328-32L328-32L437-32Q492-32 529-76Q566-120 585-174L585-174Q593-197 599-231Q605-265 606-276L606-276L638-276L632 0L62 0Z"/>
+    <path id="idisplay700-15" d="M62 0L62-32L132-32Q146-32 151-38Q156-43 156-56L156-56L156-656Q156-670 151-675Q146-680 132-680L132-680L62-680L62-712L434-712Q517-712 586-668Q655-623 696-544Q736-464 736-362L736-362Q736-260 696-177Q655-94 586-47Q516 0 434 0L434 0L62 0ZM328-32L417-32Q481-32 524-77Q566-121 566-206L566-206L566-506Q566-591 524-636Q481-680 417-680L417-680L328-680Q315-680 310-675Q304-670 304-656L304-656L304-56Q304-43 310-38Q315-32 328-32L328-32Z"/>
+  </defs>
+  <!-- the sheet: its own plate, so the mark holds on white and on #0d1117 -->
+  <rect x="8" y="8" width="496" height="496" rx="28" fill="url(#stock)" stroke="#CDBF9C" stroke-width="4"/>
+  <g stroke="#CFC6AE" stroke-width="3"><line x1="48" y1="134" x2="464" y2="134"/><line x1="48" y1="210" x2="464" y2="210"/></g>
+  <!-- two drafts in graphite (primary = before), each struck by the Clerk (withheld red, the only red) -->
+  <g fill="var(--primary, #726A59)"><rect x="72" y="86" width="84" height="30" rx="15"/><rect x="172" y="86" width="96" height="30" rx="15"/><rect x="284" y="86" width="52" height="30" rx="15"/><rect x="352" y="86" width="84" height="30" rx="15"/><rect x="72" y="162" width="60" height="30" rx="15"/><rect x="148" y="162" width="104" height="30" rx="15"/><rect x="268" y="162" width="88" height="30" rx="15"/></g>
+  <g stroke="var(--withheld, #A4251B)" stroke-width="13" stroke-linecap="round" fill="none"><path d="M54 102 L452 97"/><path d="M54 178 L372 174"/></g>
+  <!-- the third line, of record: the FILED stamp in carbon-copy blue (accent = after) -->
+  <g transform="translate(256 352) rotate(-3)" filter="url(#ink)" style="color:var(--accent, #1D3E91)"><rect x="-174.8" y="-52.9" width="349.5" height="105.8" fill="#1D3E91" fill-opacity=".045" stroke="#1D3E91" stroke-width="18"/><rect x="-198.4" y="-76.6" width="396.9" height="153.2" fill="none" stroke="#1D3E91" stroke-width="5.8"/><g fill="#1D3E91"><use href="#idisplay700-22" transform="translate(-144.75 24.9) scale(0.07)"/><use href="#idisplay700-25" transform="translate(-82.45 24.9) scale(0.07)"/><use href="#idisplay700-32" transform="translate(-36.25 24.9) scale(0.07)"/><use href="#idisplay700-17" transform="translate(26.05 24.9) scale(0.07)"/><use href="#idisplay700-15" transform="translate(89.75 24.9) scale(0.07)"/></g></g>
+</svg>
