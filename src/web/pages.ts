@@ -96,7 +96,7 @@ export function ledgerPage(c: Ctx, q: URLSearchParams): string {
   <div class="hero__grid">
     <div class="hero__main">
       <p class="eyebrow">The record · ran unattended <strong>${esc(unattended(s.running_hours))}</strong> since the ${esc(s.running_basis)}${s.first_anchor_at ? ` (<a href="${esc(c.anchorWallet ? solscanAcct(c.anchorWallet) : '/integrations/verify')}" rel="noopener">${esc(utc(s.first_anchor_at))}</a>)` : ''}</p>
-      <h1 id="h1" class="hero__title">Every figure filed with its call. <em>Anchored on Solana.</em></h1>
+      <h1 id="h1" class="hero__title">Every cited figure filed with its call. <em>Anchored on Solana.</em></h1>
       <p class="lede">A clerk watches <span class="tag">${esc(String(s.universe.core + s.universe.admitted))} pools</span> and files a numbered report when long-tail liquidity moves; every figure links to the stored CoinGecko call it came from.</p>
     </div>
     <section class="admit" aria-labelledby="admit-h">
@@ -349,7 +349,7 @@ export function integrationsPage(c: Ctx): string {
     `<div class="meter"><div class="meter__top"><span>${esc(label)}</span><span><strong>${fmtInt(n)}</strong> / ${fmtInt(cap)}</span></div><div class="meter__bar" role="progressbar" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${cap}" aria-label="${esc(label)}"><span style="width:${pct(n, cap)}%"></span></div><p class="muted fine">${esc(note)}</p></div>`;
   const body = `<section class="sheet" aria-labelledby="i-h">
   <header class="sheet__head"><div><p class="eyebrow">CoinGecko is the engine</p><h1 id="i-h" class="title">Integrations · verify</h1></div></header>
-  <p class="lede">Every figure on this site was read from a stored call. This page is the raw stream: the last 50 calls with endpoint, status, credits and latency, each linking to its stored body — plus Docket’s own credit count, the pre-registered thresholds, and which endpoint families the worker has actually hit.</p>
+  <p class="lede">Every cited figure on this site was read from a stored call. This page is the raw stream: the last 50 calls with endpoint, status, credits and latency, each linking to its stored body — plus Docket’s own credit count, the pre-registered thresholds, and which endpoint families the worker has actually hit.</p>
   <div class="meters">
     ${meter('Credits today (UTC) — Docket’s own count', v.credits_today, cr.worker_daily_cap, `Hard cap ${fmtInt(cr.worker_daily_cap)}/day: the worker stops at ${fmtInt(cr.worker_daily_cap - cr.interactive_ringfence_daily)}, leaving ${fmtInt(cr.interactive_ringfence_daily)} ring-fenced for admissions.`)}
     ${meter('Credits this month — Docket’s own count', v.credits_month, 160000, 'Monthly sub-cap 160,000 of a key shared with other entries. The account-wide /key reading is private by design: it would expose them, and it is never labelled as Docket’s spend.')}

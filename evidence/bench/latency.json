@@ -1,25 +1,25 @@
 {
-  "measured_at": "2026-12-12T05:02:22.899Z",
+  "measured_at": "2026-12-12T09:19:28.688Z",
   "definition": "seconds from the transaction block time (CoinGecko block_timestamp) to filed_at, per LIQ-1 filing; live = late_by_s is 0",
   "live": {
-    "n": 7,
+    "n": 11,
     "p50_s": 61,
-    "p95_s": 73,
+    "p95_s": 130,
     "min_s": 20,
-    "max_s": 73,
-    "within_300s": 7
+    "max_s": 130,
+    "within_300s": 11
   },
   "late": {
-    "n": 9,
+    "n": 10,
     "note": "filed after a worker gap or for a pool that joined the universe after the event; each carries late_by_s on its filing"
   },
   "chain_levels": {
     "match": 14,
-    "unavailable": 1,
-    "amounts_match": 1
+    "unavailable": 2,
+    "amounts_match": 5
   },
   "by_drafter": {
-    "model": 15,
+    "model": 20,
     "template": 1
   },
   "filings": [
@@ -164,6 +164,51 @@
       "filed_at": "2026-12-12T04:54:07.518Z",
       "latency_s": 466,
       "late_by_s": 166,
+      "drafter": "claude-haiku-5-5",
+      "chain": "amounts_match"
+    },
+    {
+      "no": "DKT-2026-000094",
+      "event_time": "2026-12-12T05:19:07.000Z",
+      "filed_at": "2026-12-12T05:21:16.923Z",
+      "latency_s": 130,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "amounts_match"
+    },
+    {
+      "no": "DKT-2026-000095",
+      "event_time": "2026-12-12T05:35:23.000Z",
+      "filed_at": "2026-12-12T05:35:55.423Z",
+      "latency_s": 32,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "unavailable"
+    },
+    {
+      "no": "DKT-2026-000096",
+      "event_time": "2026-12-12T06:00:30.000Z",
+      "filed_at": "2026-12-12T06:01:05.416Z",
+      "latency_s": 35,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "amounts_match"
+    },
+    {
+      "no": "DKT-2026-000097",
+      "event_time": "2026-12-12T08:21:17.000Z",
+      "filed_at": "2026-12-12T08:22:20.472Z",
+      "latency_s": 63,
+      "late_by_s": 0,
+      "drafter": "claude-haiku-5-5",
+      "chain": "amounts_match"
+    },
+    {
+      "no": "DKT-2026-000098",
+      "event_time": "2026-12-12T08:57:31.000Z",
+      "filed_at": "2026-12-12T09:07:20.159Z",
+      "latency_s": 589,
+      "late_by_s": 289,
       "drafter": "claude-haiku-5-5",
       "chain": "amounts_match"
     }

@@ -87,3 +87,19 @@ describe('anchored model text (Kimi P0.1)', () => {
     expect(gateTemplate('State of record at entry, as CoinGecko returned it: the pool on {{fact:dex}} holds {{fact:reserve}}.', { declared, claim: claimFor2('OPEN-0', null) })).toBeNull();
   });
 });
+
+// P2: CoinGecko rejected wallet follow-ups whose `to` lay in the future (9 of 9 live wallet_trades calls were HTTP 400).
+import { followUpWindow } from '../src/worker/agents.js';
+describe('followUpWindow never reaches into the future', () => {
+  it('an old event keeps the full pre-registered window', () => {
+    const w = followUpWindow('2026-12-12T04:01:46Z', Date.parse('2026-12-12T09:00:00Z'));
+    expect(w.from).toBe('2026-12-12T04:01');
+    expect(Date.parse(w.to + ':00Z')).toBeGreaterThan(Date.parse(w.from + ':00Z'));
+    expect(Date.parse(w.to + ':00Z')).toBeLessThanOrEqual(Date.parse('2026-12-12T09:00:00Z'));
+  });
+  it('a fresh event clamps `to` to the current minute', () => {
+    const now = Date.parse('2026-12-12T04:01:50Z');
+    const w = followUpWindow('2026-12-12T04:01:46Z', now);
+    expect(w).toEqual({ from: '2026-12-12T04:01', to: '2026-12-12T04:01' });
+  });
+});

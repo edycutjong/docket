@@ -1,13 +1,13 @@
 {
   "db": "docket.db",
-  "audited_at": "2026-12-12T05:14:57.824Z",
-  "filings": 93,
+  "audited_at": "2026-12-12T09:19:28.286Z",
+  "filings": 98,
   "by_form": {
-    "LIQ-1": 16,
+    "LIQ-1": 21,
     "OPEN-0": 77
   },
-  "digit_runs_checked": 2278,
-  "facts_checked": 2029,
+  "digit_runs_checked": 2470,
+  "facts_checked": 2148,
   "unbound_numeral_filings": 0,
   "problems": []
 }

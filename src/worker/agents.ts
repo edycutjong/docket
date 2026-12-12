@@ -92,10 +92,12 @@ export interface TriggerCtx {
 }
 
 /** Follow-up window for wallet calls: from the event's minute to SOLD_WINDOW_S later (pre-registered in classify.ts); ISO minutes, set by code. */
-export function followUpWindow(eventTime: string): { from: string; to: string } {
+export function followUpWindow(eventTime: string, nowMs: number = Date.now()): { from: string; to: string } {
   const t0 = Date.parse(eventTime);
   const iso = (ms: number) => new Date(ms).toISOString().slice(0, 16);
-  return { from: iso(t0), to: iso(t0 + SOLD_WINDOW_S * 1000 + 60_000) };
+  // CoinGecko answers HTTP 400 "Invalid range: to/from cannot be in the future" — clamp `to` to the current minute
+  // (the window is still inside the pre-registered SOLD_WINDOW_S; a recent event simply has less of it to look at yet)
+  return { from: iso(Math.min(t0, nowMs)), to: iso(Math.min(t0 + SOLD_WINDOW_S * 1000 + 60_000, nowMs)) };
 }
 
 export const INVESTIGATOR_TOOLS: Anthropic.Tool[] = [
