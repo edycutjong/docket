@@ -23,9 +23,7 @@
 
   <br/>
 
-  [![CI](https://github.com/edycutjong/docket/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/docket/actions/workflows/ci.yml)
   [![CodeQL](https://github.com/edycutjong/docket/actions/workflows/codeql.yml/badge.svg)](https://github.com/edycutjong/docket/actions/workflows/codeql.yml)
-  [![Release](https://img.shields.io/github/v/release/edycutjong/docket?sort=semver)](https://github.com/edycutjong/docket/releases/latest)
   ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
   ![Node](https://img.shields.io/badge/Node_22-339933?style=flat&logo=nodedotjs&logoColor=white)
   ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)
@@ -33,6 +31,8 @@
   ![CoinGecko API](https://img.shields.io/badge/CoinGecko_API-8DC63F?style=flat&logo=coingecko&logoColor=white)
   ![Claude](https://img.shields.io/badge/Claude-D97757?style=flat&logo=anthropic&logoColor=white)
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+  [![CI](https://github.com/edycutjong/docket/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/docket/actions/workflows/ci.yml)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/docket?sort=semver)](https://github.com/edycutjong/docket/releases/latest)
 
 </div>
 
@@ -394,8 +394,8 @@ ARCHITECTURE.md   the system as Mermaid diagrams, from the code as built
 - [x] Amount-level chain check for swaps that move the pool's own token accounts
 - [x] Wallet view (`/my`) with a free `signMessage` "count me"
 - [x] Public URL: https://docket.edycu.dev (VPS, since 2026-12-13)
-- [ ] Outside users
 - [x] `drafts` schema migration (build 9c56489; was honest limit 7)
+- [ ] Outside users
 - [ ] Holder-concentration filings, push notifications
 
 ## 📽️ Demo Materials
