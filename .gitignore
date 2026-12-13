@@ -12,3 +12,8 @@ coverage/
 data/
 graphify-out/
 !.env.example
+
+# Playwright / Lighthouse / coverage output
+playwright-report/
+test-results/
+.lighthouseci/
