@@ -34,7 +34,8 @@ git fetch -q origin main
 # ship exactly the committed tree: export HEAD, never the working directory (no ignored files, no local data)
 SRC=$(mktemp -d); trap 'rm -rf "$SRC"' EXIT
 git archive --format=tar HEAD | tar -x -C "$SRC"
-EXCL=(--exclude=.git/ --exclude=data/ --exclude=node_modules/ --exclude='.env' --exclude='.env.*' --exclude=graphify-out/)
+# evidence/anchor/ is written by the running worker on the host (anchor receipts): never overwritten or deleted by a deploy
+EXCL=(--exclude=evidence/anchor/ --exclude=.git/ --exclude=data/ --exclude=node_modules/ --exclude='.env' --exclude='.env.*' --exclude=graphify-out/)
 # itemised dry run: which files would change on the host
 CHANGES=$(rsync -rlpn -ci --delete "${EXCL[@]}" "$SRC/" "$HOST:$DEST/" | grep -v '^\.d' | awk '{ $1=""; sub(/^ /,""); print }' || true)
 if [ -z "$CHANGES" ]; then echo "= host already at these files ($SHA)"; else echo "Changed on host:"; echo "$CHANGES" | sed 's/^/  /'; fi
