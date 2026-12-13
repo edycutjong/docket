@@ -31,9 +31,12 @@ SHA=$(git rev-parse HEAD)
 git fetch -q origin main
 [ "$(git rev-parse origin/main)" = "$SHA" ] || { echo "✗ HEAD $SHA is not origin/main: push first (the deployment must point at a public commit)" >&2; exit 1; }
 
+# ship exactly the committed tree: export HEAD, never the working directory (no ignored files, no local data)
+SRC=$(mktemp -d); trap 'rm -rf "$SRC"' EXIT
+git archive --format=tar HEAD | tar -x -C "$SRC"
 EXCL=(--exclude=.git/ --exclude=data/ --exclude=node_modules/ --exclude='.env' --exclude='.env.*' --exclude=graphify-out/)
 # itemised dry run: which files would change on the host
-CHANGES=$(rsync -rlpn -ci --delete "${EXCL[@]}" ./ "$HOST:$DEST/" | grep -v '^\.d' | awk '{ $1=""; sub(/^ /,""); print }' || true)
+CHANGES=$(rsync -rlpn -ci --delete "${EXCL[@]}" "$SRC/" "$HOST:$DEST/" | grep -v '^\.d' | awk '{ $1=""; sub(/^ /,""); print }' || true)
 if [ -z "$CHANGES" ]; then echo "= host already at these files ($SHA)"; else echo "Changed on host:"; echo "$CHANGES" | sed 's/^/  /'; fi
 WORKER_CHANGED=0; LOCK_CHANGED=0
 echo "$CHANGES" | grep -qE '^(deleting )?(src/worker/|src/lib/|config/)' && WORKER_CHANGED=1
@@ -56,9 +59,10 @@ status() { gh api -X POST "repos/$REPO/deployments/$DEP_ID/statuses" -f state="$
   -f log_url="https://github.com/$REPO/commit/$SHA" -f description="$2" >/dev/null; }
 status in_progress "rsync to $DEST"
 trap 'status failure "deploy failed: see the maintainer terminal" || true' ERR
+trap 'rm -rf "$SRC"' EXIT
 
 # ---- ship ----
-rsync -rlptz --checksum --delete "${EXCL[@]}" ./ "$HOST:$DEST/"
+rsync -rlptz --checksum --delete "${EXCL[@]}" "$SRC/" "$HOST:$DEST/"
 ssh "$HOST" "find $DEST -path $DEST/data -prune -o -path $DEST/node_modules -prune -o ! -user docket -exec chown docket:docket {} +"
 if [ "$LOCK_CHANGED" = 1 ]; then
   echo "· lockfile changed: npm ci on the host"
