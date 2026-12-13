@@ -1,0 +1,11 @@
+{
+  "cluster": "mainnet",
+  "label": "mainnet",
+  "signer": "Fwz43mQ78o8EzzAtFZjQQN1Sq9EFuwQwniFhSjeKLkjo",
+  "memo": "docket:v1|hb|2026-12-12T21|n=0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sig": "4wWAVPvcdgYmENXyixqJb6cLX979x1XCbmRTfbx6m55Wa3c4rnX8sNRiAZmP4SnWLxnvT8MxgUzvgLXMWYyDAqXR",
+  "slot": "480748814",
+  "blockTime": "2026-12-12T21:01:43.000Z",
+  "sent_at": "2026-12-12T21:01:42.693Z",
+  "by": "worker anchorer (quiet-ledger heartbeat)"
+}
