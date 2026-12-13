@@ -2,20 +2,27 @@
   <img src="docs/assets/icon.svg" alt="Docket icon" width="144">
   <h1>Docket ⚖️</h1>
   <p><em>Every cited figure filed with its call. Anchored on Solana.</em></p>
-  <img src="docs/assets/readme-hero-animated.svg" alt="One filing: $196,193 removed from the Optimus pool, stamped 35 seconds after it happened (snapshot of the image: median 61 s over the 11 filings made within 5 minutes; 298 s across all 22 at that time); every cited figure tied to its call." width="100%">
+  <img src="docs/assets/readme-hero-animated.svg" alt="One real filing: $196,193 removed from the Optimus pool, stamped 35 s after the block; every cited figure tied to its call (figures as of the 99th filing)" width="100%">
 
   <p>Docket watches long-tail Solana pools. When liquidity is pulled it files a numbered report; every dollar figure and date taken from CoinGecko links to the stored API response behind it, and the Merkle root of each hour that has filings is written to Solana mainnet. A model draft with a number we cannot trace is rejected and shown publicly. Verify a real filing, no keys or wallet:<br/>
   <code>npm ci &amp;&amp; npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain</code></p>
 
   <br/>
 
-  [![On-chain proof](https://img.shields.io/badge/⛓️_Mainnet-Proof-14f195?style=for-the-badge)](docs/PROOF.md)
+  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://docket.edycu.dev)
+  [![Judge tour](https://img.shields.io/badge/⚖️_Judge-3--minute_tour-1D3E91?style=for-the-badge)](https://docket.edycu.dev/judge)
+  [![Landing](https://img.shields.io/badge/📜_Landing-Page-726A59?style=for-the-badge)](https://docket.edycu.dev/about)
+  [![Pitch Deck](https://img.shields.io/badge/📊_Pitch-Deck-f59e0b?style=for-the-badge)](https://docket.edycu.dev/deck)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-1f4fd8?style=for-the-badge)](https://docket.edycu.dev/architecture.html)
+  [![On-chain proof](https://img.shields.io/badge/⛓️_Mainnet-Proof-14f195?style=for-the-badge)](docs/PROOF.md)
   [![Kill test](https://img.shields.io/badge/🧪_Pre--registered_test-missed_its_bar_twice-b3261e?style=for-the-badge)](docs/KILLTEST.md)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail-8b5cf6?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
   <br/>
 
+  [![CI](https://github.com/edycutjong/docket/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/docket/actions/workflows/ci.yml)
+  [![CodeQL](https://github.com/edycutjong/docket/actions/workflows/codeql.yml/badge.svg)](https://github.com/edycutjong/docket/actions/workflows/codeql.yml)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/docket?sort=semver)](https://github.com/edycutjong/docket/releases/latest)
   ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
   ![Node](https://img.shields.io/badge/Node_22-339933?style=flat&logo=nodedotjs&logoColor=white)
   ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)
@@ -386,6 +393,13 @@ ARCHITECTURE.md   the system as Mermaid diagrams, from the code as built
 - [ ] Outside users
 - [x] `drafts` schema migration (build 9c56489; was honest limit 7)
 - [ ] Holder-concentration filings, push notifications
+
+## 📽️ Demo Materials
+
+- **Live app:** https://docket.edycu.dev · **judge tour:** https://docket.edycu.dev/judge · **landing:** https://docket.edycu.dev/about
+- **Pitch deck:** https://docket.edycu.dev/deck (arrow keys; P for speaker notes; prints to PDF)
+- **Architecture:** https://docket.edycu.dev/architecture.html
+- **Clip:** [`docs/broll.gif`](docs/broll.gif) (11 s, above). The narrated demo video is linked here once it is published.
 
 ## 📄 License
 
