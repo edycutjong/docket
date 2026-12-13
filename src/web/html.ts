@@ -68,7 +68,7 @@ export function chipHtml(f: Fact, v: FilingView): string {
   const tip = esc(factTip(f, v));
   if (QUANT.has(f.type) && f.call_id) {
     const p = f.pointer ? `?p=${encodeURIComponent(f.pointer)}` : '';
-    return `<a class="chip" href="/c/${esc(f.call_id)}${p}#hit" data-tip="${tip}" aria-label="${esc(f.formatted)}, source call ${esc(f.call_id)}"><span class="chip__v">${esc(f.formatted)}</span><span class="chip__id" aria-hidden="true">c_…${esc(f.call_id.slice(-4))}</span></a>`;
+    return `<a class="chip" href="/c/${esc(f.call_id)}${p}#hit" data-tip="${tip}" ><span class="chip__v">${esc(f.formatted)}</span><span class="sr-only">, source call ${esc(f.call_id)}</span><span class="chip__id" aria-hidden="true">c_…${esc(f.call_id.slice(-4))}</span></a>`;
   }
   if (f.type === 'derived') {
     const fb = (v as { figBase?: string }).figBase ?? '';
@@ -171,7 +171,7 @@ ${o.head ?? ''}
 <a class="skip" href="#main">Skip to the record</a>
 <header class="top">
   <div class="wrap top__in">
-    <a class="brand" href="/" aria-label="Docket — home">${STAMP_MARK}<span class="brand__w">Docket</span></a>
+    <a class="brand" href="/">${STAMP_MARK}<span class="brand__w">Docket</span></a>
     <nav class="nav" aria-label="Primary">${nav}</nav>
   </div>
 </header>

@@ -28,6 +28,8 @@
   the kill-test tally and the QR code (https://docket.edycu.dev/judge) are inline SVG.
   Tokens: design.md §4 :root, the same values the app (web/public/style.css) and /about use.
 -->
+<link rel="preload" href="/static/fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/old-standard-tt-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Old Standard TT";font-weight:400;font-display:swap;src:url(/static/fonts/old-standard-tt-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Old Standard TT";font-weight:400;font-style:italic;font-display:swap;src:url(/static/fonts/old-standard-tt-latin-400-italic.woff2) format("woff2")}
@@ -356,6 +358,8 @@ code,.mono{font-family:var(--font-data)}
 /* no JS: the sheets as a plain scrolling document */
 .nojs body{overflow:auto}.nojs .viewport{position:static;overflow:visible}.nojs .stage{position:relative;left:0;top:0;transform:none;height:auto}
 .nojs .frame{position:relative;opacity:1;visibility:visible;height:1080px;pointer-events:auto}.nojs .ui{display:none}
+/* the scrolling no-JS layout shows only if deck.js has not run after 1.5 s, so a normal load never paints it and then jumps (CLS) */
+.nojs .viewport{opacity:0;animation:dk-reveal 0s 1.5s forwards}@keyframes dk-reveal{to{opacity:1}}
 
 /* ---------- print: one 16in × 9in page per sheet ---------- */
 @page{size:16in 9in;margin:0}
@@ -519,7 +523,7 @@ code,.mono{font-family:var(--font-data)}
       <div>
         <div class="win">
           <div class="win__h"><i></i><i></i><i></i><span>/f/DKT-2026-000088</span></div>
-          <div class="crop" style="height:300px"><img src="/about/media/screenshots/filing-DKT-2026-000088.png" alt="Docket — the filing page for DKT-2026-000088: Liquidity removed: $196,193 from the Optimus pool on pumpswap, every blue figure linked to its stored call, stamped FILED 04:02:20 UTC" width="1093" height="1078" style="left:-71px;top:-62px;width:1093px"></div>
+          <div class="crop" style="height:300px"><img fetchpriority="low" decoding="async" src="/about/media/screenshots/filing-DKT-2026-000088.png" alt="Docket — the filing page for DKT-2026-000088: Liquidity removed: $196,193 from the Optimus pool on pumpswap, every blue figure linked to its stored call, stamped FILED 04:02:20 UTC" width="1093" height="1078" style="left:-71px;top:-62px;width:1093px"></div>
           <span class="ring" style="left:276px;top:170px;width:144px;height:44px"></span>
           <span class="co" style="left:404px;top:128px">1</span>
         </div>
@@ -528,7 +532,7 @@ code,.mono{font-family:var(--font-data)}
       <div>
         <div class="win">
           <div class="win__h"><i></i><i></i><i></i><span>/verify/DKT-2026-000088</span></div>
-          <div class="crop" style="height:210px"><img src="/about/media/screenshots/verify-DKT-2026-000088.png" alt="Docket — the in-browser check: the anchor transaction fetched from a public Solana RPC, then its memo compared with the root computed in the browser: 107 bytes, identical" width="1536" height="1324" loading="lazy" style="left:-114px;top:-960px;width:1536px"></div>
+          <div class="crop" style="height:210px"><img fetchpriority="low" decoding="async" src="/about/media/screenshots/verify-DKT-2026-000088.png" alt="Docket — the in-browser check: the anchor transaction fetched from a public Solana RPC, then its memo compared with the root computed in the browser: 107 bytes, identical" width="1536" height="1324" loading="lazy" style="left:-114px;top:-960px;width:1536px"></div>
           <span class="ring" style="left:64px;top:206px;width:224px;height:32px"></span>
           <span class="co" style="left:300px;top:197px">3</span>
         </div>
@@ -538,7 +542,7 @@ code,.mono{font-family:var(--font-data)}
     <div>
       <div class="win">
         <div class="win__h"><i></i><i></i><i></i><span>/c/c_01M9…695C</span></div>
-        <div class="crop" style="height:492px"><img src="/about/media/screenshots/call-c_01M9M6MJE143TYHYASDNDK695C.png" alt="Docket — the stored CoinGecko liquidity_events response behind the filing, with volume_in_usd 196192.86 marked" width="1260" height="1162" loading="lazy" style="left:-122px;top:-605px;width:1260px"></div>
+        <div class="crop" style="height:492px"><img fetchpriority="low" decoding="async" src="/about/media/screenshots/call-c_01M9M6MJE143TYHYASDNDK695C.png" alt="Docket — the stored CoinGecko liquidity_events response behind the filing, with volume_in_usd 196192.86 marked" width="1260" height="1162" loading="lazy" style="left:-122px;top:-605px;width:1260px"></div>
         <span class="co" style="left:-24px;top:372px">2</span>
       </div>
       <p class="cap"><b>2</b>The same value, stored.</p>

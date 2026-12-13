@@ -290,6 +290,7 @@ pre.json mark{background:rgba(29,62,145,.16);color:inherit;outline:2px solid var
   .figtable--stack th,.figtable--stack td{border:0;padding:2px 0;min-width:0}
   .figtable--stack tbody th{font:600 13px/1.3 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .figtable--stack td.num{white-space:normal}
+  .figtable--stack td,.calls li{overflow-wrap:anywhere}
   .admit__form{flex-direction:column}
   .toggle{margin-top:20px}
   a.chip{white-space:normal}

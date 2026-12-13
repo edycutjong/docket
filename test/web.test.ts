@@ -95,7 +95,7 @@ describe('pages', () => {
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
     expect(html).toMatch(/property="og:image" content="[^"]*\/static\/og\.png"/);
     expect(html).toContain('property="og:type" content="article"');
-    expect(html).toMatch(/class="chip"[^>]*aria-label="\$13,554, source call c_/);
+    expect(html).toMatch(/class="chip"[^>]*><span class="chip__v">\$13,554<\/span><span class="sr-only">, source call c_/);
     expect(html).toContain('class="chip__id" aria-hidden="true"');
     const og = await get('/static/og.png');
     expect(og.status).toBe(200);

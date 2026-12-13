@@ -66,7 +66,7 @@ export function myPage(c: Ctx, wallet: string | null): string {
   ${intro}${connect}${note}
   <p class="muted tally">Outside wallets that signed “count me”: <strong>${stats.counted}</strong>. ${stats.counted === 0 ? 'None so far.' : ''} A signature is a free message, never a transaction; the team’s own test wallets are counted too unless the traction log says otherwise.</p>
 </article>`;
-    return layout({ title: 'My docket · Docket', path: '/my', description: 'Connect or paste a Solana wallet: the filings about the tokens you hold, each figure tied to its stored CoinGecko call.', body, scripts: ['/static/my.js'], head: `<meta name="robots" content="noindex">` });
+    return layout({ title: 'My docket · Docket', path: '/my', description: 'Connect or paste a Solana wallet: the filings about the tokens you hold, each figure tied to its stored CoinGecko call.', body, scripts: ['/static/my.js'], ...(wallet ? { head: `<meta name="robots" content="noindex">` } : {}) }); // the bare entry page holds nothing personal; a looked-up address stays out of search
   }
 
   // a stored view keeps what was true at lookup time; the headline and the on-the-record status are re-derived here from the current registry

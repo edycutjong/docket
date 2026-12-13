@@ -306,7 +306,7 @@ export function verifyPage(c: Ctx, no: string): string | null {
   <div id="vresult" class="vresult" role="status" aria-live="polite"></div>
   <div id="vdiff" class="vdiff" hidden></div>
   <noscript><p class="banner">This page recomputes in your browser, which needs JavaScript. Without it, <a href="/api/v1/verify/${esc(no)}">the verification bundle</a> holds every input and the algorithm is two sentences: <code>sha256(canonical_json(record))</code>, then a domain-separated Merkle tree (<code>0x00</code> leaf, <code>0x01</code> node, odd node carried up).</p></noscript>
-  <section class="blk"><h3 class="sect">What this proves — and what it does not</h3>
+  <section class="blk"><h2 class="sect">What this proves — and what it does not</h2>
   <p><strong>Record integrity:</strong> this filing, and the filings sealed with it, are byte-for-byte what the Clerk wrote before the anchor transaction landed — we did not edit them afterwards. <strong>It does not prove</strong> that CoinGecko’s response was correct or that the event happened as reported; the stored response is what was <em>cited</em>. Where a Solana check is shown it is a second channel for the signature and block time only.</p></section>
   <div class="actions"><a class="btn" href="/api/v1/verify/${esc(no)}">Verification bundle (JSON)</a> <a class="btn" href="/f/${esc(no)}">Back to the filing</a></div>
 </article>`;
