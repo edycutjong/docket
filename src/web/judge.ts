@@ -75,7 +75,7 @@ export function judgePage(c: Ctx): string {
     <li><a href="${blob('evidence/evals/eval-agents.json')}">evidence/evals/eval-agents.json</a> — agent evals on recorded fixtures</li>
     <li><a href="${blob('docs/KILLTEST.md')}">docs/KILLTEST.md</a> — the pre-registered test, both runs, published as failed</li>
     <li><a href="${blob('docs/DX-REPORT.md')}">docs/DX-REPORT.md</a> — building on the CoinGecko API, dated</li>
-    <li><a href="${REPO}">Source on GitHub</a> · <a href="/about">Landing page</a> · <a href="/feed.atom">Atom feed</a></li>
+    <li><a href="https://youtu.be/NiJ8Jz3abK4">Demo video (2:59)</a> · <a href="${REPO}">Source on GitHub</a> · <a href="/about">Landing page</a> · <a href="/feed.atom">Atom feed</a></li>
   </ul>
 
   <h2 class="sect">Gaps in the record <span class="muted fine">· live</span></h2>

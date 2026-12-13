@@ -9,8 +9,9 @@
 
   <br/>
 
-  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://docket.edycu.dev)
   [![Judge tour](https://img.shields.io/badge/⚖️_Judge-3--minute_tour-1D3E91?style=for-the-badge)](https://docket.edycu.dev/judge)
+  [![Demo Video](https://img.shields.io/badge/▶_Demo-Video_(3_min)-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/NiJ8Jz3abK4)
+  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://docket.edycu.dev)
   [![Landing](https://img.shields.io/badge/📜_Landing-Page-726A59?style=for-the-badge)](https://docket.edycu.dev/about)
   [![Pitch Deck](https://img.shields.io/badge/📊_Pitch-Deck-f59e0b?style=for-the-badge)](https://docket.edycu.dev/deck)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-1f4fd8?style=for-the-badge)](https://docket.edycu.dev/architecture.html)
@@ -402,7 +403,7 @@ ARCHITECTURE.md   the system as Mermaid diagrams, from the code as built
 - **Live app:** https://docket.edycu.dev · **judge tour:** https://docket.edycu.dev/judge · **landing:** https://docket.edycu.dev/about
 - **Pitch deck:** https://docket.edycu.dev/deck (arrow keys; P for speaker notes; prints to PDF)
 - **Architecture:** https://docket.edycu.dev/architecture.html
-- **Clip:** [`docs/broll.gif`](docs/broll.gif) (11 s, above). The narrated demo video is linked here once it is published.
+- **Clip:** [`docs/broll.gif`](docs/broll.gif) (11 s, above). The narrated demo video (2:59, captions on): [youtu.be/NiJ8Jz3abK4](https://youtu.be/NiJ8Jz3abK4).
 
 ## 📄 License
 
