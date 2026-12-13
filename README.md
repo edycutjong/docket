@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/icon.svg" alt="Docket icon" width="144">
+  <img src="docs/assets/icon-animated.svg" alt="Docket icon" width="144">
   <h1>Docket ⚖️</h1>
   <p><em>Every cited figure filed with its call. Anchored on Solana.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="One real filing: $196,193 removed from the Optimus pool, stamped 35 s after the block; every cited figure tied to its call (filing DKT-2026-000088)" width="100%">
@@ -16,6 +16,8 @@
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-1f4fd8?style=for-the-badge)](https://docket.edycu.dev/architecture.html)
   [![On-chain proof](https://img.shields.io/badge/⛓️_Mainnet-Proof-14f195?style=for-the-badge)](docs/PROOF.md)
   [![Kill test](https://img.shields.io/badge/🧪_Pre--registered_test-missed_its_bar_twice-b3261e?style=for-the-badge)](docs/KILLTEST.md)
+  [![X Post](https://img.shields.io/badge/𝕏_Launch-Post-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2131967674850984034)
+  [![dev.to](https://img.shields.io/badge/DEV-Write--up-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/my-ai-agent-is-not-allowed-to-type-a-number-1o86)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail-8b5cf6?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
   <br/>
