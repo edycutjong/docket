@@ -28,8 +28,8 @@ jobs:
       matrix:
         node: ${{ github.event_name == 'push' && fromJSON('[22, 24]') || fromJSON('[22]') }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: "${{ matrix.node }}", cache: npm }
       - run: npm ci
       - name: Type check (tsc --noEmit, strict)
@@ -42,7 +42,7 @@ jobs:
         run: npx tsx scripts/eval_agents.ts
       - name: Upload coverage
         if: matrix.node == 22
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: coverage, path: coverage/, retention-days: 7 }
 
   # ── STAGE 2: Security gate ────────────────────────────────
@@ -50,7 +50,7 @@ jobs:
     name: "Stage 2 · Secret scan (gitleaks, full history)"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - name: gitleaks (with the CoinGecko key rule in .gitleaks.toml)
         run: |
@@ -61,8 +61,8 @@ jobs:
     name: "Stage 2 · Dependency audit"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: npm audit (production deps, high + critical)
@@ -76,8 +76,8 @@ jobs:
     needs: [quality]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Offline (stored bodies → hashes → pointers → filing hash → Merkle root → memo text)
@@ -100,8 +100,8 @@ jobs:
     needs: [proof]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Install Playwright (no-save)
@@ -112,7 +112,7 @@ jobs:
         env: { CI: "1" }
       - name: Upload report on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: playwright-report, path: "playwright-report/\ntest-results/", retention-days: 7 }
 
   # ── STAGE 5: Performance + accessibility ──────────────────
@@ -121,8 +121,8 @@ jobs:
     needs: [proof]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Lighthouse CI (accessibility is a hard gate)
