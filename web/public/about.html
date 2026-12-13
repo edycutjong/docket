@@ -99,7 +99,8 @@ h1 em .pen{position:absolute;left:-.04em;bottom:-.02em;width:calc(100% + .1em);h
 h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .sub{font-size:clamp(17px,1.45vw,19.5px);line-height:1.6;max-width:58ch;color:#2E2B25}
 .sub b{font:400 1.12em/1 var(--font-display);color:var(--ink);letter-spacing:.005em}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 16px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 10px}
+.also{margin:0 0 14px;font-size:15px}.also a{font-weight:600}
 .btn{display:inline-flex;align-items:center;gap:9px;font:600 15px var(--font-body);padding:13px 19px;border:1.5px solid var(--ink);color:var(--ink);background:transparent;text-decoration:none;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
 .btn:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--ink);background:var(--sunk)}
 .btn:active{transform:translateY(1px);box-shadow:none}
@@ -406,7 +407,9 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
       <div class="cta">
         <a class="btn btn--ink" href="#verify"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Verify DKT-2026-000088 here</a>
         <a class="btn" href="/">Open the ledger</a>
+        <a class="btn" href="https://github.com/edycutjong/docket" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a>
       </div>
+      <p class="also">Judging? <a href="/judge">The three-minute tour</a> · <a href="/architecture.html">Architecture as built</a> · <a href="/deck">Pitch deck</a></p>
       <div class="cmd"><code id="cmd" tabindex="0">npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000088.bundle.json --chain</code><button type="button" data-copy="cmd" aria-label="Copy the command">Copy</button></div>
       <p class="strip">no API key · no wallet · memo read from a public Solana RPC · <a href="https://www.coingecko.com/en/api" rel="noopener">Data by CoinGecko API</a></p>
     </div>
@@ -632,7 +635,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
       <p>Built for Superteam’s Long Tail hackathon, AI Agents track. MIT. <a href="https://www.coingecko.com/en/api" rel="noopener">Data by CoinGecko API</a>.</p>
       <p>Docket attests what CoinGecko returned and when — not that the response was true. Not financial advice.</p>
     </div>
-    <nav aria-label="Footer"><a href="/">Ledger</a><a href="/withheld">Withheld</a><a href="/verify/DKT-2026-000088">Verify</a><a href="/integrations/verify">Integrations</a><a href="/api/v1/ledger">API</a><a href="/feed.atom">Atom</a></nav>
+    <nav aria-label="Footer"><a href="/judge">Judge tour</a><a href="https://github.com/edycutjong/docket" rel="noopener">GitHub</a><a href="/deck">Pitch deck</a><a href="/architecture.html">Architecture</a><a href="/">Ledger</a><a href="/withheld">Withheld</a><a href="/verify/DKT-2026-000088">Verify</a><a href="/integrations/verify">Integrations</a><a href="/api/v1/ledger">API</a><a href="/feed.atom">Atom</a></nav>
   </div>
 </footer>
 <script type="module" src="/static/about.js"></script>
