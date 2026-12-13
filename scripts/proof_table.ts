@@ -8,7 +8,7 @@ import { memoText } from '../src/lib/anchor.js';
 
 const dbPath = process.argv.find((a) => a.endsWith('.db')) ?? 'data/docket.db';
 const db = new Database(dbPath, { readonly: true, fileMustExist: true });
-const esc = (s: string) => s.replace(/\|/g, '\\|');
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|'); // backslashes first, then pipes
 const link = (sig: string) => `[${sig.slice(0, 16)}…](https://solscan.io/tx/${sig})`;
 
 interface Row { at: string; what: string; memo: string; sig: string }

@@ -207,7 +207,7 @@ describe('DEGRADED state (never a fake "live" light)', () => {
     expect(after).not.toContain('banner--degraded');
     db.prepare(`UPDATE kv SET v=? WHERE k='status'`).run(JSON.stringify({ state: 'degraded', reason: 'pools/multi 400' }));
     const failing = await (await get('/')).text();
-    expect(failing).toContain("CoinGecko's pool-snapshot call is failing (HTTP 400)".replace("'", '&#39;'));
+    expect(failing).toContain("CoinGecko's pool-snapshot call is failing (HTTP 400)".replaceAll("'", '&#39;'));
     expect(failing).not.toContain('DEGRADED</strong> · degraded:');
   });
 });
