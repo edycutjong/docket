@@ -288,6 +288,10 @@ ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}
       return existsSync(f) ? html(res, readFileSync(f, 'utf8').replaceAll('@ORIGIN@', esc(currentOrigin()))) : html(res, notFound(path), 404);
     }
     if (path === '/judge') return html(res, judgePage(ctx));
+    if (path === '/deck' || path === '/pitch') {
+      const f = join(publicDir, 'deck.html');
+      return existsSync(f) ? html(res, readFileSync(f, 'utf8')) : html(res, notFound(path), 404);
+    }
     if (path === '/architecture.html' || path === '/architecture') {
       const f = join(publicDir, 'architecture.html');
       return existsSync(f) ? html(res, readFileSync(f, 'utf8')) : html(res, notFound(path), 404);
