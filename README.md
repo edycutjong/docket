@@ -10,7 +10,7 @@
   <br/>
 
   [![On-chain proof](https://img.shields.io/badge/⛓️_Mainnet-Proof-14f195?style=for-the-badge)](docs/PROOF.md)
-  [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-1f4fd8?style=for-the-badge)](docs/architecture.png)
+  [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-1f4fd8?style=for-the-badge)](https://docket.edycu.dev/architecture.html)
   [![Kill test](https://img.shields.io/badge/🧪_Pre--registered_test-missed_its_bar_twice-b3261e?style=for-the-badge)](docs/KILLTEST.md)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail-8b5cf6?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
@@ -39,8 +39,8 @@ stopped at 16:32 WIB on 2026-12-12 on that verdict and restarted at 18:58 WIB th
 the four screenshots are pinned to the 96-filing ledger of 07:17 UTC (`evidence/ledger/screens-2026-12-12.json`) and the hero image's figures to the ledger as of the 99th filing; the Engineering Rigor table is from the 104-filing ledger of 15:40 UTC. **Live at [docket.edycu.dev](https://docket.edycu.dev)** — hosted on a VPS (systemd + Caddy, `deploy/`) since 2026-12-13 02:52 UTC;
 before that the worker and web ran on the team's Mac, which is where the screenshots and the clip were recorded. The ledger
 is not continuous and gaps are never back-filled: 12 Dec 02:25–03:30 and 09:32–11:58 UTC (restart; kill-test stop),
-13 Dec 02:16–02:43 UTC (Mac reboot) and 02:51:36–02:52:38 UTC (62 s, the move to the VPS). Each gap is visible in the
-ledger as an interval with no pool snapshot (cadence 60 s). The quickest way to check the system
+13 Dec 02:16–02:43 UTC (Mac reboot) and 02:51:36–02:52:38 UTC (62 s, the move to the VPS). Every
+interval with no pool snapshot (cadence 60 s) is listed live on [`/judge`](https://docket.edycu.dev/judge). The quickest way to check the system
 without trusting our server is the no-key check under [Getting Started](#-getting-started).
 
 ## 📸 See it in Action
@@ -91,7 +91,7 @@ Docket is an autonomous clerk for long-tail Solana tokens. It watches 50 PumpSwa
 CoinGecko tracks liquidity events on PumpSwap and two Meteora pool types. When liquidity moves it files a numbered report (`DKT-2026-000092`). **Every
 dollar figure and date that comes from CoinGecko or from the chain, and every transaction, sender and slot, carries a pointer into
 the stored API response it was read from. Pool and token addresses shown as short identifiers in opening statements, and the
-pre-registered $1,000 floor, are typed as identifiers or config. The values Docket computes itself (clock times, shares and
+pre-registered floor ($500 since the widen-once amendment; $1,000 before), are typed as identifiers or config. The values Docket computes itself (clock times, shares and
 differences derived from cited figures, and counts, including counts of CoinGecko rows) are typed as such. All of these are sealed
 by the filing hash. A draft containing a number the Clerk
 cannot trace to a stored call is struck and never filed.**
@@ -105,8 +105,9 @@ the whole chain in their browser. The struck drafts are public at `/withheld`.
 
 ## 🏗️ Architecture & Tech Stack
 
-<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" alt="Docket architecture as built. The worker snapshots every watched pool from the CoinGecko On-Chain API every 60 s. The Investigator (claude-sonnet-5-5) proposes a label; the deterministic Clerk verifies it, gives the Drafter (claude-haiku-5-5) fact ids and labels but never values, strikes drafts that fail its gate, and appends filings to the ledger. The Anchorer writes the Merkle root of every finished hour that has filings to Solana mainnet as a memo. Below, filing DKT-2026-000088 is recomputed from stored bytes to that memo." width="100%"></a></p>
+<p align="center"><a href="https://docket.edycu.dev/architecture.html"><img src="docs/architecture.png" alt="Docket architecture as built. The worker snapshots every watched pool from the CoinGecko On-Chain API every 60 s. The Investigator (claude-sonnet-5-5) proposes a label; the deterministic Clerk verifies it, gives the Drafter (claude-haiku-5-5) fact ids and labels but never values, strikes drafts that fail its gate, and appends filings to the ledger. The Anchorer writes the Merkle root of every finished hour that has filings to Solana mainnet as a memo. Below, filing DKT-2026-000088 is recomputed from stored bytes to that memo." width="100%"></a></p>
 
+**[Open the architecture full size →](https://docket.edycu.dev/architecture.html)** (one page, with the VPS deployment as built).
 Each box cites the code that does the work, drawn from the code as built ([`docs/architecture.html`](docs/architecture.html)
 is the source of the PNG). Models only propose: the Investigator's label is re-checked by `verifyLabel()`, and the Drafter never
 sees a value: it writes `{{fact:id}}` slots and the Clerk fills them. The bottom strip is the check the `/verify` page runs in the browser
@@ -125,6 +126,21 @@ is the same check run from a terminal with no Docket server: `--chain` reads the
 Diagrams as code (write side, read side, ledger tables): [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## 🏆 CoinGecko API Integration
+
+### How CoinGecko API is used
+
+1. **Watch.** Every 60 s the worker reads all watched pools in one `pools/multi` call; the Differ compares reserves with
+   the previous snapshot and a move triggers a check.
+2. **Read the event.** `pools/{pool}/liquidity_events` returns the removal row (amounts, sender, tx, block time); a
+   removal at or above the pre-registered floor (`config/forms.json`: $500 since the dated widen-once amendment, $1,000 before)
+   becomes a filing. `tokens/{mint}/info` and `top_holders` label the
+   token; the Investigator may make up to 6 fenced read-only follow-up calls.
+3. **Cite, never retype.** Every response passes one choke point (`src/lib/cg.ts`) that stores the gzip'd body and its
+   SHA-256; each figure in a filing is a pointer into one of those bodies, so a click opens the exact response.
+4. **Audit.** `scripts/audit_numerals.ts` re-reads every stored body and recomputes every filed figure: 0 unbound
+   numerals in 104 filings. The worker caps itself at 21,000 credits a day and keeps 2,000 for visitors.
+
+Live call log with credits per endpoint: [`/integrations/verify`](https://docket.edycu.dev/integrations/verify).
 
 CoinGecko is the engine, not decoration: the Differ, the facts, the claims and the verification all hang on stored
 CoinGecko responses (`src/lib/cg.ts` — every call passes one choke point that stores the gzip'd body, its SHA-256
@@ -157,11 +173,26 @@ and recomputes every filed figure: **0 unbound numerals in 104 filings (2,302 fa
 ## ⛓️ Live Deployment
 
 **No wallet needed anywhere to read or verify: every page is a read-only call, and `/my` also accepts a pasted public address.**
+Live at **https://docket.edycu.dev** (VPS, since 2026-12-13) — start at the [judge tour](https://docket.edycu.dev/judge).
+
+### How Solana is used
+
+- **Anchoring:** at the end of every hour that has filings, the worker builds a Merkle tree of their RFC 8785 hashes and
+  writes the root to Solana mainnet as a Memo-program transaction (`docket:v1|root|<hour>|seq=<a>-<b>|n=<count>|<root>`);
+  a quiet ledger gets an `n=0` heartbeat at most every 6 h. 16 confirmed transactions so far, each linked on Solscan in
+  [`docs/PROOF.md`](docs/PROOF.md).
+- **The signer:** a dedicated, human-funded fee wallet,
+  [`Fwz43mQ78o8EzzAtFZjQQN1Sq9EFuwQwniFhSjeKLkjo`](https://solscan.io/account/Fwz43mQ78o8EzzAtFZjQQN1Sq9EFuwQwniFhSjeKLkjo),
+  that only ever signs Memo transactions (`src/lib/anchor.ts`).
+- **Read-back:** `/verify/<filing>` in the browser and `scripts/verify_filing.ts --chain` in a terminal fetch the anchor
+  transaction with `getTransaction` from a public RPC and compare its memo byte for byte with the root they recompute.
+- **Chain check of each event:** the Clerk re-reads the event's own transaction (`getTransaction`) and matches signature,
+  block time and, where the swap moved the pool's token accounts, the exact amounts.
 
 - **Onchain anchoring (Solana mainnet).** Hourly Merkle root of the filings → one Solana Memo transaction
   (`docket:v1|root|<hour>|seq=<a>-<b>|n=<count>|<root>`). Every transaction is listed with its Solscan link in
-  [`docs/PROOF.md`](docs/PROOF.md) (generated from the ledger by `scripts/proof_table.ts`: 14 confirmed mainnet
-  transactions on 2026-12-12 15:40 UTC — 1 heartbeat and 13 hourly roots, covering 104 of the 104 filings). The `/verify`
+  [`docs/PROOF.md`](docs/PROOF.md) (generated from the ledger by `scripts/proof_table.ts`: 16 confirmed mainnet
+  transactions on 2026-12-13 03:06 UTC — 3 heartbeats and 13 hourly roots, covering 104 of the 104 filings). The `/verify`
   page and `verify_filing.ts --chain` read the Memo back from the chain and compare it byte for byte with the root they
   recompute.
 - **Onchain verification of each event.** The Clerk reads the event's transaction from a public Solana RPC
@@ -190,11 +221,11 @@ Numbers below come from scripts in `scripts/`; most write to `evidence/`. The Fi
 
 | Metric | Value | Source |
 |---|---|---|
-| Tests | 140 passing (vitest, 13 files); `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
+| Tests | 144 passing (vitest, 14 files) + 20 Playwright browser tests on a fixture ledger; `tsc --noEmit` clean | `npm test`, `npm run typecheck` |
 | Filings | 104 (78 opening statements, 26 liquidity-event filings) | `scripts/docket_status.ts` |
 | Unbound numerals | 0 of 104 filings; 2,302 facts re-verified | `evidence/audit/numerals-docket.json` |
 | Agent evals | 11 / 11 | `evidence/evals/eval-agents.json` |
-| Anchors | 13 hourly roots + 1 heartbeat = 14 mainnet transactions; 104 of 104 filings sealed; newest 6 memos re-read and equal | `scripts/anchor_status.ts --chain`, `docs/PROOF.md` |
+| Anchors | 13 hourly roots + 3 quiet-ledger heartbeats = 16 mainnet transactions (2026-12-13 03:06 UTC); 104 of 104 filings sealed; newest 6 memos re-read and equal | `scripts/anchor_status.ts --chain`, `docs/PROOF.md` |
 | Block time → filing, live | 12 event filings within 300 s: **p50 63 s, max 240 s** | `evidence/bench/latency.json` |
 | Block time → filing, all | 26 event filings: median 525 s (the two middle values are 466 s and 584 s), p95 22,551 s. **14 of 26 were filed more than 300 s after block time** (worker restarts and gaps, and pools that joined the watch list after the event) and are counted apart. The product does not claim a latency it did not measure | `scripts/docket_status.ts` |
 | Withheld drafts (organic) | 33 (15 `CLAIM_MISMATCH`, 9 `DIGIT_IN_PROSE`, 8 `NUMBER_WORD`, 1 `OOV_WORD`), all public at `/withheld` | `scripts/docket_status.ts` |
@@ -266,7 +297,7 @@ npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.js
 # override with SOLANA_RPC_URL). Needs network. Last line printed: VERIFIED DKT-2026-000092: every step passed
 npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain
 # optional: the test suite and typecheck
-npm test && npx tsc --noEmit    # 140 tests (vitest)
+npm test && npx tsc --noEmit    # 144 tests (vitest)
 ```
 
 The check prints `PASS` for `bodies · pointers · filing_hash · merkle_root · memo_text` (and `chain_memo` with `--chain`) and
@@ -288,14 +319,14 @@ PORT=3103 npx tsx src/web/server.ts # the read-only web UI; it holds no keys. Op
 ```
 
 - To post Memo anchors, fund a keypair you own at `ANCHOR_KEYPAIR` (default `~/.config/docket/anchor.json`).
-- `scripts/worker-launch.sh` / `scripts/web-launch.sh` run the two processes under a restart loop;
-  `deploy/` holds the systemd units and a Caddyfile for a VPS.
+- Production runs the two processes as systemd units behind Caddy (`deploy/`, live at https://docket.edycu.dev);
+  `scripts/worker-launch.sh` / `scripts/web-launch.sh` are restart loops for a dev machine.
 - Instrument panel for a running ledger: `npx tsx scripts/docket_status.ts`.
 
 ## 🧪 Testing & CI
 
 ```bash
-npm test                                            # 140 tests, vitest
+npm test                                            # 144 tests, vitest
 npm run typecheck                                   # tsc --noEmit
 npx tsx scripts/eval_agents.ts                      # 11 agent evals on recorded fixtures: no key, no network, no ledger
 # the next two need a ledger (data/docket.db, created by the worker); on a fresh clone they report 0 filings
@@ -303,8 +334,31 @@ npx tsx scripts/audit_numerals.ts                   # re-read every stored body,
 npx tsx scripts/anchor_status.ts data/docket.db --chain
 ```
 
-`.github/workflows/ci.yml` runs `npm ci`, the typecheck and the tests, and a gitleaks scan with a CoinGecko-key rule
-(`.gitleaks.toml`). The repo has not been pushed to a public host yet, so there is no CI badge.
+```bash
+npm i --no-save @playwright/test && npx playwright install chromium
+npx playwright test                                 # 20 browser tests against an in-memory FIXTURE ledger (scripts/fixture_server.ts)
+```
+
+[`ci.yml`](.github/workflows/ci.yml) is a 6-stage pipeline on every push and PR:
+
+| Stage | What runs |
+|---|---|
+| 1 · Quality | `tsc --noEmit` (strict), vitest with coverage on Node 22 and 24, the 11 agent evals |
+| 2 · Security | gitleaks over the full history (CoinGecko-key rule in `.gitleaks.toml`), `npm audit` on production deps, licence check |
+| 3 · Proof | `verify_filing.ts check` on a real filing, offline and then `--chain` against the Solana mainnet memo (no key) |
+| 4 · E2E | Playwright: every public page with no credentials, the cited-figure → stored-call journey, `/judge`, 375/768/1440 px |
+| 5 · Performance | Lighthouse CI on `/about`, `/judge` and `/` (accessibility ≥ 0.9 is a hard gate) |
+| 6 · Deploy gate | all of the above on `main` |
+
+Also: [CodeQL](.github/workflows/codeql.yml) (security-extended), [gitleaks](.github/workflows/gitleaks.yml) weekly,
+Dependabot (grouped, monthly), secret scanning with push protection, and [releases](.github/workflows/release.yml)
+versioned from conventional commits. Browser and performance tools are installed with `--no-save`: the lockfile is the
+live worker's, and changing it is a deliberate deploy.
+
+**Deploys** run from the maintainer's machine with [`scripts/deploy-vps.sh`](scripts/deploy-vps.sh) (no host key is
+stored in GitHub): it ships the committed tree, refuses a worker restart unless asked (`--worker`; a restart is a dated
+gap in the ledger), checks `/healthz` and the worker heartbeat, and records a
+[GitHub Deployment](https://github.com/edycutjong/docket/deployments) to `production`.
 
 ## 📁 Project Structure
 
@@ -314,7 +368,9 @@ src/web/      read-only server-rendered UI + JSON/Atom API (no build step, no ke
 src/lib/      cg.ts (the one CoinGecko choke point) · rpc.ts · merkle.ts · anchor.ts · audit.ts
 web/public/   verify-lib.js (the same code the browser and verify_filing.ts run) · fonts · og.png
 config/       forms.json (pre-registered thresholds) · universe.json · public.json
-scripts/      status, audit, evals, benches, offline verifier, launchers
+scripts/      status, audit, evals, benches, offline verifier, launchers, deploy-vps.sh, fixture_server.ts
+e2e/          Playwright browser tests (in-memory fixture ledger)
+deploy/       systemd units + Caddyfile as running on the VPS
 evidence/     machine-written results: audit · evals · bench · verify bundles · kill tests
 docs/         architecture.{html,png} · PROOF.md (mainnet txs) · KILLTEST.md · SPIKE.md · DX-REPORT.md
 ARCHITECTURE.md   the system as Mermaid diagrams, from the code as built

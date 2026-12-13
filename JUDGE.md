@@ -27,7 +27,7 @@ are the committed snapshot in the [README](README.md#-engineering-rigor) (ledger
 | Filings | 104 (78 opening statements, 26 liquidity-event filings) | `scripts/docket_status.ts` |
 | Unbound numerals | 0 of 104 filings; 2,302 facts re-verified | `evidence/audit/numerals-docket.json` |
 | Drafts struck by the Clerk | 33 | `/withheld` |
-| Mainnet transactions | 13 hourly roots + 1 heartbeat = 14 | [`docs/PROOF.md`](docs/PROOF.md) |
+| Mainnet transactions | 13 hourly roots + 3 heartbeats = 16 (2026-12-13 03:06 UTC) | [`docs/PROOF.md`](docs/PROOF.md) |
 | Block time → filing, within 5 min | p50 63 s, max 240 s (n = 12); 14 of 26 later, counted apart | `evidence/bench/latency.json` |
 | Agent evals | 11 / 11 | `evidence/evals/eval-agents.json` |
 | Tests | 144 vitest + 20 Playwright | `npm test`, `npx playwright test` |
