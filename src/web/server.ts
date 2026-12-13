@@ -426,7 +426,8 @@ ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}
 
   const server = createServer((req, res) => {
     handle(req, res).catch((e) => {
-      console.error(`${req.method} ${req.url} →`, e);
+      // request line logged as JSON so a crafted URL cannot forge log lines or act as a format string (CodeQL js/log-injection)
+      console.error('request failed:', JSON.stringify({ method: req.method, url: String(req.url ?? '').slice(0, 300) }), e);
       if (!res.headersSent) send(res, 500, 'text/html; charset=utf-8', '<!doctype html><title>Error</title><p>Something broke on our side. The record is unaffected — it is append-only.</p>');
       else res.end();
     });

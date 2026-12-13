@@ -118,7 +118,10 @@ export interface LayoutOpts {
 let ORIGIN = (process.env.PUBLIC_ORIGIN ?? '').replace(/\/+$/, '');
 /** the server sets this per request (PUBLIC_ORIGIN, else the Host header): rendering is synchronous, so there is no race */
 export function setOrigin(o: string): void {
-  ORIGIN = o.replace(/\/+$/, '');
+  // strip trailing slashes without a backtracking regex (the Host header is client input; CodeQL js/polynomial-redos)
+  let end = o.length;
+  while (end > 0 && o.charCodeAt(end - 1) === 47) end--;
+  ORIGIN = o.slice(0, end);
 }
 export const currentOrigin = (): string => ORIGIN;
 const NAV = [
