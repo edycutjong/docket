@@ -14,6 +14,7 @@ import {
 import { callPage, filingPage, integrationsPage, ledgerPage, tokenPage, verifyPage, withheldPage, type Ctx } from './pages.js';
 import { currentOrigin, esc, notFound, setOrigin, shortMint } from './html.js';
 import { myPage, receiptPage } from './mypages.js';
+import { judgePage } from './judge.js';
 import { loadTryBundle, tryClerk, type TryBundle } from './clerk-try.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -285,6 +286,11 @@ ${rows.map((r) => `<entry><id>urn:docket:${esc(r.no)}</id><title>${esc(head(r))}
       const f = join(publicDir, 'about.html');
       // og:image / og:url must be absolute for crawlers: the same per-request origin the app's own layout uses
       return existsSync(f) ? html(res, readFileSync(f, 'utf8').replaceAll('@ORIGIN@', esc(currentOrigin()))) : html(res, notFound(path), 404);
+    }
+    if (path === '/judge') return html(res, judgePage(ctx));
+    if (path === '/architecture.html' || path === '/architecture') {
+      const f = join(publicDir, 'architecture.html');
+      return existsSync(f) ? html(res, readFileSync(f, 'utf8')) : html(res, notFound(path), 404);
     }
     if (path.startsWith('/about/media/')) return serveUnder(res, docsDir, decodeURIComponent(path.slice('/about/media/'.length)), ABOUT_MEDIA, req);
     if (path.startsWith('/about/evidence/')) {

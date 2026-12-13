@@ -127,6 +127,7 @@ const NAV = [
   ['/withheld', 'Withheld'],
   ['/integrations/verify', 'Integrations'],
   ['/about', 'About'],
+  ['/judge', 'Judge'],
 ] as const;
 
 export function layout(o: LayoutOpts): string {
