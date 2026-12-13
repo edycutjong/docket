@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en" class="nojs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docket — pitch deck · the model drafts, the clerk strikes, Solana keeps the receipt</title>
+<meta name="description" content="Twelve-slide pitch deck for Docket, an AI agent that files numbered reports on long-tail Solana pools: two models draft, a deterministic Clerk strikes what it cannot bind to a stored CoinGecko call, and each hour is sealed on Solana mainnet.">
+<meta name="author" content="Docket">
+<meta property="og:title" content="Docket — pitch deck">
+<meta property="og:description" content="$196,193 removed, two AI drafts struck, filed 35 s after the block, sealed on Solana. Twelve slides.">
+<meta property="og:image" content="https://docket.edycu.dev/static/og.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Docket">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1C1A16">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/old-standard-tt-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/libre-franklin-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!--
+  Docket pitch deck. One file + /static/deck.js (the app's CSP allows no inline script).
+  Keys: → / Space / PageDown next (slide 4 steps three times) · ← / PageUp back · Home / End
+        Esc  overview grid (click a sheet to open it) · P  presenter mode (speaker notes in the bottom 20 %, cursor hides after 2 s)
+        C  contrast debug (outlines every text block, for a projector check) · F  full screen · #5 in the URL opens slide 5
+  Print: Cmd/Ctrl+P → Save as PDF. @page is 16in × 9in, one sheet per page, notes and controls hidden.
+  Images (same origin, served by the app): /about/media/screenshots/{filing,call,verify}-*.png = docs/screenshots/ in the repo,
+  captured from the running app (pinned in evidence/ledger/screens-2026-12-12.json). The architecture figure, the Merkle tree,
+  the kill-test tally and the QR code (https://docket.edycu.dev/judge) are inline SVG.
+  Tokens: design.md §4 :root, the same values the app (web/public/style.css) and /about use.
+-->
+<style>
+@font-face{font-family:"Old Standard TT";font-weight:400;font-display:swap;src:url(/static/fonts/old-standard-tt-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Old Standard TT";font-weight:400;font-style:italic;font-display:swap;src:url(/static/fonts/old-standard-tt-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Old Standard TT";font-weight:700;font-display:swap;src:url(/static/fonts/old-standard-tt-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-weight:400;font-display:swap;src:url(/static/fonts/libre-franklin-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-weight:400;font-style:italic;font-display:swap;src:url(/static/fonts/libre-franklin-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-weight:500;font-display:swap;src:url(/static/fonts/libre-franklin-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-weight:600;font-display:swap;src:url(/static/fonts/libre-franklin-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-weight:700;font-display:swap;src:url(/static/fonts/libre-franklin-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(/static/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(/static/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+/* metric-matched local fallbacks, as on /about: a font swap moves no line */
+@font-face{font-family:"LF Fallback";font-weight:400;src:local("Arial"),local("ArialMT");size-adjust:104.48%}
+@font-face{font-family:"LF Fallback";font-weight:600 700;src:local("Arial Bold"),local("Arial-BoldMT");size-adjust:99.1%}
+@font-face{font-family:"OS Fallback";font-weight:400;src:local("Georgia");size-adjust:97.55%}
+@font-face{font-family:"OS Fallback";font-weight:400;font-style:italic;src:local("Georgia Italic"),local("Georgia-Italic");size-adjust:95.46%}
+@font-face{font-family:"OS Fallback";font-weight:700;src:local("Georgia Bold"),local("Georgia-Bold");size-adjust:97.55%}
+@font-face{font-family:"PM Fallback";font-weight:400 500;src:local("Menlo"),local("Menlo-Regular"),local("Consolas"),local("Courier New");size-adjust:99.67%}
+
+/* design.md §4, verbatim — the app, /about and this deck read the same values */
+:root{
+  --bg:#F3EEDF;--ink:#1C1A16;--muted:#6A6455;--before:#726A59;--after:#1D3E91;--withheld:#A4251B;--rule:#CFC6AE;
+  --font-display:"Old Standard TT","OS Fallback",Georgia,serif;
+  --font-body:"Libre Franklin","LF Fallback",Arial,sans-serif;
+  --font-data:"IBM Plex Mono","PM Fallback",Menlo,monospace;
+  --sheet:color-mix(in srgb,#FFFDF6 70%,var(--bg));
+  --sunk:#E9E2CE;
+  --margin:200px;
+  --pitch:54px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;background:var(--ink);-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%}
+body{overflow:hidden;color:var(--ink);font:22px/1.5 var(--font-body);font-variant-numeric:tabular-nums;text-rendering:optimizeLegibility}
+::selection{background:var(--after);color:#F3EEDF}
+a{color:var(--after);text-decoration-thickness:2px;text-underline-offset:6px}
+a:hover{color:#142C68;text-decoration-thickness:3px}
+:focus-visible{outline:3px solid var(--after);outline-offset:4px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--font-display);font-weight:400}
+code,.mono{font-family:var(--font-data)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- stage: fixed 1920×1080, scaled to the viewport (documentElement.clientWidth/Height, set by deck.js) ---------- */
+.viewport{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,.5));transform-origin:50% 50%}
+.frame{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s;
+  background:
+    linear-gradient(90deg,transparent calc(var(--margin) - 4px),rgba(164,37,27,.34) calc(var(--margin) - 4px),rgba(164,37,27,.34) calc(var(--margin) - 2px),transparent calc(var(--margin) - 2px),transparent calc(var(--margin) + 2px),rgba(164,37,27,.22) calc(var(--margin) + 2px),rgba(164,37,27,.22) calc(var(--margin) + 3px),transparent calc(var(--margin) + 3px)),
+    var(--bg)}
+.frame.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s ease,visibility 0s}
+.frame::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.32;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ruled{background:
+    linear-gradient(90deg,transparent calc(var(--margin) - 4px),rgba(164,37,27,.34) calc(var(--margin) - 4px),rgba(164,37,27,.34) calc(var(--margin) - 2px),transparent calc(var(--margin) - 2px),transparent calc(var(--margin) + 2px),rgba(164,37,27,.22) calc(var(--margin) + 2px),rgba(164,37,27,.22) calc(var(--margin) + 3px),transparent calc(var(--margin) + 3px)),
+    repeating-linear-gradient(180deg,transparent 0 calc(var(--pitch) - 1px),color-mix(in srgb,var(--rule) 62%,transparent) calc(var(--pitch) - 1px) var(--pitch)),
+    var(--bg)}
+.frame--sunk{background:
+    linear-gradient(90deg,transparent calc(var(--margin) - 1px),rgba(114,106,89,.42) calc(var(--margin) - 1px),rgba(114,106,89,.42) var(--margin),transparent var(--margin)),
+    var(--sunk)}
+.frame--ink{background:var(--ink);color:#EFE9D6}
+.frame--ink::after{opacity:.5;mix-blend-mode:screen}
+.pg{position:absolute;left:calc(var(--margin) + 64px);right:110px;top:96px;bottom:118px}
+
+/* folio: the sheet's printed furniture (gutter number + footer); not slide copy */
+.folio{position:absolute;z-index:2;font:500 15px/1.4 var(--font-data);letter-spacing:.06em;color:var(--muted)}
+.folio--gut{left:0;top:96px;width:calc(var(--margin) - 22px);text-align:right;text-transform:uppercase;line-height:1.7}
+.folio--gut b{display:block;font:400 44px/1 var(--font-display);letter-spacing:0;color:var(--ink);margin-top:6px}
+.folio--foot{left:calc(var(--margin) + 64px);right:110px;bottom:42px;display:flex;justify-content:space-between;align-items:center;gap:24px;border-top:1px solid var(--rule);padding-top:14px}
+.folio--foot .mk{display:inline-flex;align-items:center;gap:12px;color:var(--ink);font:700 22px var(--font-display);letter-spacing:.02em}
+.folio--foot .mk svg{width:46px;height:32px;color:var(--after)}
+.folio--foot .ver{border:1px solid currentColor;padding:2px 8px;margin-left:10px}
+.folio--foot .n{font:500 18px var(--font-data);color:var(--ink);letter-spacing:.08em}
+.frame--ink .folio{color:#A39C88}.frame--ink .folio--foot{border-color:#3A372F}.frame--ink .folio--foot .mk,.frame--ink .folio--foot .n,.frame--ink .folio--gut b{color:#EFE9D6}.frame--ink .folio--foot .mk svg{color:#9DB4F2}
+
+/* shared type */
+.h{font-size:92px;line-height:1.02;letter-spacing:-.014em;text-wrap:balance}
+.h em{font-style:italic}
+.h em.red{color:var(--withheld)}
+.src{font:500 17px/1.5 var(--font-data);color:var(--muted);letter-spacing:.02em}
+.tag{display:inline-block;font:500 17px/1 var(--font-data);letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--ink);padding:9px 13px 8px}
+
+/* the stamp (signature element §5): blue, rotated -3°, presses once */
+.stamp{position:absolute;transform:rotate(-3deg);text-transform:uppercase;border:4px solid var(--after);outline:1.5px solid var(--after);outline-offset:-10px;color:var(--after);padding:16px 30px 14px;text-align:center;background:rgba(243,238,223,.88);font:700 44px/1 var(--font-display);letter-spacing:.2em;filter:url(#ink);white-space:nowrap}
+.stamp small{display:block;font:500 18px/1.3 var(--font-data);letter-spacing:.05em;margin-top:8px;text-transform:none}
+.struck{position:relative;color:var(--withheld);font-style:normal;font-weight:600;white-space:nowrap}
+.struck::after{content:"";position:absolute;left:-4px;right:-4px;top:54%;height:4px;background:var(--withheld);transform:rotate(-2deg);transform-origin:left center}
+.slot{font:500 .74em var(--font-data);font-style:normal;color:var(--before);border-bottom:2px dotted var(--before);white-space:nowrap}
+.fig{color:var(--after);font-weight:400;border-bottom:3px solid color-mix(in srgb,var(--after) 50%,transparent);background:color-mix(in srgb,var(--after) 7%,transparent);padding:0 6px}
+.code{font:500 20px/1.3 var(--font-data);letter-spacing:.06em}
+.code--w{color:var(--withheld)}
+
+/* ---------- 01 cover ---------- */
+.cover .pg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:64px;align-items:center}
+.cover h1{font-size:112px;line-height:1.0;letter-spacing:-.016em;margin:34px 0 0}
+.cover h1 .l{display:block}
+.cover h1 em{font-style:italic;color:var(--withheld);position:relative;white-space:nowrap}
+.cover h1 em .pen{position:absolute;left:-.04em;bottom:-.04em;width:calc(100% + .1em);height:.12em;overflow:visible}
+.cover h1 em .pen path{stroke:var(--withheld);stroke-width:5;fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.brand{display:flex;align-items:center;gap:18px;font:700 50px/1 var(--font-display);letter-spacing:.02em;margin:0 0 28px}
+.brand svg{width:96px;height:66px;color:var(--after)}
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--rule);box-shadow:14px 16px 0 -1px #E3E5EC,14px 16px 0 0 #C9CDDA,0 46px 80px -56px rgba(28,26,22,.6);padding:20px 40px 96px;transform:rotate(.6deg)}
+.ent{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.ent__q{font:italic 400 34px/1.3 var(--font-display);color:var(--before)}
+.ent--f .ent__q{font-style:normal;color:var(--ink);font-size:40px;line-height:1.24}
+.ent--f{border-bottom:0}
+.ent__when{font:500 22px/1.4 var(--font-body);color:var(--after);margin-top:10px}
+.cover .stamp{right:30px;bottom:-34px}
+
+/* ---------- 02 hook ---------- */
+.hook .pg{display:grid;grid-template-columns:600px minmax(0,1fr);gap:90px;align-items:center}
+.zero{font:400 760px/.78 var(--font-display);color:var(--after);letter-spacing:-.04em;margin:0 0 0 -20px;position:relative}
+.zero::after{content:"";position:absolute;left:52%;top:52%;width:118%;height:9px;background:var(--ink);transform:translate(-50%,-50%) rotate(-58deg);opacity:0}
+.hook .h{font-size:96px}
+.hook .lab{font:400 42px/1.35 var(--font-display);margin:34px 0 0;max-width:30ch;text-wrap:balance}
+.hook .lab b{font-weight:400;color:var(--after)}
+.bind{margin-top:56px;display:flex;align-items:center;gap:22px;font:500 24px var(--font-data);color:var(--muted);flex-wrap:wrap}
+.bind .fig{font:400 44px/1.2 var(--font-display)}
+.bind .arrow{width:80px;height:20px;color:var(--after)}
+.hook .src{margin-top:36px}
+
+/* ---------- 03 problem ---------- */
+.prob .pg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:96px;align-items:center}
+.prob .h{font-size:100px}
+.qtab{border-top:2px solid var(--ink)}
+.qtab__h,.qrow{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:30px;align-items:baseline}
+.qtab__h{font:500 18px var(--font-data);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:14px 0;border-bottom:1px solid var(--rule)}
+.qrow{padding:32px 0 26px;border-bottom:1px solid var(--rule)}
+.qrow__q{font:italic 400 50px/1.15 var(--font-display);color:var(--before)}
+.qrow__s{position:relative;height:40px;border-bottom:2px dotted var(--before)}
+.qrow__s::after{content:"?";position:absolute;right:8px;bottom:-6px;font:italic 400 48px/1 var(--font-display);color:var(--withheld)}
+.prob blockquote{margin:56px 0 0;font:400 40px/1.3 var(--font-display);max-width:28ch;padding-left:28px;border-left:4px solid var(--withheld)}
+.prob blockquote em{font-style:italic;color:var(--withheld)}
+.prob cite{display:block;font:500 17px var(--font-data);font-style:normal;color:var(--muted);margin-top:14px}
+
+/* ---------- 04 the strike (frozen slide, stepped) ---------- */
+.strike .pg{display:flex;flex-direction:column}
+.strike .h{font-size:96px}
+.dk{position:relative;margin-top:54px;flex:1;display:grid;grid-template-rows:1fr 1fr 1.3fr;background:var(--sheet);border:1px solid var(--rule);box-shadow:0 40px 80px -60px rgba(28,26,22,.65)}
+.dk::before{content:"";position:absolute;top:0;bottom:0;left:230px;width:1px;background:rgba(114,106,89,.42)}
+.dr{display:grid;grid-template-columns:230px minmax(0,1fr) 520px;align-items:center;border-bottom:1px solid var(--rule)}
+.dr:last-child{border-bottom:0}
+.dr__t{padding:0 26px;font:500 26px/1.3 var(--font-data);color:var(--muted)}
+.dr__q{padding:0 40px;font:italic 400 58px/1.15 var(--font-display);color:var(--before)}
+.dr__v{padding:0 34px 0 0;text-align:right}
+.dr__v .code{display:inline-block;white-space:nowrap;font-size:24px;border:2px solid currentColor;padding:8px 12px 7px}
+.dr--w{background:repeating-linear-gradient(-45deg,transparent 0 13px,rgba(164,37,27,.04) 13px 14px)}
+.dr--f .dr__q{grid-column:2/4;padding-right:120px;font-style:normal;color:var(--ink);font-size:64px;line-height:1.14}
+.dr--f .dr__t{color:var(--after)}
+.strike .stamp{right:46px;bottom:-14px;font-size:54px;padding:18px 34px 16px}
+/* steps: [data-k] marks hold --p:1 (pending) until the presenter reaches them; without JS, in print and in the overview, all is final */
+.st{--p:0}
+.struck.st::after{transform:rotate(-2deg) scaleX(calc(1 - var(--p)));transition:transform .5s cubic-bezier(.6,0,.3,1)}
+.code.st{opacity:calc(1 - var(--p));transition:opacity .3s ease .25s}
+.stamp.st{opacity:calc(1 - var(--p));transform:rotate(-3deg) scale(calc(1 + .45 * var(--p)));transition:opacity .16s ease-out,transform .18s ease-out}
+.dr__q.st{opacity:calc(1 - .62 * var(--p));transition:opacity .5s ease}
+@media screen{
+  .frame[data-step="0"] .st,
+  .frame[data-step="1"] .st[data-k="2"],.frame[data-step="1"] .st[data-k="3"],
+  .frame[data-step="2"] .st[data-k="3"]{--p:1}
+}
+
+/* ---------- 05 architecture ---------- */
+.arch .pg{display:grid;grid-template-rows:auto minmax(0,1fr);gap:30px}
+.arch .h{font-size:88px}
+.arch svg{width:100%;height:100%;display:block}
+.a-box{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.a-api{fill:rgba(28,26,22,.04);stroke:rgba(28,26,22,.4);stroke-width:2}
+.a-model{fill:var(--bg);stroke:var(--before);stroke-width:2.4;stroke-dasharray:4 6}
+.a-code{fill:#F3F5FA;stroke:var(--after);stroke-width:3.2}
+.a-chain{fill:#F3F5FA;stroke:var(--after);stroke-width:2.4}
+.a-n{font:600 34px var(--font-body);fill:var(--ink)}
+.a-n--m{fill:var(--before);font-style:italic;font-family:var(--font-display);font-weight:400;font-size:38px}
+.a-n--c{fill:var(--after)}
+.a-e{fill:none;stroke:var(--muted);stroke-width:2.4}
+.a-e--hot{stroke:var(--after);stroke-width:3}
+.a-l{font:500 22px var(--font-data);fill:var(--muted)}
+.a-l--hot{fill:var(--after)}
+.a-lg{font:500 22px var(--font-data);fill:var(--muted)}
+
+/* ---------- 06 demo ---------- */
+.demo .pg{display:grid;grid-template-columns:980px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:64px;row-gap:30px}
+.demo .h{grid-column:1/3;font-size:88px}
+.win{position:relative;border:1.5px solid var(--ink);background:#fff;box-shadow:14px 14px 0 -1px var(--sunk),14px 14px 0 0 var(--rule)}
+.win__h{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1.5px solid var(--ink);font:500 18px var(--font-data);color:var(--muted);background:var(--sheet)}
+.win__h i{width:12px;height:12px;border:1.5px solid var(--ink);border-radius:50%;display:inline-block}
+.win__h span{margin-left:10px;color:var(--ink)}
+.crop{position:relative;overflow:hidden;background:var(--bg)}
+.crop img{position:absolute;display:block;max-width:none}
+.demo .col{display:flex;flex-direction:column;gap:28px;min-height:0}
+.crop::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(rgba(255,255,255,0),rgba(243,238,223,.92));pointer-events:none}
+.co{position:absolute;width:50px;height:50px;border-radius:50%;background:var(--after);color:#F7F3E6;display:grid;place-items:center;font:700 26px var(--font-display);box-shadow:0 0 0 5px rgba(243,238,223,.95),0 10px 20px -8px rgba(28,26,22,.6);z-index:2}
+.ring{position:absolute;border:4px solid var(--after);border-radius:6px;z-index:1;box-shadow:0 0 0 3px rgba(243,238,223,.9)}
+.cap{display:flex;gap:14px;align-items:baseline;margin-top:16px;font:400 30px/1.25 var(--font-display)}
+.cap b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--after);color:#F7F3E6;display:grid;place-items:center;font:700 20px var(--font-display);transform:translateY(4px)}
+
+/* ---------- 07 re-run ---------- */
+.rerun .pg{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);grid-template-rows:auto minmax(0,1fr);column-gap:70px;row-gap:44px}
+.rerun .h{grid-column:1/3;font-size:92px}
+.term{align-self:center;background:var(--ink);color:#E6E0CD;border:1px solid #000;box-shadow:0 40px 80px -50px rgba(28,26,22,.85);display:flex;flex-direction:column;min-height:0}
+.term__h{display:flex;gap:10px;align-items:center;padding:16px 22px;border-bottom:1px solid #34312A}
+.term__h i{width:12px;height:12px;border-radius:50%;border:1.5px solid #6B6556;display:inline-block}
+.term pre{margin:0;padding:28px 34px 34px;font:29px/1.72 var(--font-data);white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.term .c{color:#8A846F}.term .ok{color:#8FD19E;font-weight:500}.term .v{color:#fff;font-weight:500;display:inline-block;margin-top:14px;border:2px solid #8FD19E;padding:4px 14px 2px}
+.term .cur{display:inline-block;width:14px;height:1.05em;background:#E6E0CD;vertical-align:-4px;margin-left:6px}
+.tree{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.tree svg{width:100%;height:auto;display:block}
+.mk-e{stroke:var(--rule);stroke-width:1.5;fill:none}.mk-e.hot{stroke:var(--after);stroke-width:2.6}
+.mk-n{fill:var(--sheet);stroke:var(--before);stroke-width:1.3}.mk-n.hot{fill:var(--after);stroke:var(--after)}
+.mk-leaf{fill:var(--bg);stroke:var(--before);stroke-width:1.2}.mk-leaf.hot{fill:var(--after);stroke:var(--after)}
+.mk-root{fill:var(--sheet);stroke:var(--after);stroke-width:2}
+.mk-t{font:500 13px var(--font-data);fill:var(--ink);text-anchor:middle}.mk-t.hot{fill:#fff}.mk-rt{fill:var(--after);font-size:14px}
+.chainbar{display:flex;align-items:center;gap:16px;margin-top:26px;font:500 22px var(--font-data);color:var(--after)}
+.chainbar svg{width:60px;height:40px;flex:none}
+
+/* ---------- 08 attacks (ink sheet, like the Clerk's card on /about) ---------- */
+.atk .pg{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:80px;align-items:center}
+.atk .h{font-size:92px;color:#F3EEDF}
+.atk .h em{color:#FF8A7A}
+.atk .src{color:#A39C88;margin-top:40px}
+.alist{list-style:none;margin:0;padding:0;border-top:2px solid #4A463C}
+.alist li{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:30px;align-items:center;padding:30px 0;border-bottom:1px solid #3A372F}
+.alist q{quotes:"“" "”";font:italic 400 52px/1.1 var(--font-display);color:#D6CFBB;white-space:nowrap}
+.alist q s{text-decoration:none;position:relative;color:#FF8A7A;font-style:normal;white-space:nowrap}
+.alist q s::after{content:"";position:absolute;left:-4px;right:-4px;top:54%;height:4px;background:#FF8A7A;transform:rotate(-2deg)}
+.alist .code{text-align:right;color:#FF8A7A;font-size:24px}
+.alist li.body q{font-style:normal;font-family:var(--font-body);font-size:40px;color:#D6CFBB}
+
+/* ---------- 09 CoinGecko ---------- */
+.cg .pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:90px;row-gap:64px;align-items:start}
+.cg .h{grid-column:1/3;font-size:92px;max-width:20ch}
+.ep{border-top:2px solid var(--ink)}
+.ep div{padding:32px 0 30px;border-bottom:1px solid var(--rule)}
+.ep code{display:block;font:500 34px/1.25 var(--font-data);color:var(--after)}
+.ep span{display:block;font:400 30px/1.35 var(--font-body);color:#36322B;margin-top:8px}
+.cov{align-self:center;background:var(--sheet);border:1px solid var(--rule);padding:38px 40px 40px}
+.cov p{font:400 46px/1.2 var(--font-display)}
+.cov p.src{font:500 18px/1.5 var(--font-data);color:var(--muted)}
+.cov p b{font-weight:400;color:var(--after)}
+.cov svg{display:block;width:100%;height:auto;margin-top:34px}
+.cov .src{margin-top:22px}
+
+/* ---------- 10 shipped ---------- */
+.ship .pg{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:96px;align-items:center}
+.ship .h{font-size:96px}
+.ship .src{margin-top:40px;max-width:30ch}
+.reg{border-top:2px solid var(--ink)}
+.reg div{display:grid;grid-template-columns:300px minmax(0,1fr);gap:34px;align-items:baseline;padding:20px 0 18px;border-bottom:1px solid var(--rule)}
+.reg b{font:400 112px/1 var(--font-display);letter-spacing:-.02em;text-align:right}
+.reg b small{font-size:.42em;margin-left:8px}
+.reg span{font:400 36px/1.25 var(--font-body)}
+.reg .blue b{color:var(--after)}.reg .red b{color:var(--withheld)}
+
+/* ---------- 11 honest ---------- */
+.hon .pg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:90px;align-items:center}
+.hon .h{font-size:100px}
+.hon .h em{color:var(--withheld)}
+.elist{list-style:none;margin:0;padding:0;counter-reset:e}
+.elist li{counter-increment:e;display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;padding:28px 0;border-top:1px solid var(--rule)}
+.elist li:last-child{border-bottom:1px solid var(--rule)}
+.elist li::before{content:"E." counter(e);font:500 20px/2.4 var(--font-data);color:var(--ink)}
+.elist p{font:400 46px/1.2 var(--font-display)}
+.tally{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:16px 26px;align-items:center;margin-top:22px}
+.tally .t-l{font:500 19px var(--font-data);color:var(--muted);letter-spacing:.06em}
+.tally .t-r{display:grid;grid-template-columns:200px auto;align-items:center;gap:22px}
+.tally svg{height:48px;width:auto;overflow:visible}
+.tally svg path{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;fill:none}
+.tally svg .bar{stroke:var(--withheld);stroke-width:1.8;stroke-dasharray:3 4}
+.tally svg .gap{stroke:var(--rule);stroke-width:2.4}
+.tally b{font:500 24px var(--font-data);color:var(--withheld);white-space:nowrap}
+
+/* ---------- 12 ask ---------- */
+.ask .pg{display:grid;grid-template-columns:minmax(0,1.2fr) 560px;gap:100px;align-items:center}
+.ask .h{font-size:104px}
+.ask .do{font:400 42px/1.3 var(--font-display);margin:36px 0 50px;max-width:26ch}
+.ask .do .fig{font-size:1em}
+.links{border-top:2px solid var(--ink)}
+.links a{display:grid;grid-template-columns:200px minmax(0,1fr);gap:26px;align-items:baseline;padding:22px 0 20px;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink);transition:background .15s}
+.links a:hover{background:color-mix(in srgb,var(--after) 6%,transparent)}
+.links span{font:500 18px var(--font-data);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.links code{font:500 34px var(--font-data);color:var(--after);border-bottom:2px solid color-mix(in srgb,var(--after) 40%,transparent);justify-self:start}
+.qr{position:relative;background:var(--sheet);border:1px solid var(--rule);padding:44px 44px 40px;box-shadow:0 46px 80px -56px rgba(28,26,22,.6)}
+.qr svg{display:block;width:100%;height:auto}
+.qr p{font:500 24px var(--font-data);color:var(--ink);text-align:center;margin-top:24px}
+.ask .stamp{left:-70px;top:-58px;font-size:40px}
+
+/* ---------- motion: once per arrival, never in print, never under reduced motion ---------- */
+@media screen and (prefers-reduced-motion:no-preference){
+  .frame.on.cover .pen{transform-origin:left center;animation:pen .7s cubic-bezier(.6,0,.3,1) .5s both}
+  .frame.on.cover .ent .struck::after{animation:strike .5s cubic-bezier(.6,0,.3,1) both}
+  .frame.on.cover .e1 .struck::after{animation-delay:.9s}
+  .frame.on.cover .e2 .struck::after{animation-delay:1.45s}
+  .frame.on.cover .stamp{animation:press .18s ease-out 2.1s both}
+  .frame.on .h,.frame.on.cover h1{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+  .frame.on.ask .stamp{animation:press .18s ease-out .6s both}
+  .frame.on .term .cur{animation:blink 1s steps(1) 4 forwards}
+}
+@keyframes pen{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes strike{from{transform:rotate(-2deg) scaleX(0)}to{transform:rotate(-2deg) scaleX(1)}}
+@keyframes press{0%{opacity:0;transform:rotate(-3deg) scale(1.45)}82%{opacity:1;transform:rotate(-3deg) scale(.985) translateY(2px)}100%{opacity:1;transform:rotate(-3deg) scale(1) translateY(0)}}
+@keyframes rise{from{opacity:.001;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- speaker notes, presenter mode (P), overview (Esc), contrast debug (C) ---------- */
+.speaker-notes{display:none}
+.notes-panel{display:none;position:fixed;left:0;right:0;bottom:0;height:20vh;background:#0F0E0B;color:#EFE9D6;border-top:2px solid var(--after);padding:14px 28px;overflow:auto;font:17px/1.55 var(--font-body);z-index:10}
+.notes-panel h4{margin:0 0 6px;font:500 13px var(--font-data);letter-spacing:.12em;text-transform:uppercase;color:#A39C88;display:flex;justify-content:space-between;gap:20px}
+.notes-panel p{margin:0 0 6px;max-width:110ch}
+.pres .notes-panel{display:block}
+.pres .ui{opacity:0}
+.pres.idle,.pres.idle *{cursor:none!important}
+.ui{position:fixed;right:14px;top:14px;display:flex;gap:8px;z-index:11;opacity:0;transition:opacity .25s}
+.awake .ui,.ui:focus-within{opacity:1}
+@media (hover:none){.ui{opacity:.9}.ui button{min-width:40px;height:40px}}
+@media (hover:none) and (orientation:landscape){.ui{flex-direction:column;top:50%;right:8px;transform:translateY(-50%)}}
+.ui button{font:600 18px var(--font-body);min-width:46px;height:46px;border:1.5px solid #EFE9D6;background:rgba(28,26,22,.86);color:#EFE9D6;cursor:pointer;transition:background .15s,transform .15s}
+.ui button:hover{background:var(--after);transform:translateY(-1px)}
+.ui button:active{transform:translateY(1px)}
+.ov .frame{opacity:1;visibility:visible;pointer-events:auto;cursor:pointer;transform-origin:0 0;transition:none;outline:6px solid transparent;
+  transform:translate(calc(var(--c) * 484.8px + 2.5px),calc(var(--r) * 283.2px + 127px)) scale(.24)}
+.ov .frame.on{outline-color:var(--after)}
+.ov .frame:hover{outline-color:#9DB4F2}
+.ov .stage{background:var(--ink)}
+.debug-contrast .frame h1,.debug-contrast .frame h2,.debug-contrast .frame p,.debug-contrast .frame span,.debug-contrast .frame code,.debug-contrast .frame q,.debug-contrast .frame b,.debug-contrast .frame text{outline:1px dashed #E5007E;outline-offset:2px} /* Press C to toggle contrast debug mode */
+
+/* no JS: the sheets as a plain scrolling document */
+.nojs body{overflow:auto}.nojs .viewport{position:static;overflow:visible}.nojs .stage{position:relative;left:0;top:0;transform:none;height:auto}
+.nojs .frame{position:relative;opacity:1;visibility:visible;height:1080px;pointer-events:auto}.nojs .ui{display:none}
+
+/* ---------- print: one 16in × 9in page per sheet ---------- */
+@page{size:16in 9in;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;background:var(--bg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .viewport{position:static;overflow:visible}
+  .stage{position:static;transform:none!important;width:1920px;height:auto;zoom:.8}
+  .frame{position:relative;opacity:1!important;visibility:visible!important;height:1080px;transform:none!important;outline:0!important;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .frame:last-child{break-after:auto;page-break-after:auto}
+  .ui,.notes-panel,.speaker-notes{display:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2"/></filter></svg>
+<main class="viewport" aria-roledescription="slide deck" aria-label="Docket pitch deck">
+<div class="stage" id="stage">
+
+<section class="frame ruled cover on" id="s1" aria-label="Slide 1 of 12: cover">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>01</b></div>
+  <div class="pg">
+    <div>
+      <div class="brand"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg><span>Docket</span></div>
+      <span class="tag">Superteam Long Tail</span>
+      <h1><span class="l">The model drafts.</span> <span class="l"><em>The clerk strikes.<svg class="pen" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6 C 30 3, 60 8, 99 4"/></svg></em></span> <span class="l">Solana keeps the receipt.</span></h1>
+    </div>
+    <div class="sheet" role="figure" aria-label="The docket sheet for filing DKT-2026-000088: two drafts struck, the third filed">
+      <div class="ent e1"><p class="ent__q">liquidity <s class="struck">change</s></p><span class="code code--w">CLAIM_MISMATCH</span></div>
+      <div class="ent e2"><p class="ent__q"><s class="struck">first</s> snapshot</p><span class="code code--w">NUMBER_WORD</span></div>
+      <div class="ent ent--f"><p class="ent__q">Liquidity removed: <span class="fig">$196,193</span> from the “Optimus” pool on pumpswap</p><p class="ent__when">35 s after the block</p></div>
+      <span class="stamp">Filed<small>04:02:20</small></span>
+    </div>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">01 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>Docket is an AI agent for long-tail Solana pools, and this is one real filing, number eighty-eight. Someone pulled about two hundred thousand dollars out of the Optimus pool on PumpSwap.</p>
+    <p>The model drafted the report three times. Plain code, the Clerk, struck the first two, and the third was filed thirty-five seconds after the block. That hour was then sealed on Solana mainnet.</p>
+  </aside>
+</section>
+
+<section class="frame hook" id="s2" aria-label="Slide 2 of 12: the hook">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>02</b></div>
+  <div class="pg">
+    <div class="zero" aria-hidden="true">0</div>
+    <div>
+      <h2 class="h">Not one untraceable number <em>filed.</em></h2>
+      <p class="lab"><b>0</b> unbound numerals in <b>104</b> filings; <b>2,302</b> facts re-verified.</p>
+      <div class="bind"><span class="fig">$196,193</span><svg class="arrow" viewBox="0 0 80 20" aria-hidden="true"><path d="M2 10h70M64 3l9 7-9 7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><code>/data/0/attributes/volume_in_usd</code></div>
+      <p class="src">evidence/audit/numerals-docket.json</p>
+    </div>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">02 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>One number to remember: zero. An audit script re-reads every stored CoinGecko body and recomputes every figure in every filing. Across 104 filings, 2,302 facts, nothing is in a filing that a stored call does not back.</p>
+    <p>Each figure is a pointer, like this one: the 196,193 is the volume_in_usd field of one stored liquidity_events response. Audit snapshot: 12 December, 15:40 UTC.</p>
+  </aside>
+</section>
+
+<section class="frame prob" id="s3" aria-label="Slide 3 of 12: the problem">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>03</b></div>
+  <div class="pg">
+    <div>
+      <h2 class="h">Three questions. <em>No source.</em></h2>
+      <blockquote>An LLM will happily write <em>a plausible number.</em><cite>README · The Problem</cite></blockquote>
+    </div>
+    <div class="qtab" role="table" aria-label="What a long-tail holder asks, and where the answer comes from">
+      <div class="qtab__h" role="row"><span role="columnheader">The holder asks</span><span role="columnheader">Source</span></div>
+      <div class="qrow" role="row"><span class="qrow__q" role="cell">Did someone just pull the pool?</span><span class="qrow__s" role="cell"><span class="sr">none shown</span></span></div>
+      <div class="qrow" role="row"><span class="qrow__q" role="cell">How much?</span><span class="qrow__s" role="cell"><span class="sr">none shown</span></span></div>
+      <div class="qrow" role="row"><span class="qrow__q" role="cell">Is this report real?</span><span class="qrow__s" role="cell"><span class="sr">none shown</span></span></div>
+    </div>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">03 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>Long-tail tokens move on thin liquidity. When a pool is pulled, a holder asks three things: did it happen, how much, and is the report real.</p>
+    <p>Today the answer comes from a feed or a chatbot that cannot show where its number came from, and a language model asked to write that report will write a plausible one. Docket's job is the right-hand column.</p>
+  </aside>
+</section>
+
+<section class="frame ruled strike" id="s4" data-steps="3" aria-label="Slide 4 of 12: one event, three drafts, one filing">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>04</b></div>
+  <div class="pg">
+    <h2 class="h">One event. Three drafts. <em>One filing.</em></h2>
+    <div class="dk" role="figure" aria-label="The three drafts for DKT-2026-000088: draft 1 struck for the word change, draft 2 struck for the word first, draft 3 filed">
+      <div class="dr dr--w"><span class="dr__t">04:02:18</span><p class="dr__q">a liquidity <s class="struck st" data-k="1">change</s></p><span class="dr__v"><span class="code code--w st" data-k="1">WITHHELD · CLAIM_MISMATCH</span></span></div>
+      <div class="dr dr--w"><span class="dr__t">04:02:19</span><p class="dr__q">the <s class="struck st" data-k="2">first</s> snapshot</p><span class="dr__v"><span class="code code--w st" data-k="2">WITHHELD · NUMBER_WORD</span></span></div>
+      <div class="dr dr--f"><span class="dr__t">04:02:20</span><p class="dr__q st" data-k="3">Liquidity removed: <span class="fig">$196,193</span> from the “Optimus” pool on pumpswap</p></div>
+      <span class="stamp st" data-k="3">Filed<small>DKT-2026-000088</small></span>
+    </div>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">04 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>Press → three times. Draft one, 04:02:18: the model wrote that the pool recorded a liquidity "change". The record says removed, so the Clerk struck it: CLAIM_MISMATCH.</p>
+    <p>Draft two, one second later, wrote "the first snapshot": a number in words, NUMBER_WORD. Draft three passed and was filed at 04:02:20. Both struck drafts are public at /withheld, with their reason codes.</p>
+  </aside>
+</section>
+
+<section class="frame arch" id="s5" aria-label="Slide 5 of 12: how it works">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>05</b></div>
+  <div class="pg">
+    <h2 class="h">Two models write. <em>Code decides.</em></h2>
+    <svg viewBox="0 0 1500 640" role="img" aria-labelledby="arch-t">
+      <title id="arch-t">Docket as built: CoinGecko onchain API feeds the Differ every 60 seconds and the Investigator; the Investigator (a model) proposes a label to the Clerk; the Clerk gives the Drafter (a model) fact ids and no values and gets back a template with slots; the Clerk files to the Ledger; the Anchorer writes each hour's Merkle root to Solana mainnet.</title>
+      <defs>
+        <marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="#6A6455"/></marker>
+        <marker id="ahb" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="#1D3E91"/></marker>
+      </defs>
+      <!-- edges -->
+      <path class="a-e" d="M130 92 V196" marker-end="url(#ah)"/>
+      <text class="a-l" x="146" y="152">every 60 s</text>
+      <path class="a-e" d="M450 92 V196" marker-end="url(#ah)"/>
+      <path class="a-e" d="M250 262 H326" marker-end="url(#ah)"/>
+      <path class="a-e" d="M570 262 H692" marker-end="url(#ah)"/>
+      <text class="a-l" x="584" y="244">a label</text>
+      <path class="a-e" d="M780 340 V452" marker-end="url(#ah)"/>
+      <text class="a-l" x="764" y="408" text-anchor="end">fact ids, no values</text>
+      <path class="a-e" d="M920 452 V340" marker-end="url(#ah)"/>
+      <text class="a-l" x="940" y="408">slots</text>
+      <path class="a-e a-e--hot" d="M1010 262 H1098" marker-end="url(#ahb)"/>
+      <text class="a-l a-l--hot" x="1016" y="242">filing</text>
+      <path class="a-e" d="M1250 316 V396" marker-end="url(#ah)"/>
+      <text class="a-l" x="1266" y="364">each hour</text>
+      <path class="a-e a-e--hot" d="M1250 492 V560" marker-end="url(#ahb)"/>
+      <text class="a-l a-l--hot" x="1266" y="534">Merkle root</text>
+      <!-- boxes -->
+      <rect class="a-api" x="20" y="10" width="600" height="82" rx="6"/>
+      <text class="a-n" x="46" y="63">CoinGecko onchain API</text>
+      <rect class="a-box" x="20" y="200" width="230" height="124" rx="6"/>
+      <text class="a-n" x="46" y="274">Differ</text>
+      <rect class="a-model" x="330" y="200" width="240" height="124" rx="6"/>
+      <text class="a-n a-n--m" x="354" y="276">Investigator</text>
+      <rect class="a-code" x="696" y="184" width="314" height="156" rx="6"/>
+      <text class="a-n a-n--c" x="730" y="276" style="font-size:48px">Clerk</text>
+      <rect class="a-model" x="696" y="456" width="314" height="110" rx="6"/>
+      <text class="a-n a-n--m" x="730" y="523">Drafter</text>
+      <rect class="a-box" x="1102" y="200" width="300" height="116" rx="6"/>
+      <text class="a-n" x="1128" y="270">Ledger</text>
+      <rect class="a-box" x="1102" y="400" width="300" height="92" rx="6"/>
+      <text class="a-n" x="1128" y="457">Anchorer</text>
+      <rect class="a-chain" x="1102" y="564" width="380" height="68" rx="6"/>
+      <text class="a-n a-n--c" x="1128" y="609">Solana mainnet</text>
+      <!-- legend -->
+      <rect class="a-model" x="20" y="580" width="54" height="32" rx="4"/>
+      <text class="a-lg" x="90" y="604">model · proposes</text>
+      <rect class="a-code" x="330" y="580" width="54" height="32" rx="4"/>
+      <text class="a-lg" x="400" y="604">code · decides</text>
+    </svg>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">05 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>Drawn from the code as built. The Differ compares 60-second pool snapshots from CoinGecko's onchain API. The Investigator, claude-sonnet-5-5, proposes one label from fenced read-only calls; the Clerk re-checks it.</p>
+    <p>The Drafter, claude-haiku-5-5, gets fact ids and never values, and writes sentence templates with slots. The Clerk, plain code, gates the template, fills each slot from a stored fact, hashes the filing and appends it. The Anchorer writes each hour's Merkle root to Solana mainnet as a Memo transaction.</p>
+  </aside>
+</section>
+
+<section class="frame demo" id="s6" aria-label="Slide 6 of 12: the running app">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>06</b></div>
+  <div class="pg">
+    <h2 class="h">Every blue figure <em>opens its call.</em></h2>
+    <div class="col">
+      <div>
+        <div class="win">
+          <div class="win__h"><i></i><i></i><i></i><span>/f/DKT-2026-000088</span></div>
+          <div class="crop" style="height:300px"><img src="/about/media/screenshots/filing-DKT-2026-000088.png" alt="Docket — the filing page for DKT-2026-000088: Liquidity removed: $196,193 from the Optimus pool on pumpswap, every blue figure linked to its stored call, stamped FILED 04:02:20 UTC" width="1093" height="1078" style="left:-71px;top:-62px;width:1093px"></div>
+          <span class="ring" style="left:276px;top:170px;width:144px;height:44px"></span>
+          <span class="co" style="left:404px;top:128px">1</span>
+        </div>
+        <p class="cap"><b>1</b>The filed figure, in blue.</p>
+      </div>
+      <div>
+        <div class="win">
+          <div class="win__h"><i></i><i></i><i></i><span>/verify/DKT-2026-000088</span></div>
+          <div class="crop" style="height:210px"><img src="/about/media/screenshots/verify-DKT-2026-000088.png" alt="Docket — the in-browser check: the anchor transaction fetched from a public Solana RPC, then its memo compared with the root computed in the browser: 107 bytes, identical" width="1536" height="1324" loading="lazy" style="left:-114px;top:-960px;width:1536px"></div>
+          <span class="ring" style="left:64px;top:206px;width:224px;height:32px"></span>
+          <span class="co" style="left:300px;top:197px">3</span>
+        </div>
+        <p class="cap"><b>3</b>The Solana memo: 107 bytes, identical.</p>
+      </div>
+    </div>
+    <div>
+      <div class="win">
+        <div class="win__h"><i></i><i></i><i></i><span>/c/c_01M9…695C</span></div>
+        <div class="crop" style="height:492px"><img src="/about/media/screenshots/call-c_01M9M6MJE143TYHYASDNDK695C.png" alt="Docket — the stored CoinGecko liquidity_events response behind the filing, with volume_in_usd 196192.86 marked" width="1260" height="1162" loading="lazy" style="left:-122px;top:-605px;width:1260px"></div>
+        <span class="co" style="left:-24px;top:372px">2</span>
+      </div>
+      <p class="cap"><b>2</b>The same value, stored.</p>
+    </div>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">06 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>The running app, one filing. One: every blue figure on the filing page is a link. Two: clicking $196,193 opens the stored CoinGecko liquidity_events response, verbatim, with volume_in_usd marked at its JSON pointer.</p>
+    <p>Three: the verify page recomputes every hash in your browser and reads the hour's memo from a public Solana RPC. 107 bytes, identical. Screenshots are 2× captures from the running app, pinned in the repo.</p>
+  </aside>
+</section>
+
+<section class="frame rerun" id="s7" aria-label="Slide 7 of 12: re-run it">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>07</b></div>
+  <div class="pg">
+    <h2 class="h">Don’t trust us. <em>Re-run it.</em></h2>
+    <div class="term" role="figure" aria-label="Terminal: the committed verify_filing run for DKT-2026-000088, every step PASS, VERIFIED">
+      <div class="term__h"><i></i><i></i><i></i></div>
+<pre><span class="c">$</span> npx tsx scripts/verify_filing.ts check …/DKT-2026-000088.bundle.json --chain
+<span class="ok">PASS</span> bodies
+<span class="ok">PASS</span> pointers
+<span class="ok">PASS</span> filing_hash
+<span class="ok">PASS</span> merkle_root
+<span class="ok">PASS</span> memo_text
+<span class="ok">PASS</span> chain_memo
+<span class="v">VERIFIED DKT-2026-000088</span><span class="cur" aria-hidden="true"></span></pre>
+    </div>
+    <div class="tree">
+      <svg viewBox="0 0 330 186" role="img" aria-label="The Merkle tree for the hour 2026-12-12T04 UTC: six filings, number 88 highlighted with its path to the root 9e6bcc…ebb244, the value written in the Solana memo."><path class="mk-e hot" d="M26 157 L53 127"/><path class="mk-e" d="M80 157 L53 127"/><path class="mk-e" d="M134 157 L161 127"/><path class="mk-e" d="M188 157 L161 127"/><path class="mk-e" d="M242 157 L269 127"/><path class="mk-e" d="M296 157 L269 127"/><path class="mk-e hot" d="M53 117 L107 81"/><path class="mk-e" d="M161 117 L107 81"/><path class="mk-e" d="M269 117 L269 81"/><path class="mk-e hot" d="M107 71 L188 41"/><path class="mk-e" d="M269 71 L188 41"/><circle class="mk-n hot" cx="53" cy="122" r="5"/><circle class="mk-n hot" cx="107" cy="76" r="5"/><circle class="mk-n" cx="161" cy="122" r="5"/><circle class="mk-n" cx="269" cy="76" r="5"/><circle class="mk-n" cx="269" cy="122" r="5"/><rect class="mk-leaf hot" x="9" y="157" width="34" height="22"/><text class="mk-t hot" x="26" y="172">88</text><rect class="mk-leaf" x="63" y="157" width="34" height="22"/><rect class="mk-leaf" x="117" y="157" width="34" height="22"/><rect class="mk-leaf" x="171" y="157" width="34" height="22"/><rect class="mk-leaf" x="225" y="157" width="34" height="22"/><rect class="mk-leaf" x="279" y="157" width="34" height="22"/><rect class="mk-root" x="118" y="17" width="140" height="26"/><text class="mk-t mk-rt" x="188" y="34">9e6bcc…ebb244</text></svg>
+      <div class="chainbar"><svg viewBox="0 0 60 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="8" width="24" height="24"/><rect x="33" y="8" width="24" height="24"/><path d="M27 20h6"/></g></svg>Solana memo</div>
+    </div>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">07 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>This is the committed run of the verifier, from a terminal, with no Docket server: stored bodies re-hashed, the twelve cited values read back by pointer, the RFC 8785 filing hash, the hour's six-leaf Merkle root, the memo text, and then the memo fetched from a public Solana RPC and compared byte for byte.</p>
+    <p>The same code runs in the browser on /verify. On /about a Tamper button changes one digit of $196,193 and the same check goes red. The verifier proves the record did not change; it does not prove CoinGecko was right.</p>
+  </aside>
+</section>
+
+<section class="frame frame--ink atk" id="s8" aria-label="Slide 8 of 12: attacks refused">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>08</b></div>
+  <div class="pg">
+    <div>
+      <h2 class="h">Every shortcut a model takes, <em>refused.</em></h2>
+      <p class="src">test/clerk.test.ts · review-r03.test.ts</p>
+    </div>
+    <ul class="alist">
+      <li><q>lost <s>$40K</s></q><span class="code">DIGIT_IN_PROSE</span></li>
+      <li><q>about <s>forty thousand</s></q><span class="code">NUMBER_WORD</span></li>
+      <li><q>liquidity was <s>added</s></q><span class="code">CLAIM_MISMATCH</span></li>
+      <li><q><s>The pool is empty.</s></q><span class="code">UNANCHORED_SENTENCE</span></li>
+      <li class="body"><q>one stored body, edited</q><span class="code">sha256 mismatch</span></li>
+    </ul>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">08 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>The gate is tested by attack, verbatim from the suite. A digit in prose, a number spelled out, a direction the record contradicts, a sentence that cites no fact: each is withheld with its reason code. Edit one stored response and the fact bound to it is refused on a hash mismatch.</p>
+    <p>There is also a property test: random digit-free templates never leave an unbound numeral. 144 tests in all.</p>
+  </aside>
+</section>
+
+<section class="frame cg" id="s9" aria-label="Slide 9 of 12: CoinGecko is the engine">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>09</b></div>
+  <div class="pg">
+    <h2 class="h">Every figure is <em>a CoinGecko call.</em></h2>
+    <div class="ep">
+      <div><code>pools/multi</code><span>every pool, every 60 s</span></div>
+      <div><code>pools/{pool}/liquidity_events</code><span>the row a filing cites</span></div>
+      <div><code>tokens/{mint}/info · top_holders</code><span>token labels</span></div>
+    </div>
+    <div class="cov">
+      <p><b>liquidity_events</b> answers 3 of 35 Solana DEXes we tested.</p>
+      <svg viewBox="0 0 700 56" role="img" aria-label="35 tick marks, 3 filled: pumpswap, meteora-damm-v2 and meteora-dlmm-pro"><rect x="4.0" y="6" width="12" height="44" fill="#1D3E91" stroke="#1D3E91" stroke-width="2"/><rect x="23.8" y="6" width="12" height="44" fill="#1D3E91" stroke="#1D3E91" stroke-width="2"/><rect x="43.6" y="6" width="12" height="44" fill="#1D3E91" stroke="#1D3E91" stroke-width="2"/><rect x="63.4" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="83.2" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="103.0" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="122.8" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="142.6" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="162.4" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="182.2" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="202.0" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="221.8" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="241.6" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="261.4" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="281.2" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="301.0" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="320.8" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="340.6" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="360.4" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="380.2" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="400.0" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="419.8" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="439.6" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="459.4" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="479.2" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="499.0" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="518.8" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="538.6" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="558.4" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="578.2" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="598.0" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="617.8" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="637.6" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="657.4" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/><rect x="677.2" y="6" width="12" height="44" fill="none" stroke="#726A59" stroke-width="2"/></svg>
+      <p class="src">docs/DX-REPORT.md</p>
+    </div>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">09 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>CoinGecko is the engine. Every 60 seconds one pools/multi call snapshots every watched pool; a reserve move pulls liquidity_events, and token info and top holders label the filing. Every response passes one choke point that stores the body and its SHA-256, so each figure can point into it.</p>
+    <p>The honest bound: liquidity_events answers only for PumpSwap and two Meteora pool types, 3 of the 35 Solana DEXes we tested. Raydium and Orca pools cannot be filed.</p>
+  </aside>
+</section>
+
+<section class="frame ship" id="s10" aria-label="Slide 10 of 12: shipped">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>10</b></div>
+  <div class="pg">
+    <div>
+      <h2 class="h">Shipped, measured, <em>on mainnet.</em></h2>
+      <p class="src">ledger 2026-12-12 15:40 UTC · memos 2026-12-13 03:06 UTC</p>
+    </div>
+    <div class="reg">
+      <div><b>104</b><span>filings on the record</span></div>
+      <div class="red"><b>33</b><span>model drafts struck</span></div>
+      <div class="blue"><b>16</b><span>Solana mainnet memos</span></div>
+      <div><b>63<small>s</small></b><span>p50 to filing, n = 12</span></div>
+    </div>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">10 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>What shipped, as of the dated snapshot: 104 filings, 78 opening statements and 26 liquidity-event filings. 33 model drafts struck, all public. 16 mainnet transactions: 13 hourly roots and 3 heartbeats, covering 104 of 104 filings.</p>
+    <p>Live latency is claimed only where measured: 12 event filings made within five minutes of the block, p50 63 seconds. Plus 144 tests, 11 of 11 agent evals, and the app hosted publicly at docket.edycu.dev.</p>
+  </aside>
+</section>
+
+<section class="frame frame--sunk hon" id="s11" aria-label="Slide 11 of 12: what it has not done">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>11</b></div>
+  <div class="pg">
+    <h2 class="h">What it has <em>not</em> done.</h2>
+    <ol class="elist">
+      <li><div><p>Kill test missed its bar twice.</p>
+        <div class="tally" role="img" aria-label="Kill test against the pre-registered bar of 10 events within 5 minutes: run 1, 2 of 10; run 2, 6 of 10."><span class="t-l">RUN 1</span><span class="t-r"><svg viewBox="-4 0 108 30" aria-hidden="true"><path d="M4 4 L5 26"/><path d="M13 4 L14 26"/><path class="gap" d="M22 4 L23 26"/><path class="bar" d="M94 0 L94 30"/></svg><b>2 of 10</b></span><span class="t-l">RUN 2</span><span class="t-r"><svg viewBox="-4 0 116 30" aria-hidden="true"><path d="M4 4 L5 26"/><path d="M13 4 L14 26"/><path d="M22 4 L23 26"/><path d="M31 4 L32 26"/><path d="M-2 24 L40 6"/><path d="M54 4 L55 26"/><path class="gap" d="M63 4 L64 26"/><path class="gap" d="M72 4 L73 26"/><path class="gap" d="M81 4 L82 26"/><path class="gap" d="M48 24 L90 6"/><path class="bar" d="M94 0 L94 30"/></svg><b>6 of 10</b></span></div></div></li>
+      <li><p>No outside users yet.</p></li>
+      <li><p>14 of 26 event filings were late.</p></li>
+      <li><p>Public since 13 Dec; gaps never back-filled.</p></li>
+    </ol>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">11 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>Said first, before you find it. The pre-registered six-hour kill test needed 10 events detected within five minutes; run one got 2, run two got 6. Both are published and neither is re-scored.</p>
+    <p>No outside user has signed in yet. 14 of the 26 event filings were filed more than five minutes late, and are shown as late. The app has been public since 13 December, 02:52 UTC; every gap in the ledger is dated and listed live on /judge.</p>
+  </aside>
+</section>
+
+<section class="frame ruled ask" id="s12" aria-label="Slide 12 of 12: the ask">
+  <div class="folio folio--gut" aria-hidden="true">Sheet<b>12</b></div>
+  <div class="pg">
+    <div>
+      <h2 class="h">Check one filing <em>yourself.</em></h2>
+      <p class="do">Open DKT-2026-000088. Click <span class="fig">$196,193</span>. Press Verify.</p>
+      <nav class="links" aria-label="Links">
+        <a href="https://docket.edycu.dev/judge"><span>Judge tour</span><code>docket.edycu.dev/judge</code></a>
+        <a href="https://github.com/edycutjong/docket" rel="noopener"><span>Source</span><code>github.com/edycutjong/docket</code></a>
+        <a href="https://docket.edycu.dev/about"><span>Landing</span><code>docket.edycu.dev/about</code></a>
+      </nav>
+    </div>
+    <div class="qr">
+      <span class="stamp">Filed</span>
+      <svg viewBox="-4 -4 37 37" role="img" aria-label="QR code for https://docket.edycu.dev/judge" shape-rendering="crispEdges"><rect x="-4" y="-4" width="37" height="37" fill="#FFFFFF"/><path fill="#1C1A16" d="M0 0h7v1h-7zM8 0h2v1h-2zM12 0h1v1h-1zM18 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h3v1h-3zM16 1h1v1h-1zM19 1h2v1h-2zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h5v1h-5zM15 2h4v1h-4zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h3v1h-3zM14 3h3v1h-3zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM13 4h2v1h-2zM16 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h4v1h-4zM17 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM19 7h2v1h-2zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM13 8h6v1h-6zM20 8h6v1h-6zM28 8h1v1h-1zM1 9h4v1h-4zM7 9h1v1h-1zM10 9h3v1h-3zM17 9h2v1h-2zM20 9h1v1h-1zM22 9h7v1h-7zM1 10h1v1h-1zM3 10h2v1h-2zM6 10h1v1h-1zM9 10h1v1h-1zM13 10h3v1h-3zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM28 10h1v1h-1zM1 11h2v1h-2zM4 11h2v1h-2zM9 11h2v1h-2zM13 11h1v1h-1zM15 11h4v1h-4zM20 11h1v1h-1zM22 11h4v1h-4zM27 11h2v1h-2zM1 12h1v1h-1zM5 12h3v1h-3zM11 12h1v1h-1zM13 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM27 12h1v1h-1zM1 13h2v1h-2zM4 13h2v1h-2zM7 13h4v1h-4zM12 13h3v1h-3zM16 13h3v1h-3zM21 13h8v1h-8zM3 14h1v1h-1zM6 14h1v1h-1zM12 14h1v1h-1zM16 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h3v1h-3zM28 14h1v1h-1zM2 15h1v1h-1zM9 15h1v1h-1zM14 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h3v1h-3zM27 15h2v1h-2zM1 16h3v1h-3zM5 16h5v1h-5zM11 16h1v1h-1zM13 16h5v1h-5zM19 16h2v1h-2zM27 16h1v1h-1zM0 17h2v1h-2zM3 17h2v1h-2zM7 17h2v1h-2zM10 17h1v1h-1zM22 17h4v1h-4zM27 17h2v1h-2zM4 18h1v1h-1zM6 18h6v1h-6zM13 18h3v1h-3zM17 18h2v1h-2zM20 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM2 19h2v1h-2zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h5v1h-5zM15 19h4v1h-4zM21 19h1v1h-1zM24 19h1v1h-1zM27 19h2v1h-2zM0 20h3v1h-3zM4 20h1v1h-1zM6 20h3v1h-3zM12 20h2v1h-2zM17 20h1v1h-1zM20 20h6v1h-6zM28 20h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h2v1h-2zM16 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM28 21h1v1h-1zM0 22h7v1h-7zM8 22h3v1h-3zM12 22h1v1h-1zM16 22h5v1h-5zM22 22h1v1h-1zM24 22h3v1h-3zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM17 23h1v1h-1zM19 23h2v1h-2zM24 23h1v1h-1zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h2v1h-2zM11 24h1v1h-1zM13 24h3v1h-3zM17 24h1v1h-1zM19 24h7v1h-7zM27 24h2v1h-2zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM18 25h4v1h-4zM27 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM9 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM18 26h2v1h-2zM21 26h1v1h-1zM25 26h4v1h-4zM0 27h1v1h-1zM6 27h1v1h-1zM12 27h1v1h-1zM14 27h2v1h-2zM17 27h2v1h-2zM20 27h1v1h-1zM22 27h2v1h-2zM25 27h1v1h-1zM27 27h2v1h-2zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h4v1h-4zM17 28h1v1h-1zM20 28h2v1h-2zM23 28h3v1h-3zM27 28h1v1h-1z"/></svg>
+      <p>scan → /judge</p>
+    </div>
+  </div>
+  <footer class="folio folio--foot"><span class="mk"><svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g transform="rotate(-3 32 22)"><rect x="3" y="4" width="58" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7.5" y="8.5" width="49" height="27" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><text x="32" y="26" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="currentColor">FILED</text></g></svg>Docket<span class="ver">v1.0.0</span></span><span>Superteam Long Tail · AI Agents · Data by CoinGecko API</span><span class="n">12 / 12</span></footer>
+  <aside class="speaker-notes">
+    <p>The ask: score Docket on what you can re-run. The judge tour takes three minutes and needs no key and no wallet: open filing 88, click the blue figure, press Verify, then try to get a draft past the Clerk on /about.</p>
+    <p>The source is public under MIT, and the same verifier runs from a terminal against the Solana memo. Data by CoinGecko API.</p>
+  </aside>
+</section>
+
+</div>
+</main>
+<div class="ui" role="group" aria-label="Deck controls"><button type="button" id="b-prev" aria-label="Previous slide">←</button><button type="button" id="b-ov" aria-label="Overview of all slides (Esc)">▦</button><button type="button" id="b-next" aria-label="Next slide">→</button></div>
+<div class="notes-panel" id="notes" aria-live="polite"></div>
+<script src="/static/deck.js" defer></script>
+</body>
+</html>
