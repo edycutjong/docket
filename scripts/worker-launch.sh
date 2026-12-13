@@ -1,6 +1,7 @@
 #!/bin/sh
-# Launch the Docket worker detached on this machine (used while no host is confirmed), under a
-# restart loop (the Mac stand-in for systemd Restart=always). Keys come from ~/.config/{coingecko,docket} at launch.
+# Launch the Docket worker detached on a dev machine, under a restart loop (the stand-in for systemd Restart=always that ran
+# the ledger on the team's Mac until 2026-12-13). Production is the VPS: deploy/docket-worker.service. Never run two workers
+# on one ledger/anchor key. Keys come from ~/.config/{coingecko,docket} at launch.
 # Stop: scripts/worker-stop.sh. On a VPS use deploy/docket-worker.service instead.
 set -e
 cd "$(dirname "$0")/.."

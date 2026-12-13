@@ -36,14 +36,18 @@ Data by [CoinGecko API](https://www.coingecko.com/en/api).
 **Status, stated plainly:** the pre-registered 6-hour kill test missed its bar on both runs (run 2 ended 16:30 WIB:
 10 events recorded, 6 detected within 5 minutes, 10 needed — [`docs/KILLTEST.md`](docs/KILLTEST.md)). The worker was
 stopped at 16:32 WIB on 2026-12-12 on that verdict and restarted at 18:58 WIB the same day, with the bar unchanged;
-the four screenshots are pinned to the 96-filing ledger of 07:17 UTC (`evidence/ledger/screens-2026-12-12.json`) and the hero image's figures to the ledger as of the 99th filing; the Engineering Rigor table is from the 104-filing ledger of 15:40 UTC. There is no public URL: the screenshots and the clip are of the app running on the team's machine, and the
-quickest way to see the system work is the no-key check under [Getting Started](#-getting-started).
+the four screenshots are pinned to the 96-filing ledger of 07:17 UTC (`evidence/ledger/screens-2026-12-12.json`) and the hero image's figures to the ledger as of the 99th filing; the Engineering Rigor table is from the 104-filing ledger of 15:40 UTC. **Live at [docket.edycu.dev](https://docket.edycu.dev)** — hosted on a VPS (systemd + Caddy, `deploy/`) since 2026-12-13 02:52 UTC;
+before that the worker and web ran on the team's Mac, which is where the screenshots and the clip were recorded. The ledger
+is not continuous and gaps are never back-filled: 12 Dec 02:25–03:30 and 09:32–11:58 UTC (restart; kill-test stop),
+13 Dec 02:16–02:43 UTC (Mac reboot) and 02:51:36–02:52:38 UTC (62 s, the move to the VPS). Each gap is visible in the
+ledger as an interval with no pool snapshot (cadence 60 s). The quickest way to check the system
+without trusting our server is the no-key check under [Getting Started](#-getting-started).
 
 ## 📸 See it in Action
 
 <p align="center"><img src="docs/broll.gif" alt="Screen capture of filing DKT-2026-000088 in the running app, 11 seconds, looped: two AI drafts withheld by the Clerk at 04:02:18 and 04:02:19 UTC, one for a claim mismatch and one for a number in words; the filing page loads and its FILED stamp presses, 04:02:20 UTC; a click on $196,193 opens the stored CoinGecko response with that value marked; the Verify button is pressed and the in-browser check ticks its seven steps, ending at the Solana memo: 107 bytes, identical." width="100%"></p>
 
-**In motion (11 s, looped):** one recorded browser session on the running app (this machine; the pages were loaded once beforehand to warm the cache), in the order things happened: the two withheld drafts, the FILED stamp, a click on a cited figure, the in-browser check. Cropped, zoomed and cut between shots (one 0.3 s dissolve at the loop seam), never sped up. The inputs are scripted (Playwright), and the pointer is drawn where the script moved it, because a headless browser paints none. Clicks, verify timings and each shot's source time are in [`evidence/ledger/broll-2026-12-12.json`](evidence/ledger/broll-2026-12-12.json).
+**In motion (11 s, looped):** one recorded browser session on the running app (on the team's Mac, before the move to the VPS; the pages were loaded once beforehand to warm the cache), in the order things happened: the two withheld drafts, the FILED stamp, a click on a cited figure, the in-browser check. Cropped, zoomed and cut between shots (one 0.3 s dissolve at the loop seam), never sped up. The inputs are scripted (Playwright), and the pointer is drawn where the script moved it, because a headless browser paints none. Clicks, verify timings and each shot's source time are in [`evidence/ledger/broll-2026-12-12.json`](evidence/ledger/broll-2026-12-12.json).
 
 The four screenshots below are of the same real filing, `DKT-2026-000088`, captured from a local instance of the running app at 1280 CSS px wide (2× PNGs).
 The API state at capture time is pinned in [`evidence/ledger/screens-2026-12-12.json`](evidence/ledger/screens-2026-12-12.json),
@@ -217,8 +221,8 @@ Numbers below come from scripts in `scripts/`; most write to `evidence/`. The Fi
    detected within 5 minutes, 10 needed. The universe was then widened once (the retry and its $500 floor were committed before run 1's first event, the window had opened 3 minutes earlier; the exact band numbers were first committed after it, see the note at the top of that file). Run 2 (same bar): 10
    events recorded, **6 detected within 5 minutes, 10 needed**; credits fine. Both are published in
    [`docs/KILLTEST.md`](docs/KILLTEST.md) and neither is re-scored. The worker was stopped on the verdict and restarted at 18:58 WIB the same day; the bar was not changed and neither run is re-scored.
-2. **No public URL, no outside users.** The worker and web server ran on one machine; no outside user has signed or
-   verified through them (`/my` prints "Outside wallets that signed “count me”: N"). Latency is claimed only where measured:
+2. **No outside users yet, and the public URL is new.** The app has been public at https://docket.edycu.dev only since
+   2026-12-13 02:52 UTC (before that it ran on the team's Mac); no outside user has signed or verified through it (`/my` prints "Outside wallets that signed “count me”: N"). Latency is claimed only where measured:
    12 live filings, p50 63 s; 14 of 26 were late and are shown as late.
 3. **The amount check covers only swaps that move the pool's own token accounts**; routed transactions stay at
    signature + block time.
@@ -322,7 +326,8 @@ ARCHITECTURE.md   the system as Mermaid diagrams, from the code as built
 - [x] Offline and in-browser verification of a filing, down to the Solana memo
 - [x] Amount-level chain check for swaps that move the pool's own token accounts
 - [x] Wallet view (`/my`) with a free `signMessage` "count me"
-- [ ] Public URL and outside users
+- [x] Public URL: https://docket.edycu.dev (VPS, since 2026-12-13)
+- [ ] Outside users
 - [x] `drafts` schema migration (build 9c56489; was honest limit 7)
 - [ ] Holder-concentration filings, push notifications
 

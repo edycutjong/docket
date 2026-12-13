@@ -538,7 +538,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
     <h2 class="h2" id="he">What it has <em>not</em> done.</h2>
     <ol class="elist">
       <li><div><blockquote>“The pre-registered 6-hour kill test missed its bar on both runs.”<cite>— README · Honest limits 1 · docs/KILLTEST.md</cite></blockquote><figure class="tally" role="img" aria-label="Kill test against the pre-registered bar of 10 events within 5 minutes — run 1: 2 of 3 recorded events detected within 5 minutes; run 2: 6 of 10 recorded events detected within 5 minutes."><span class="t-l">RUN 1</span><span class="t-r"><svg viewBox="-4 0 108 30" aria-hidden="true"><path d="M4 4 L5 26"/><path d="M13 4 L14 26"/><path class="gap" d="M22 4 L23 26"/><path class="bar" d="M94 0 L94 30"/></svg><b>2 of 10</b></span><span class="t-l">RUN 2</span><span class="t-r"><svg viewBox="-4 0 116 30" aria-hidden="true"><path d="M4 4 L5 26"/><path d="M13 4 L14 26"/><path d="M22 4 L23 26"/><path d="M31 4 L32 26"/><path d="M-2 24 L40 6"/><path d="M54 4 L55 26"/><path class="gap" d="M63 4 L64 26"/><path class="gap" d="M72 4 L73 26"/><path class="gap" d="M81 4 L82 26"/><path class="gap" d="M48 24 L90 6"/><path class="bar" d="M94 0 L94 30"/></svg><b>6 of 10</b></span></figure><p class="tally__k">ink: detected within 5 minutes · grey: recorded later · dashed: the bar · evidence/killtest*/report.json</p></div></li>
-      <li><blockquote>“No public URL, no outside users.”<cite>— README · Honest limits 2</cite></blockquote></li>
+      <li><blockquote>“No outside users yet, and the public URL is new.”<cite>— README · Honest limits 2</cite></blockquote></li>
       <li><blockquote>“Clock times are Docket’s own clock; the Solana memo proves only that the record existed by the anchor’s block time.”<cite>— README · Honest limits 6</cite></blockquote></li>
     </ol>
   </div>
@@ -553,7 +553,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
         <div class="frame"><div class="frame__h"><i></i><i></i><i></i><span>withheld → filing → stored call → verify</span></div>
           <video id="broll" src="/about/media/broll.mp4" width="960" height="540" muted loop playsinline preload="none" data-poster="/about/media/broll-poster.webp" aria-label="Screen recording of the Docket app: the withheld page with the two struck drafts, filing DKT-2026-000088, a figure opened to its stored CoinGecko call, and the verify page matching the Solana memo."></video>
         </div>
-        <p class="cap">Recorded 2026-12-12 from the app running on the team’s machine. Scripted inputs, 1× in every shot, cuts skip time.</p>
+        <p class="cap">Recorded 2026-12-12 from the app running on the team’s Mac, before the move to the VPS. Scripted inputs, 1× in every shot, cuts skip time.</p>
       </div>
       <div class="thumbs">
         <a class="thumb" href="/f/DKT-2026-000088"><img src="/about/media/screenshots/thumbs/filing-DKT-2026-000088.webp" width="520" height="390" loading="lazy" alt="The filing page for DKT-2026-000088"><span>The filing<code>/f/DKT-2026-000088</code></span></a>
@@ -619,7 +619,7 @@ h1 em .pen path{stroke:var(--withheld);stroke-width:3;fill:none;stroke-linecap:r
       <details><summary>Can the model put a number into a filing?</summary><div class="a"><p>No. The Drafter gets fact slots, never values; a digit, number word or ordinal in its prose withholds the draft (17 of the 33 struck: 9 digits, 8 number words). The audit found 0 unbound numerals in 104 filings.</p></div></details>
       <details><summary>What does the Solana memo prove — and what doesn’t it?</summary><div class="a"><p>That this exact set of filings existed by the anchor’s block time: change one figure and the hour’s root stops matching (try Tamper above). It does not prove CoinGecko’s response was true.</p></div></details>
       <details><summary>How hard does it lean on CoinGecko?</summary><div class="a"><p>Every market figure is read from CoinGecko’s onchain API; slot and block time come from a public Solana RPC; the rest is Docket’s clock and arithmetic. Kill-test run 1 projected 10,792 credits a day; the worker stops at 23,000 minus a 2,000 credit ringfence for visitors’ admissions.</p></div></details>
-      <details><summary>What is staged?</summary><div class="a"><p>The clip’s inputs are scripted; the wallet flow is tested against a scripted stand-in, not a real wallet; no outside user has signed a “count me” message, and there is no public URL yet. The filings, struck drafts and Solana memos are real.</p></div></details>
+      <details><summary>What is staged?</summary><div class="a"><p>The clip’s inputs are scripted; the wallet flow is tested against a scripted stand-in, not a real wallet; no outside user has signed a “count me” message, and the public URL has only been up since 13 Dec 02:52 UTC, after a 62 s worker gap for the move. The filings, struck drafts and Solana memos are real.</p></div></details>
     </div>
   </div>
 </section>

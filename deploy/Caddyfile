@@ -1,5 +1,5 @@
-# Caddy terminates TLS and forwards to the web UI. Replace the hostname (your domain).
-docket.example.com {
+# Caddy terminates TLS and forwards to the web UI (live at https://docket.edycu.dev since 2026-12-13).
+docket.edycu.dev {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:3103
 }
