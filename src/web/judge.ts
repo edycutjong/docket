@@ -63,9 +63,9 @@ export function judgePage(c: Ctx): string {
   <p class="muted fine">The same figures as JSON: <a href="/api/v1/ledger"><code>/api/v1/ledger</code></a>. Quiet hours are real: liquidity events on the watched pools are rare, and the worker files only what it sees.</p>
 
   <h2 class="sect">Check a filing without trusting us</h2>
-  <p>About two minutes on any machine with Node ≥ 22. It recomputes a real filing from its stored CoinGecko and RPC bodies to the RFC 8785 filing hash, the hour’s Merkle root and the memo text, then reads the anchor transaction back from Solana mainnet. Last line: <code>VERIFIED DKT-2026-000092: every step passed</code>.</p>
+  <p>On any machine with Node ≥ 22: the check itself takes about a second once <code>npm ci</code> is done. It recomputes a real filing from its stored CoinGecko and RPC bodies to the RFC 8785 filing hash, the hour’s Merkle root and the memo text, then reads the anchor transaction back from Solana mainnet. Last line: <code>VERIFIED DKT-2026-000092: every step passed</code>.</p>
   <pre class="cmd" id="verify-cmd" tabindex="0">${esc(VERIFY_CMD)}</pre>
-  <p class="muted fine">The same check runs on every push in CI (<a href="${REPO}/actions/workflows/ci.yml">Stage 3</a>). Committed output for the screenshot filing: <a href="${blob('evidence/verify/DKT-2026-000088.check.txt')}"><code>evidence/verify/DKT-2026-000088.check.txt</code></a>.</p>
+  <p class="muted fine">The same check runs in CI on every push to <code>main</code> (<a href="${REPO}/actions/workflows/ci.yml">Stage 3</a>). Committed output for the screenshot filing: <a href="${blob('evidence/verify/DKT-2026-000088.check.txt')}"><code>evidence/verify/DKT-2026-000088.check.txt</code></a>.</p>
 
   <h2 class="sect">Evidence, one click each</h2>
   <ul class="jl">
@@ -79,7 +79,7 @@ export function judgePage(c: Ctx): string {
   </ul>
 
   <h2 class="sect">Gaps in the record <span class="muted fine">· live</span></h2>
-  <p>The worker takes a pool snapshot every 60 s while it runs. Every interval longer than 90 s without one is listed here, from the ledger itself; nothing in a gap is back-filled. Hosted on a VPS since 2026-12-13 02:52 UTC; before that it ran on the team’s Mac (the 13 Dec 02:15 gap is that Mac’s reboot, the 02:50 one the 62 s move).</p>
+  <p>The worker takes a pool snapshot every 60 s while it runs. Every interval longer than 90 s without one is listed here, from the ledger itself; nothing in a gap is back-filled. Hosted on a VPS since 2026-12-13 02:52 UTC; before that it ran on the team’s Mac (the 13 Dec 02:15 gap is that Mac’s reboot; the 02:50 one is the move, during which the worker itself was down 62 s).</p>
   ${gaps.gaps.length || gaps.open ? `<div class="jtab"><table><thead><tr><th>last snapshot before</th><th>first snapshot after</th><th class="num">gap</th></tr></thead><tbody>${gaps.gaps.map((g) => gapRow(g)).join('')}${gaps.open ? gapRow(gaps.open, true) : ''}</tbody></table></div>
   <p class="muted fine">${fmtInt(gaps.gaps.length)} closed gaps, ${esc(dur(gaps.total_s))} in total, over ${fmtInt(gaps.snapshots)} snapshots since ${esc(utc(gaps.first))}.</p>` : `<p class="muted">No gap longer than 90 s on this ledger${gaps.snapshots ? '' : ' (no pool snapshots yet)'}.</p>`}
 

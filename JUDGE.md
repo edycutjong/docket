@@ -1,7 +1,7 @@
 # Judge tour — Docket
 
 **Live, with current numbers: [docket.edycu.dev/judge](https://docket.edycu.dev/judge).** This file mirrors it; its numbers
-are the committed snapshot in the [README](README.md#-engineering-rigor) (ledger of 2026-12-12 15:40 UTC), the page's are read live.
+are the committed snapshot in the [README](README.md#-engineering-rigor) (ledger of 2026-12-12 15:40 UTC; the mainnet-transaction row is 2026-12-13 03:06 UTC; test counts from a hand run), the page's are read live.
 
 > Docket files a numbered report when a long-tail Solana pool's liquidity is pulled. Every figure links to the CoinGecko
 > response it was read from; each hour's Merkle root is anchored on Solana mainnet.
@@ -40,14 +40,14 @@ npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.js
 # last line: VERIFIED DKT-2026-000092: every step passed
 ```
 
-The same command runs on every push in CI (Stage 3). The browser tests run against an in-memory **fixture** ledger
+The same command runs in CI on every push to `main` (Stage 3). The browser tests run against an in-memory **fixture** ledger
 (`scripts/fixture_server.ts`), clearly separate from the product: the live ledger is only at docket.edycu.dev.
 
 ## Gaps in the record
 
 The worker snapshots its pools every 60 s; gaps are never back-filled. Hosted on a VPS since 2026-12-13 02:52 UTC; before
-that it ran on the team's Mac. Known gaps: 12 Dec 02:25–03:30 and 09:32–11:58 UTC; 13 Dec 02:16–02:43 UTC (Mac reboot)
-and 02:51:36–02:52:38 UTC (62 s, the move to the VPS). `/judge` lists every interval over 90 s live from the ledger.
+that it ran on the team's Mac. Pool-snapshot gaps: 12 Dec 02:24–03:30, 04:20–04:23 and 09:31–11:58 UTC; 13 Dec 02:15–02:43
+UTC (Mac reboot) and 02:50:56–02:52:39 UTC (the move to the VPS; worker down 62 s). `/judge` lists every interval over 90 s live from the ledger.
 
 ## Not done, said first
 

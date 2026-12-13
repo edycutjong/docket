@@ -4,9 +4,9 @@ A token you hold has its liquidity pulled at 3 a.m. You find out from the chart.
 will write you a fluent report with a dollar figure in it, and you have no way to tell whether that figure came from
 anywhere.
 
-I built [Docket](https://docket.edycu.dev) to file that report the other way round: an always-on worker that watches
+I built [Docket](https://docket.edycu.dev) to file that report the other way round: a long-running worker that watches
 long-tail Solana pools and, when liquidity is pulled, files a numbered report in which **every dollar figure and date
-links to the stored CoinGecko API response it was read from**, and the Merkle root of each hour's filings is written to
+taken from CoinGecko links to the stored API response it was read from**, and the Merkle root of each hour's filings is written to
 Solana mainnet. The rule that makes it work is simple to state: the language model writes the words, and it is never
 allowed to type a number.
 
@@ -25,7 +25,8 @@ On {{fact:event_time}}, the liquidity pool on {{fact:dex}} for {{fact:token}} ha
 transaction {{fact:tx}}, sent by {{fact:sender}} ...
 ```
 
-Every fact is built by plain code from a stored response. The worker passes every CoinGecko call through one choke point
+Every CoinGecko figure is built by plain code from a stored response (the few values Docket derives itself, such as clock
+times, counts and the share, are sealed by the hash but point to no stored response). The worker passes every CoinGecko call through one choke point
 (`src/lib/cg.ts`) that keeps the gzip'd body and its SHA-256, and a fact is a JSON pointer into one of those bodies:
 
 ```ts
@@ -107,7 +108,7 @@ npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.js
 # VERIFIED DKT-2026-000092: every step passed
 ```
 
-That command also runs in CI on every push, against mainnet. On the landing page there is a "Tamper" button that changes
+That command also runs in CI on every push to main, against mainnet. On the landing page there is a "Tamper" button that changes
 one digit in the page's copy of a real filing and re-runs the check, so you can watch it fail.
 
 What the memo proves is narrow, and I try to say so everywhere: that this exact set of filings existed by the anchor's
@@ -126,7 +127,7 @@ test, so Docket cannot file events for Raydium or Orca pools at all. Part of it 
 filed more than 5 minutes after the block (restarts, gaps, pools that joined the watch list after the event). The 12
 filed within 5 minutes have a p50 of 63 s. Both numbers are printed; the late ones are labelled late, not dropped.
 
-The ledger is also not continuous. The worker moved from my Mac to a VPS on 2026-12-13, and every interval without a pool
+The ledger is also not continuous. The worker moved from my Mac to a VPS on 2026-12-13, and every interval longer than 90 s without a pool
 snapshot is listed live on [/judge](https://docket.edycu.dev/judge). Nothing in a gap is back-filled.
 
 Other limits, briefly: no outside users yet; the Investigator's follow-up tools are barely exercised; the wallet flow was

@@ -2,7 +2,7 @@
   <img src="docs/assets/icon.svg" alt="Docket icon" width="144">
   <h1>Docket ⚖️</h1>
   <p><em>Every cited figure filed with its call. Anchored on Solana.</em></p>
-  <img src="docs/assets/readme-hero-animated.svg" alt="One real filing: $196,193 removed from the Optimus pool, stamped 35 s after the block; every cited figure tied to its call (figures as of the 99th filing)" width="100%">
+  <img src="docs/assets/readme-hero-animated.svg" alt="One real filing: $196,193 removed from the Optimus pool, stamped 35 s after the block; every cited figure tied to its call (filing DKT-2026-000088)" width="100%">
 
   <p>Docket watches long-tail Solana pools. When liquidity is pulled it files a numbered report; every dollar figure and date taken from CoinGecko links to the stored API response behind it, and the Merkle root of each hour that has filings is written to Solana mainnet. A model draft with a number we cannot trace is rejected and shown publicly. Verify a real filing, no keys or wallet:<br/>
   <code>npm ci &amp;&amp; npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain</code></p>
@@ -43,11 +43,12 @@ Data by [CoinGecko API](https://www.coingecko.com/en/api).
 **Status, stated plainly:** the pre-registered 6-hour kill test missed its bar on both runs (run 2 ended 16:30 WIB:
 10 events recorded, 6 detected within 5 minutes, 10 needed — [`docs/KILLTEST.md`](docs/KILLTEST.md)). The worker was
 stopped at 16:32 WIB on 2026-12-12 on that verdict and restarted at 18:58 WIB the same day, with the bar unchanged;
-the four screenshots are pinned to the 96-filing ledger of 07:17 UTC (`evidence/ledger/screens-2026-12-12.json`) and the hero image's figures to the ledger as of the 99th filing; the Engineering Rigor table is from the 104-filing ledger of 15:40 UTC. **Live at [docket.edycu.dev](https://docket.edycu.dev)** — hosted on a VPS (systemd + Caddy, `deploy/`) since 2026-12-13 02:52 UTC;
+the four screenshots are pinned to the 96-filing ledger of 07:17 UTC (`evidence/ledger/screens-2026-12-12.json`) and the hero image's figures to filing DKT-2026-000088 (`evidence/ledger/DKT-2026-000088.json`); the Engineering Rigor table is from the 104-filing ledger of 15:40 UTC. **Live at [docket.edycu.dev](https://docket.edycu.dev)** — hosted on a VPS (systemd + Caddy, `deploy/`) since 2026-12-13 02:52 UTC;
 before that the worker and web ran on the team's Mac, which is where the screenshots and the clip were recorded. The ledger
-is not continuous and gaps are never back-filled: 12 Dec 02:25–03:30 and 09:32–11:58 UTC (restart; kill-test stop),
-13 Dec 02:16–02:43 UTC (Mac reboot) and 02:51:36–02:52:38 UTC (62 s, the move to the VPS). Every
-interval with no pool snapshot (cadence 60 s) is listed live on [`/judge`](https://docket.edycu.dev/judge). The quickest way to check the system
+is not continuous and gaps are never back-filled. Pool-snapshot gaps over 90 s: 12 Dec 02:24–03:30 UTC (run-1 stop and
+widened restart), 04:20–04:23 UTC (cause not recorded) and 09:31–11:58 UTC (run-2 stop); 13 Dec 02:15–02:43 UTC (Mac
+reboot) and 02:50:56–02:52:39 UTC (the move to the VPS; the worker itself was down 62 s). Every interval longer than 90 s
+without a pool snapshot (cadence 60 s) is listed live on [`/judge`](https://docket.edycu.dev/judge). The quickest way to check the system
 without trusting our server is the no-key check under [Getting Started](#-getting-started).
 
 ## 📸 See it in Action
@@ -136,7 +137,7 @@ Diagrams as code (write side, read side, ledger tables): [`ARCHITECTURE.md`](ARC
 
 ### How CoinGecko API is used
 
-1. **Watch.** Every 60 s the worker reads all watched pools in one `pools/multi` call; the Differ compares reserves with
+1. **Watch.** Every 60 s the worker reads all watched pools with `pools/multi`, in chunks of at most 50 addresses (54 pools = 2 calls); the Differ compares reserves with
    the previous snapshot and a move triggers a check.
 2. **Read the event.** `pools/{pool}/liquidity_events` returns the removal row (amounts, sender, tx, block time); a
    removal at or above the pre-registered floor (`config/forms.json`: $500 since the dated widen-once amendment, $1,000 before)
@@ -260,7 +261,7 @@ Numbers below come from scripts in `scripts/`; most write to `evidence/`. The Fi
    events recorded, **6 detected within 5 minutes, 10 needed**; credits fine. Both are published in
    [`docs/KILLTEST.md`](docs/KILLTEST.md) and neither is re-scored. The worker was stopped on the verdict and restarted at 18:58 WIB the same day; the bar was not changed and neither run is re-scored.
 2. **No outside users yet, and the public URL is new.** The app has been public at https://docket.edycu.dev only since
-   2026-12-13 02:52 UTC (before that it ran on the team's Mac); no outside user has signed or verified through it (`/my` prints "Outside wallets that signed “count me”: N"). Latency is claimed only where measured:
+   2026-12-13 02:52 UTC (before that it ran on the team's Mac); no outside wallet has signed “count me” (`/my` prints "Outside wallets that signed “count me”: N"). Latency is claimed only where measured:
    12 live filings, p50 63 s; 14 of 26 were late and are shown as late.
 3. **The amount check covers only swaps that move the pool's own token accounts**; routed transactions stay at
    signature + block time.
@@ -346,20 +347,20 @@ npm i --no-save @playwright/test && npx playwright install chromium
 npx playwright test                                 # 20 browser tests against an in-memory FIXTURE ledger (scripts/fixture_server.ts)
 ```
 
-[`ci.yml`](.github/workflows/ci.yml) is a 6-stage pipeline on every push and PR:
+[`ci.yml`](.github/workflows/ci.yml) is a 6-stage pipeline on every push and pull request to `main`:
 
 | Stage | What runs |
 |---|---|
 | 1 · Quality | `tsc --noEmit` (strict), vitest with coverage on Node 22 and 24, the 11 agent evals |
 | 2 · Security | gitleaks over the full history (CoinGecko-key rule in `.gitleaks.toml`), `npm audit` on production deps, licence check |
 | 3 · Proof | `verify_filing.ts check` on a real filing, offline and then `--chain` against the Solana mainnet memo (no key) |
-| 4 · E2E | Playwright: every public page with no credentials, the cited-figure → stored-call journey, `/judge`, 375/768/1440 px |
+| 4 · E2E | Playwright: 7 main public pages with no credentials and no console errors, the cited-figure → stored-call journey, `/judge`, no overflow at 375/768/1440 px on `/`, `/about`, `/judge` |
 | 5 · Performance | Lighthouse CI on `/about`, `/judge` and `/` (accessibility ≥ 0.9 is a hard gate) |
 | 6 · Deploy gate | all of the above on `main` |
 
 Also: [CodeQL](.github/workflows/codeql.yml) (security-extended), [gitleaks](.github/workflows/gitleaks.yml) weekly,
-Dependabot (grouped, monthly), secret scanning with push protection, and [releases](.github/workflows/release.yml)
-versioned from conventional commits. Browser and performance tools are installed with `--no-save`: the lockfile is the
+Dependabot (grouped, monthly), secret scanning with push protection, and [releases](.github/workflows/release.yml):
+v1.0.0 is cut by hand at the submission state, later versions bump from conventional commits. Browser and performance tools are installed with `--no-save`: the lockfile is the
 live worker's, and changing it is a deliberate deploy.
 
 **Deploys** run from the maintainer's machine with [`scripts/deploy-vps.sh`](scripts/deploy-vps.sh) (no host key is
