@@ -577,3 +577,22 @@ export function countStatsRo(db: DB): { counted: number; seen: number } {
     return { counted: 0, seen: 0 };
   }
 }
+
+// ---------- worker gaps (the ledger is not continuous; gaps are shown, never back-filled) ----------
+export interface LedgerGap { from: string; to: string; seconds: number }
+/** Every interval longer than `minS` between consecutive pool snapshots (the worker takes one every 60 s while it runs),
+ *  plus an open gap at the end if the newest snapshot is older than `minS`. Read live from the ledger. */
+export function ledgerGaps(db: DB, o: { minS?: number; now?: Date } = {}): { gaps: LedgerGap[]; snapshots: number; first: string | null; last: string | null; open: LedgerGap | null; total_s: number } {
+  const minS = o.minS ?? 90;
+  const rows = db.prepare(`SELECT taken_at FROM snapshots WHERE kind='pools_multi' AND taken_at IS NOT NULL ORDER BY taken_at`).all() as { taken_at: string }[];
+  const gaps: LedgerGap[] = [];
+  for (let i = 1; i < rows.length; i++) {
+    const s = (Date.parse(rows[i]!.taken_at) - Date.parse(rows[i - 1]!.taken_at)) / 1000;
+    if (s > minS) gaps.push({ from: rows[i - 1]!.taken_at, to: rows[i]!.taken_at, seconds: Math.round(s) });
+  }
+  const last = rows.at(-1)?.taken_at ?? null;
+  const nowMs = (o.now ?? new Date()).getTime();
+  const openS = last ? Math.round((nowMs - Date.parse(last)) / 1000) : 0;
+  const open = last && openS > minS ? { from: last, to: new Date(nowMs).toISOString(), seconds: openS } : null;
+  return { gaps, snapshots: rows.length, first: rows[0]?.taken_at ?? null, last, open, total_s: gaps.reduce((a, g) => a + g.seconds, 0) };
+}
