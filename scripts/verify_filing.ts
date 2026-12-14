@@ -74,9 +74,21 @@ if (mode === 'export') {
     const memo = memoText(a);
     rec('memo_text', memo.endsWith(a.root_hex), memo);
     if (process.argv.includes('--chain') && a.memo_sig) {
-      const rpc = process.env.SOLANA_RPC_URL ?? 'https://solana-rpc.publicnode.com';
-      const r = await fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTransaction', params: [a.memo_sig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }] }) });
-      const tx = await r.json();
+      // Some public RPCs keep only recent history and answer `result: null` for an older transaction
+      // (publicnode stopped returning this anchor ~2 days after it landed), so try archival endpoints in turn.
+      const rpcs = process.env.SOLANA_RPC_URL
+        ? [process.env.SOLANA_RPC_URL]
+        : ['https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com'];
+      let tx: Json = { result: null };
+      for (const rpc of rpcs) {
+        try {
+          const r = await fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTransaction', params: [a.memo_sig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }] }) });
+          tx = await r.json();
+        } catch {
+          continue;
+        }
+        if (tx?.result) break;
+      }
       const onchain = memoFromTx(tx);
       rec('chain_memo', onchain === memo, onchain === memo ? `the memo in ${a.memo_sig.slice(0, 12)}… equals the memo recomputed here, byte for byte (slot ${tx.result?.slot})` : `on-chain ${String(onchain)} ≠ ${memo}`);
     }

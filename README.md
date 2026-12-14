@@ -305,8 +305,8 @@ npm ci
 # Recompute one real filing: stored CoinGecko/RPC bodies -> SHA-256 -> every cited value -> RFC 8785 filing hash
 # -> hour's Merkle root -> memo text. Fully offline (about 5 s):
 npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json
-# Same, plus read the anchor transaction back from a public Solana RPC (default solana-rpc.publicnode.com,
-# override with SOLANA_RPC_URL). Needs network. Last line printed: VERIFIED DKT-2026-000092: every step passed
+# Same, plus read the anchor transaction back from a public Solana RPC (tries api.mainnet-beta.solana.com, then
+# solana-rpc.publicnode.com, which keeps only recent history; override with SOLANA_RPC_URL). Needs network. Last line printed: VERIFIED DKT-2026-000092: every step passed
 npx tsx scripts/verify_filing.ts check evidence/verify/DKT-2026-000092.bundle.json --chain
 # optional: the test suite and typecheck
 npm test && npx tsc --noEmit    # 144 tests (vitest)
