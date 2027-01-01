@@ -17,8 +17,8 @@
     "anchor:heartbeat": "tsx scripts/anchor_heartbeat.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
-    "@coingecko/coingecko-typescript": "^9.1.0",
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@coingecko/coingecko-typescript": "^9.2.0",
     "@solana/web3.js": "^3.2.1",
     "an-array-of-english-words": "^2.0.0",
     "better-sqlite3": "^13.2.0",
@@ -27,9 +27,9 @@
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.12",
-    "fast-check": "^4.11.0",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
+    "fast-check": "^4.11.1",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }
